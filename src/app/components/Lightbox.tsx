@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import type { Photo } from '../gallery/photos';
 
 type LightboxProps = {
@@ -16,6 +17,8 @@ const controlClass = 'rounded-full p-3 bg-white/10 hover:bg-white/20 text-white 
 
 // A fixed overlay rather than <dialog>: <dialog> renders in the browser's top layer, above the
 // custom cursor, which would leave mouse users with no visible cursor (html has cursor: none).
+// It's portaled to <body> because the fade-in animation leaves a transform on <section>, and a
+// transformed ancestor would make `position: fixed` relative to the section instead of the viewport.
 export default function Lightbox({ photos, index, onIndexChange, onClose }: LightboxProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -91,7 +94,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose }: Ligh
 
   const neighbors = count > 1 ? [photos[(index + 1) % count], photos[(index - 1 + count) % count]] : [];
 
-  return (
+  return createPortal(
     <div
       ref={dialogRef}
       role="dialog"
@@ -160,6 +163,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose }: Ligh
           <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" priority />
         ))}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
