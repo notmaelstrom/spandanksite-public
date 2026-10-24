@@ -1,19 +1,24 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-const sections = [
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'contact', label: 'Contact' },
+// Items with a `section` link to that id on the home page and are highlighted while it's in view.
+const navItems = [
+  { id: 'about', href: '/#about', label: 'About', section: true },
+  { id: 'experience', href: '/#experience', label: 'Experience', section: true },
+  { id: 'projects', href: '/#projects', label: 'Projects', section: true },
+  { id: 'gallery', href: '/gallery', label: 'Gallery', section: false },
+  { id: 'contact', href: '/#contact', label: 'Contact', section: true },
 ];
 
 export default function Header() {
   const [theme, setTheme] = useState('dark');
   const [activeSection, setActiveSection] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const activeId = pathname === '/gallery' ? 'gallery' : activeSection;
 
   // The inline script in layout.tsx may already have applied a saved theme.
   useEffect(() => {
@@ -36,7 +41,7 @@ export default function Header() {
       const scrollPosition = window.scrollY + 100; // Reduced offset for better section alignment
       let current = '';
 
-      for (const { id } of sections) {
+      for (const { id } of navItems.filter(item => item.section)) {
         const element = document.getElementById(id);
         if (element) {
           const { offsetTop, offsetHeight } = element;
@@ -54,7 +59,7 @@ export default function Header() {
   }, []);
 
   const linkClass = (id: string) =>
-    `${activeSection === id ? 'text-accent' : 'text-body'} hover:text-accent transition-colors hover-underline`;
+    `${activeId === id ? 'text-accent' : 'text-body'} hover:text-accent transition-colors hover-underline`;
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b border-[var(--header-border)]">
@@ -62,8 +67,8 @@ export default function Header() {
         <Link href="/" className="text-2xl font-light hover:text-accent transition-colors">SK</Link>
 
         <nav className="hidden md:flex space-x-8" aria-label="Main">
-          {sections.map(({ id, label }) => (
-            <Link key={id} href={`/#${id}`} className={linkClass(id)}>{label}</Link>
+          {navItems.map(({ id, href, label }) => (
+            <Link key={id} href={href} className={linkClass(id)} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>
           ))}
         </nav>
 
@@ -94,8 +99,8 @@ export default function Header() {
 
       {menuOpen && (
         <nav id="mobile-nav" className="md:hidden px-8 pb-4 flex flex-col gap-4" aria-label="Main">
-          {sections.map(({ id, label }) => (
-            <Link key={id} href={`/#${id}`} onClick={() => setMenuOpen(false)} className={linkClass(id)}>
+          {navItems.map(({ id, href, label }) => (
+            <Link key={id} href={href} onClick={() => setMenuOpen(false)} className={linkClass(id)} aria-current={pathname === href ? 'page' : undefined}>
               {label}
             </Link>
           ))}
