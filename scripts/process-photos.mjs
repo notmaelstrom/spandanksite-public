@@ -62,6 +62,9 @@ function encode(pipeline, ext) {
 const kb = bytes => `${Math.round(bytes / 1024)} KB`;
 
 async function processFile(file) {
+  // Hidden files like .gitkeep aren't photos.
+  if (path.basename(file).startsWith('.')) return { file, status: 'ok' };
+
   const ext = path.extname(file).toLowerCase();
   if (!SUPPORTED.has(ext)) {
     const hint = ext === '.heic' || ext === '.heif' ? ' — export it as JPEG first (Photos: File → Export)' : '';
