@@ -1,0 +1,15 @@
+#!/bin/sh
+# Strips metadata from and resizes any gallery photo being committed, then re-stages it.
+# Activated by `npm install` (the "prepare" script sets core.hooksPath to .githooks).
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- 'public/gallery/*')
+[ -z "$staged" ] && exit 0
+
+# Pass file names NUL-separated so names with spaces survive.
+git diff --cached --name-only --diff-filter=ACMR -z -- 'public/gallery/*' \
+  | xargs -0 node scripts/process-photos.mjs || {
+    echo "pre-commit: gallery photo processing failed; commit aborted." >&2
+    exit 1
+  }
+
+git diff --cached --name-only --diff-filter=ACMR -z -- 'public/gallery/*' | xargs -0 git add --
