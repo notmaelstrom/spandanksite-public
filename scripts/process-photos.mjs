@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Strips EXIF/GPS/XMP/IPTC metadata from gallery photos and caps the long side at 2500px.
+// Strips identifying metadata from gallery photos and caps the long side at 2500px.
+// Camera make/model and lens model are kept (so photos can be filtered by camera); everything
+// else goes — GPS, timestamps, owner name, serial numbers, XMP, IPTC, thumbnails.
 //
 //   node scripts/process-photos.mjs              process every photo in public/gallery
 //   node scripts/process-photos.mjs a.jpg b.png  process only these files
@@ -9,11 +11,22 @@
 
 import { readdir, rename, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
+import exifReader from 'exif-reader';
 import sharp from 'sharp';
 
 const GALLERY_DIR = 'public/gallery';
 const MAX_SIDE = 2500;
 const SUPPORTED = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
+
+// EXIF tags allowed to remain, by exif-reader group. The camera tags are what we keep on purpose;
+// the rest are structural tags libvips always writes and that say nothing about the photographer.
+const KEPT_TAGS = {
+  Image: new Set(['Make', 'Model', 'Orientation', 'XResolution', 'YResolution', 'ResolutionUnit', 'YCbCrPositioning', 'ExifTag']),
+  Photo: new Set([
+    'LensModel',
+    'PixelXDimension', 'PixelYDimension', 'ExifVersion', 'FlashpixVersion', 'ComponentsConfiguration', 'ColorSpace',
+  ]),
+};
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes('--check');
@@ -31,21 +44,46 @@ async function listGallery() {
   }
 }
 
-// The GPS IFD pointer is tag 0x8825; look for it in either byte order.
-function hasGps(exif) {
-  return Boolean(exif) && (exif.includes(Buffer.from([0x88, 0x25])) || exif.includes(Buffer.from([0x25, 0x88])));
+function readExif(buffer) {
+  if (!buffer) return null;
+  try {
+    return exifReader(buffer);
+  } catch {
+    return {}; // Unreadable EXIF: treat it as all-extra so it gets stripped.
+  }
 }
 
-function metadataFound(meta) {
+// Camera tags to carry over, trimmed (Canon pads lens names with spaces).
+function cameraTags(exif) {
+  const clean = value => (typeof value === 'string' ? value.replace(/\0/g, '').trim() : '');
+  const tags = { IFD0: {}, IFD2: {} };
+  if (clean(exif?.Image?.Make)) tags.IFD0.Make = clean(exif.Image.Make);
+  if (clean(exif?.Image?.Model)) tags.IFD0.Model = clean(exif.Image.Model);
+  if (clean(exif?.Photo?.LensModel)) tags.IFD2.LensModel = clean(exif.Photo.LensModel);
+  return tags;
+}
+
+function metadataFound(meta, exif) {
   const found = [];
-  if (meta.exif) found.push(hasGps(meta.exif) ? 'EXIF with GPS location' : 'EXIF metadata');
+  if (exif) {
+    const gps = exif.GPSInfo ?? {};
+    if (gps.GPSLatitude || gps.GPSLongitude) found.push('GPS location');
+    const extra = Object.entries(exif)
+      .filter(([, group]) => group && typeof group === 'object' && !Buffer.isBuffer(group))
+      .flatMap(([name, group]) => Object.keys(group).filter(tag => !KEPT_TAGS[name]?.has(tag)).map(tag => `${name}.${tag}`));
+    if (Object.keys(exif).length === 0) extra.push('unreadable EXIF');
+    if (exif.Image?.Orientation && exif.Image.Orientation !== 1) extra.push('Image.Orientation');
+    if (exif.Photo?.CameraOwnerName) found.push('owner name');
+    if (exif.Photo?.BodySerialNumber || exif.Photo?.LensSerialNumber) found.push('serial numbers');
+    if (extra.length > 0) found.push(`${extra.length} other EXIF tag(s)`);
+  }
   if (meta.xmp) found.push('XMP metadata');
   if (meta.iptc) found.push('IPTC metadata');
   return found;
 }
 
-function problemsWith(meta) {
-  const problems = metadataFound(meta);
+function problemsWith(meta, exif) {
+  const problems = metadataFound(meta, exif);
   if (Math.max(meta.width, meta.height) > MAX_SIDE) problems.push(`${meta.width}×${meta.height} (over ${MAX_SIDE}px)`);
   return problems;
 }
@@ -72,22 +110,32 @@ async function processFile(file) {
   }
 
   const meta = await sharp(file).metadata();
-  const problems = problemsWith(meta);
+  const exif = readExif(meta.exif);
+  const problems = problemsWith(meta, exif);
   if (problems.length === 0) return { file, status: 'ok' };
   if (checkOnly) return { file, error: problems.join(', ') };
 
   const before = (await stat(file)).size;
   const tmp = `${file}.tmp${ext}`;
   try {
-    // rotate() bakes in the EXIF orientation before the metadata is dropped; sharp strips all
-    // other metadata by default, and withIccProfile keeps wide-gamut (e.g. iPhone P3) colors correct.
-    const pipeline = sharp(file)
+    // Decode to raw sRGB pixels first so nothing from the original file survives — withExif on the
+    // original still carried over the camera's embedded EXIF thumbnail of the unedited photo.
+    // rotate() bakes in the EXIF orientation before it's dropped.
+    const { data, info: raw } = await sharp(file)
       .rotate()
       .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
+      .toColourspace('srgb')
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    // Re-encode once, adding back only the camera tags; withIccProfile keeps colors correct.
+    const camera = cameraTags(exif);
+    let pipeline = sharp(data, { raw: { width: raw.width, height: raw.height, channels: raw.channels } })
       .withIccProfile('srgb');
+    if (Object.keys(camera.IFD0).length + Object.keys(camera.IFD2).length > 0) pipeline = pipeline.withExif(camera);
     const info = await encode(pipeline, ext).toFile(tmp);
     await rename(tmp, file);
-    const removed = metadataFound(meta);
+    const removed = metadataFound(meta, exif);
     return {
       file,
       status: `${meta.width}×${meta.height} → ${info.width}×${info.height}, ${kb(before)} → ${kb(info.size)}`
