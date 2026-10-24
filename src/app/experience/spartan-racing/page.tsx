@@ -1,0 +1,27 @@
+import type { Metadata } from 'next';
+import DetailPage from '../../components/DetailPage';
+
+export const metadata: Metadata = {
+  title: 'Spartan Racing Formula SAE',
+};
+
+export default function SpartanRacing() {
+  return (
+    <DetailPage
+      title="Spartan Racing Formula SAE"
+      summary="Designer/Builder on the Electrical Team, responsible for the dashboard breakout board that connects the driver display and controls to the rest of the car's electrical systems."
+      sections={[
+        {
+          heading: 'Key Contributions',
+          items: [
+            'Designed and selected the components (display, connectors, buttons, chipset, PCB, etc.) for the dashboard breakout board',
+            'Soldered components onto PCB and tested the board to ensure functionality',
+            'Built a housing and attached dashboard breakout board to rest of the electrical systems',
+          ],
+        },
+      ]}
+      technologies={['PCB Design', 'Breadboarding', 'Soldering']}
+      back={{ href: '/#experience', label: 'Back to experience' }}
+    />
+  );
+}
