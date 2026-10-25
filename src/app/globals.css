@@ -20,27 +20,39 @@
   --card-border-hover: rgba(255, 255, 255, 0.1);
   --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   --header-border: rgba(31, 41, 55, 0.2);
+  --header-bg: transparent;
+  --selection: rgba(96, 165, 250, 0.3);
+  /* Decoration only (cursor); not guaranteed to meet text contrast. */
+  --accent-soft: #60a5fa;
   color-scheme: dark;
 }
 
+/* Light palette is taken from the Bearded Theme Coffee Cream VS Code theme. */
 :root[data-theme="light"] {
-  --text-primary: rgba(0, 0, 0, 0.9);
-  --text-secondary: #4b5563;
-  --text-body: #4b5563;
-  --text-body-hover: #111827;
-  --text-muted: #6b7280;
-  --accent: #2563eb;
-  --bg: #ffffff;
-  --pill-bg: #f3f4f6;
-  --pill-bg-hover: #e5e7eb;
-  --pill-text: #374151;
-  --card-bg: rgba(0, 0, 0, 0.015);
-  --card-bg-hover: rgba(0, 0, 0, 0.03);
-  --card-border: rgba(0, 0, 0, 0.06);
-  --card-border-hover: rgba(0, 0, 0, 0.12);
-  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.06);
-  --header-border: rgba(0, 0, 0, 0.08);
+  --text-primary: #1a0a06;
+  --text-secondary: #5c4640;
+  --text-body: #5c4640;
+  --text-body-hover: #36221d;
+  --text-muted: #6b5550;
+  --accent: #9c4329;
+  --bg: #eae4e1;
+  --pill-bg: #dbd1cc;
+  --pill-bg-hover: #d5c9c3;
+  --pill-text: #36221d;
+  --card-bg: #ece6e3;
+  --card-bg-hover: #efeae7;
+  --card-border: #d5c9c3;
+  --card-border-hover: #cbbbb4;
+  --card-shadow: 0 1px 2px rgba(54, 34, 29, 0.06), 0 8px 24px rgba(54, 34, 29, 0.08);
+  --header-border: #cbbbb4;
+  --header-bg: rgba(234, 228, 225, 0.75);
+  --selection: rgba(211, 105, 76, 0.38);
+  --accent-soft: #d3694c;
   color-scheme: light;
+}
+
+::selection {
+  background: var(--selection);
 }
 
 html {
@@ -88,6 +100,21 @@ body {
 .cursor--clicked {
   transform: scale(0.8);
   background-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Inverting turns the cursor into a dark blob on the cream background; use an accent ring instead. */
+:root[data-theme="light"] .cursor {
+  border-color: var(--accent-soft);
+  mix-blend-mode: normal;
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] .cursor--link-hover {
+  background-color: rgba(211, 105, 76, 0.15);
+}
+
+:root[data-theme="light"] .cursor--clicked {
+  background-color: rgba(211, 105, 76, 0.3);
 }
 
 * {

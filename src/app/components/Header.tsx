@@ -62,7 +62,7 @@ export default function Header() {
     `${activeId === id ? 'text-accent' : 'text-body'} hover:text-accent transition-colors hover-underline`;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b border-[var(--header-border)]">
+    <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[var(--header-bg)] border-b border-[var(--header-border)]">
       <div className="max-w-4xl mx-auto px-8 py-4 flex items-center justify-between">
         <Link href="/" className="text-2xl font-light hover:text-accent transition-colors">SK</Link>
 
