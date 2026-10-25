@@ -59,8 +59,10 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Only hide the system cursor once CustomCursor has mounted on a mouse device. */
-html.has-custom-cursor {
+/* Only hide the system cursor once CustomCursor has mounted on a mouse device. The `*` rule
+   also covers links and buttons, which otherwise get the browser's pointer cursor. */
+html.has-custom-cursor,
+html.has-custom-cursor * {
   cursor: none;
 }
 
