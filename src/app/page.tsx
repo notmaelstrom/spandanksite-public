@@ -62,6 +62,33 @@ export default function Home() {
           </h2>
 
           <div className="space-y-12">
+            {/* General Atomics */}
+            <Link href="/experience/general-atomics" className={`${cardClass} p-4`}>
+              <div className={cardHeader}>
+                <h3 className={cardTitle}>
+                  Engineering Team Lead - Sponsored Capstone, General Atomics
+                </h3>
+                <span className={cardDate}>
+                  Sep 2026 - Present
+                </span>
+              </div>
+              <ul className={cardList}>
+                <li>
+                  Leading a 3-person team building an <strong>autonomous rover</strong> that maps magnetic fields with a quantum <strong>OPM</strong>.
+                </li>
+                <li>
+                  Architected the compute and sensor stack: <strong>Jetson Orin NX</strong>, <strong>3D LiDAR</strong>, depth cameras, <strong>GNSS/INS</strong>, and PoE.
+                </li>
+                <li>
+                  Designed a non-magnetic chassis and 1.5&ndash;2 m fiberglass boom to isolate the OPM from motor <strong>EMI</strong> (1/r&sup3; falloff).
+                </li>
+                <li>
+                  Modeled the rover in <strong>Fusion</strong>; developing a <strong>PPS-synced</strong> GNSS/IMU/OPM data logger and geofenced survey software.
+                </li>
+              </ul>
+              <Tags items={['Robotics', 'Jetson Orin NX', 'LiDAR', 'GNSS/INS', 'Fusion CAD']} />
+            </Link>
+
             {/* EE Research */}
             <Link href="/experience/ee-research" className={`${cardClass} p-4`}>
               <div className={cardHeader}>
