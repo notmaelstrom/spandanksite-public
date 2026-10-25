@@ -1,0 +1,28 @@
+import type { Metadata } from 'next';
+import DetailPage from '../../components/DetailPage';
+
+export const metadata: Metadata = {
+  title: 'Autonomous Magnetic Mapping Rover',
+};
+
+export default function GeneralAtomics() {
+  return (
+    <DetailPage
+      title="Autonomous Magnetic Mapping Rover"
+      summary="Engineering Team Lead on a General Atomics-sponsored capstone, leading a 3-person team building an autonomous rover that maps magnetic fields with a quantum optically pumped magnetometer (OPM) to support magnetic navigation research."
+      sections={[
+        {
+          heading: 'Key Contributions',
+          items: [
+            'Architected the compute and sensor stack: Jetson Orin NX, 3D LiDAR, depth cameras, GNSS/INS, and PoE',
+            'Designed a non-magnetic chassis and 1.5–2 m fiberglass boom to isolate the OPM from motor EMI (1/r³ falloff)',
+            'Modeled the rover in Fusion and put together the bill of materials',
+            'Developing a PPS-synced GNSS/IMU/OPM data logger and geofenced survey software',
+          ],
+        },
+      ]}
+      technologies={['Jetson Orin NX', 'LiDAR', 'GNSS/INS', 'PoE', 'Fusion CAD', 'Robotics']}
+      back={{ href: '/#experience', label: 'Back to experience' }}
+    />
+  );
+}
