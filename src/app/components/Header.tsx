@@ -10,6 +10,7 @@ const navItems = [
   { id: 'experience', href: '/#experience', label: 'Experience', section: true },
   { id: 'projects', href: '/#projects', label: 'Projects', section: true },
   { id: 'gallery', href: '/gallery', label: 'Gallery', section: false },
+  { id: 'jukebox', href: '/jukebox', label: 'Jukebox', section: false },
   { id: 'contact', href: '/#contact', label: 'Contact', section: true },
 ];
 
@@ -18,7 +19,7 @@ export default function Header() {
   const [activeSection, setActiveSection] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const activeId = pathname === '/gallery' ? 'gallery' : activeSection;
+  const activeId = navItems.find(item => !item.section && item.href === pathname)?.id ?? activeSection;
 
   // The inline script in layout.tsx may already have applied a saved theme.
   useEffect(() => {

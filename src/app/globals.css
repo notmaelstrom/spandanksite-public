@@ -9,7 +9,8 @@
   --text-body: #9ca3af;
   --text-body-hover: #d1d5db;
   --text-muted: #8b929e;
-  --accent: #60a5fa;
+  /* Terracotta, a lighter take on the light theme's accent so it stays readable on dark. */
+  --accent: #e07a5c;
   --bg: #191919;
   --pill-bg: #1f2937;
   --pill-bg-hover: #374151;
@@ -21,9 +22,9 @@
   --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   --header-border: rgba(31, 41, 55, 0.2);
   --header-bg: transparent;
-  --selection: rgba(96, 165, 250, 0.3);
+  --selection: rgba(224, 122, 92, 0.3);
   /* Decoration only (cursor); not guaranteed to meet text contrast. */
-  --accent-soft: #60a5fa;
+  --accent-soft: #e07a5c;
   color-scheme: dark;
 }
 
@@ -197,6 +198,23 @@ section:nth-child(5) { animation-delay: 0.9s; }
 @keyframes blink {
   from, to { border-color: transparent }
   50% { border-color: currentColor; }
+}
+
+/* Jukebox records (NowPlaying.tsx and the top-track covers): near-black with faint grooves in
+   light mode; dark mode overrides them below. */
+.vinyl {
+  background:
+    radial-gradient(circle, transparent 58%, rgba(255, 255, 255, 0.06) 59%, transparent 60%),
+    repeating-radial-gradient(circle, #141414 0 2px, #1d1d1d 2px 3px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Black records would vanish on the dark background, so in dark mode they're a latte brown
+   (a deeper take on the Coffee Cream palette) with darker coffee grooves. */
+:root:not([data-theme="light"]) .vinyl {
+  background:
+    radial-gradient(circle, transparent 58%, rgba(54, 34, 29, 0.18) 59%, transparent 60%),
+    repeating-radial-gradient(circle, #c4a589 0 2px, #b3937a 2px 3px);
 }
 
 @media (prefers-reduced-motion: reduce) {
