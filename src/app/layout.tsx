@@ -23,7 +23,8 @@ export const metadata: Metadata = {
     "Electrical Engineering student at UC San Diego working on embedded systems, digital design, FPGAs, ASICs and PCB design.",
 };
 
-// Applies the saved theme before first paint so light-mode visitors don't see a dark flash.
+// Light is the default (set on <html> below); this applies a saved choice before first paint
+// so dark-mode visitors don't see a light flash.
 const themeScript = `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
 
 export default function RootLayout({
@@ -32,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
