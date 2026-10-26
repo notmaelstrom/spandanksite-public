@@ -14,7 +14,7 @@ const navItems = [
 ];
 
 export default function Header() {
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState('light');
   const [activeSection, setActiveSection] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -22,7 +22,7 @@ export default function Header() {
 
   // The inline script in layout.tsx may already have applied a saved theme.
   useEffect(() => {
-    setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
   }, []);
 
   const toggleTheme = () => {
