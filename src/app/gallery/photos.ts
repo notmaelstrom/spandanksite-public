@@ -18,6 +18,7 @@ type CaptionEntry = {
   file: string;
   caption?: string;
   alt?: string;
+  date?: string; // Date and time taken (YYYY-MM-DDTHH:MM:SS, camera clock), kept here because the photo script strips EXIF timestamps.
 };
 
 const GALLERY_DIR = path.join(process.cwd(), 'public', 'gallery');
