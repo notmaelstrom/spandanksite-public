@@ -127,6 +127,21 @@ body {
   transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 
+/* Theme switch (Header.tsx): elements jump straight to the new colors and the page crossfades as a
+   single composited snapshot instead. */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 .hover-underline {
   position: relative;
 }

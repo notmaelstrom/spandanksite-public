@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 // Items with a `section` link to that id on the home page and are highlighted while it's in view.
 const navItems = [
@@ -28,8 +29,23 @@ export default function Header() {
 
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
+    const root = document.documentElement;
+    // Swapping the theme with every element running its own color transition repaints the whole
+    // page (blurred cards included) for 300ms and the gradient headings snap anyway. Instead turn
+    // those transitions off and crossfade one snapshot of the page via the View Transitions API.
+    root.classList.add('theme-switching');
+    const apply = () => {
+      flushSync(() => setTheme(newTheme));
+      root.setAttribute('data-theme', newTheme);
+    };
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document.startViewTransition === 'function' && !reduceMotion) {
+      document.startViewTransition(apply).finished.finally(() => root.classList.remove('theme-switching'));
+    } else {
+      // No crossfade support: switch instantly rather than animate every element.
+      apply();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+    }
     try {
       localStorage.setItem('theme', newTheme);
     } catch {
