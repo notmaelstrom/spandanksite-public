@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import midtermSlides from '@/content/slides/magnav-midterm.json';
 import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function GeneralAtomics() {
           ],
         },
       ]}
+      slides={{ heading: 'Midterm Review', title: 'MagNAV midterm review slides', deck: midtermSlides }}
       technologies={['Jetson Orin NX', 'LiDAR', 'GNSS/INS', 'PoE', 'Fusion CAD', 'Robotics']}
       back={{ href: '/#experience', label: 'Back to experience' }}
     />

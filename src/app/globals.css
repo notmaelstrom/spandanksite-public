@@ -90,7 +90,8 @@ body {
   backdrop-filter: invert(1);
 }
 
-.cursor--hidden {
+.cursor--hidden,
+.cursor--in-frame {
   opacity: 0;
 }
 

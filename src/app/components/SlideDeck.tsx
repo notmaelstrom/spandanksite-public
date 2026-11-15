@@ -1,0 +1,199 @@
+'use client';
+
+import Image from 'next/image';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+// Matches the files written by scripts/fetch-slides.mjs (src/content/slides/<name>.json).
+// Media positions and sizes are percentages of the slide.
+export type SlideDeckData = {
+  source: string;
+  slides: {
+    src: string;
+    alt: string;
+    media?: { src: string; x: number; y: number; width: number; height: number; radius?: number[] }[];
+  }[];
+};
+
+type SlideDeckProps = {
+  deck: SlideDeckData;
+  title: string;
+};
+
+const SWIPE_THRESHOLD = 50;
+const BAR_HEIGHT = '3rem';
+const buttonClass = 'p-2 rounded-full text-pill-text hover:bg-pill-hover disabled:opacity-40 disabled:hover:bg-transparent transition-colors';
+
+const Icon = ({ d }: { d: string }) => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+// A slide viewer with its own control bar, in place of Google's embed. Click the slide or use the
+// arrow keys to step through; fullscreen uses the Fullscreen API, or a fixed overlay where that's
+// missing (iPhone Safari).
+export default function SlideDeck({ deck, title }: SlideDeckProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const [index, setIndex] = useState(0);
+  const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  const [overlayFullscreen, setOverlayFullscreen] = useState(false);
+  const isFullscreen = nativeFullscreen || overlayFullscreen;
+
+  const count = deck.slides.length;
+  const slide = deck.slides[index];
+  const show = useCallback((next: number) => setIndex(Math.min(Math.max(next, 0), count - 1)), [count]);
+
+  useEffect(() => {
+    const handleChange = () => setNativeFullscreen(document.fullscreenElement === rootRef.current);
+    document.addEventListener('fullscreenchange', handleChange);
+    return () => document.removeEventListener('fullscreenchange', handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (!overlayFullscreen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = overflow; };
+  }, [overlayFullscreen]);
+
+  const toggleFullscreen = () => {
+    if (nativeFullscreen) document.exitFullscreen();
+    else if (overlayFullscreen) setOverlayFullscreen(false);
+    else if (document.fullscreenEnabled && rootRef.current) rootRef.current.requestFullscreen();
+    else setOverlayFullscreen(true);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.target instanceof HTMLSelectElement) return;
+    const actions: Record<string, () => void> = {
+      ArrowRight: () => show(index + 1),
+      ArrowDown: () => show(index + 1),
+      PageDown: () => show(index + 1),
+      ' ': () => show(index + 1),
+      ArrowLeft: () => show(index - 1),
+      ArrowUp: () => show(index - 1),
+      PageUp: () => show(index - 1),
+      Home: () => show(0),
+      End: () => show(count - 1),
+      f: toggleFullscreen,
+      Escape: () => setOverlayFullscreen(false),
+    };
+    const action = actions[e.key];
+    if (action && !(e.key === ' ' && e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      action();
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'touch') swipeStart.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || e.pointerType !== 'touch') return;
+
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? index + 1 : index - 1);
+  };
+
+  const neighbors = [deck.slides[index + 1], deck.slides[index - 1]].filter(Boolean);
+
+  return (
+    <div
+      ref={rootRef}
+      role="region"
+      aria-roledescription="slide deck"
+      aria-label={title}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className={`flex flex-col overflow-hidden bg-pill focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+        isFullscreen ? 'bg-black' : 'rounded-lg'
+      } ${overlayFullscreen ? 'fixed inset-0 z-[100]' : ''}`}
+    >
+      <div className={`flex min-h-0 ${isFullscreen ? 'flex-1 items-center justify-center' : ''}`}>
+        <div
+          className="relative aspect-video w-full touch-pan-y"
+          // In fullscreen, fit the whole slide above the bar.
+          style={isFullscreen ? { maxWidth: `calc((100dvh - ${BAR_HEIGHT}) * 16 / 9)` } : undefined}
+          onClick={() => show(index + 1)}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => { swipeStart.current = null; }}
+        >
+          {/* Slides are vector SVGs, sharp at any size; unoptimized so Next doesn't rasterize or re-compress them. */}
+          <Image key={slide.src} src={slide.src} alt={slide.alt} fill unoptimized className="object-contain" priority={index === 0} />
+          {slide.media?.map(media => (
+            <video
+              key={media.src}
+              src={media.src}
+              className="absolute object-fill"
+              style={{
+                left: `${media.x}%`,
+                top: `${media.y}%`,
+                width: `${media.width}%`,
+                height: `${media.height}%`,
+                borderRadius: media.radius ? `${media.radius[0]}% / ${media.radius[1]}%` : undefined,
+              }}
+              autoPlay
+              loop
+              muted
+              playsInline
+              aria-hidden="true"
+            />
+          ))}
+          {/* Hidden copies of the neighboring slides so stepping through doesn't wait on the network. */}
+          {neighbors.map(neighbor => (
+            <Image key={neighbor.src} src={neighbor.src} alt="" fill unoptimized className="invisible" aria-hidden="true" />
+          ))}
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1 px-2 bg-pill text-pill-text" style={{ height: BAR_HEIGHT }}>
+        <button type="button" onClick={() => show(index - 1)} disabled={index === 0} className={buttonClass} aria-label="Previous slide">
+          <Icon d="M12.5 4l-6 6 6 6" />
+        </button>
+        <label className="flex items-center gap-1 text-sm tabular-nums">
+          <span className="sr-only">Go to slide</span>
+          <select
+            value={index}
+            onChange={e => show(Number(e.target.value))}
+            className="rounded bg-pill hover:bg-pill-hover py-1 pl-2 transition-colors"
+          >
+            {deck.slides.map((_, i) => (
+              <option key={i} value={i}>{i + 1}</option>
+            ))}
+          </select>
+          <span aria-hidden="true">/ {count}</span>
+        </label>
+        <button type="button" onClick={() => show(index + 1)} disabled={index === count - 1} className={buttonClass} aria-label="Next slide">
+          <Icon d="M7.5 4l6 6-6 6" />
+        </button>
+        <span className="sr-only" aria-live="polite">Slide {index + 1} of {count}</span>
+
+        <a
+          href={deck.source}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${buttonClass} ml-auto`}
+          aria-label="Open in Google Slides"
+          title="Open in Google Slides"
+        >
+          <Icon d="M11 4h5v5M16 4l-7 7M14 12v4H4V6h4" />
+        </a>
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          className={buttonClass}
+          aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
+          title={isFullscreen ? 'Exit full screen (f)' : 'Full screen (f)'}
+        >
+          <Icon d={isFullscreen ? 'M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5' : 'M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5'} />
+        </button>
+      </div>
+    </div>
+  );
+}

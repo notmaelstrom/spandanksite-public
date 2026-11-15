@@ -4,6 +4,14 @@ import { useEffect } from 'react';
 
 const INTERACTIVE = 'a, button, [role="button"]';
 
+// Mouse events inside an iframe never reach this document, so the cursor would freeze at the iframe's edge.
+// Hide it as soon as the ring (which hangs below and right of the pointer) touches one.
+const touchesIframe = (x: number, y: number, size: number) =>
+  Array.from(document.querySelectorAll('iframe')).some(frame => {
+    const r = frame.getBoundingClientRect();
+    return x + size > r.left && x < r.right && y + size > r.top && y < r.bottom;
+  });
+
 export default function CustomCursor() {
   useEffect(() => {
     // Touch devices and keyboard-only users keep the normal cursor.
@@ -18,6 +26,7 @@ export default function CustomCursor() {
       cursor.style.left = e.clientX + 'px';
       cursor.style.top = e.clientY + 'px';
       cursor.classList.remove('cursor--hidden');
+      cursor.classList.toggle('cursor--in-frame', touchesIframe(e.clientX, e.clientY, cursor.offsetWidth));
     };
 
     const handleMouseLeave = () => {
@@ -26,6 +35,7 @@ export default function CustomCursor() {
 
     // Delegated so links rendered after client-side navigation also get the hover state.
     const handleMouseOver = (e: MouseEvent) => {
+      if (e.target instanceof HTMLIFrameElement) cursor.classList.add('cursor--in-frame');
       const isInteractive = (e.target as Element).closest?.(INTERACTIVE);
       cursor.classList.toggle('cursor--link-hover', Boolean(isInteractive));
     };
@@ -38,6 +48,12 @@ export default function CustomCursor() {
       cursor.classList.remove('cursor--clicked');
     };
 
+    // Only the fullscreen element is drawn in fullscreen, so the cursor has to live inside it.
+    const handleFullscreenChange = () => {
+      (document.fullscreenElement ?? document.body).appendChild(cursor);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
     document.addEventListener('mousemove', updateCursor);
     document.addEventListener('mouseover', handleMouseOver);
     document.documentElement.addEventListener('mouseleave', handleMouseLeave);
@@ -45,6 +61,7 @@ export default function CustomCursor() {
     document.addEventListener('mouseup', handleMouseUp);
 
     return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
       document.removeEventListener('mousemove', updateCursor);
       document.removeEventListener('mouseover', handleMouseOver);
       document.documentElement.removeEventListener('mouseleave', handleMouseLeave);
