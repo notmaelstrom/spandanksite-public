@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function AirAmp() {
   return (
     <DetailPage
+      path="/projects/airamp"
       title="AirAmp"
       summary="An LM386-based speaker amplifier with an ESP32 Bluetooth receiver for wireless audio playback, packaged on a custom PCB in a 3D-printed enclosure."
       sections={[

@@ -29,3 +29,45 @@ export const ENTRY_SKILLS: Record<string, SkillId[]> = {
   '/projects/togobot': ['robotics', 'embedded'],
   '/projects/newsnetwork': ['software'],
 };
+
+// The skill each detail page Technologies Used pill links to (/?skill=<id>#skills). A pill only
+// links when its page is in that skill, so the filtered view always includes the page it came
+// from; pills missing here (e.g. Team Leadership) stay plain.
+export const TECH_SKILLS: Record<string, SkillId> = {
+  ...Object.fromEntries(
+    ['Verilog', 'SystemVerilog', 'RTL Design', 'Digital Design', 'Hardware Design', 'RISC-V', 'RV32I', 'Wishbone', 'VGA', 'Wokwi']
+      .map(tech => [tech, 'digital-design']),
+  ),
+  ...Object.fromEntries(
+    ['UVM', 'SVA', 'Design Verification', 'Functional Coverage', 'Verification Engineering', 'Hardware Validation', 'Silicon Validation', 'Mixed-Signal Oscilloscope']
+      .map(tech => [tech, 'verification']),
+  ),
+  ...Object.fromEntries(['FPGA Development', 'FPGA Design', 'Vivado', 'Timing Closure'].map(tech => [tech, 'fpga'])),
+  ...Object.fromEntries(['ASIC Design', 'Tapeout', 'TinyTapeout'].map(tech => [tech, 'asic'])),
+  ...Object.fromEntries(
+    ['Embedded Systems', 'Firmware Development', 'ESP32', 'ESP-IDF', 'Arduino C', 'C', 'C++', 'Bluetooth', 'I2S', 'I2C', 'SPI', 'GPIO',
+      'Raspberry Pi', 'Jetson Orin NX', 'PoE', 'Sensor Integration']
+      .map(tech => [tech, 'embedded']),
+  ),
+  ...Object.fromEntries(
+    ['PCB Design', 'KiCad', 'Soldering', 'Breadboarding', 'Component Selection', 'Hardware Testing', 'Analog Circuit Design',
+      'Audio Amplifiers', 'LM386', 'Oscilloscope', 'Function Generator', 'Circuit Analysis', 'Power Analysis', '3D Printing',
+      'Autodesk Fusion', 'Formula SAE']
+      .map(tech => [tech, 'hardware']),
+  ),
+  ...Object.fromEntries(
+    ['Robotics', 'ROS 2', 'LiDAR', 'Depth Cameras', 'GNSS/INS', 'IMU', 'GPS/IMU', 'Autonomous Navigation', 'Systems Architecture']
+      .map(tech => [tech, 'robotics']),
+  ),
+  ...Object.fromEntries(
+    ['Python', 'Java', 'Android Development', 'Android Studio', 'REST APIs', 'News API', 'UI/UX Design', 'Figma', 'OCR', 'Tesseract',
+      'Google Cloud Vision', 'Process Automation']
+      .map(tech => [tech, 'software']),
+  ),
+};
+
+// Where a Technologies Used pill on the detail page at `path` links, or null if it shouldn't.
+export function techSkill(path: string, tech: string): SkillId | null {
+  const skill = TECH_SKILLS[tech];
+  return skill && ENTRY_SKILLS[path]?.includes(skill) ? skill : null;
+}

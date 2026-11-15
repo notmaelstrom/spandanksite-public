@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function RiscVSoC() {
   return (
     <DetailPage
+      path="/projects/risc-v-soc"
       title="RISC-V SoC"
       summary="A 32-bit RISC-V (RV32I) system-on-chip on a Spartan-7 FPGA, with a custom multi-cycle CPU core, Block RAM, UART, GPIO, and a VGA text display, verified with UVM testbenches. This project is ongoing."
       sections={[

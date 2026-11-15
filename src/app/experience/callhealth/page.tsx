@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function CallHealth() {
   return (
     <DetailPage
+      path="/experience/callhealth"
       title="Programming Intern at CallHealth"
       summary="Summer internship in Hyderabad, India, working with a team of 3 developers to build an application that automates medical-record ingestion from labs, using OCR to read lab reports."
       sections={[

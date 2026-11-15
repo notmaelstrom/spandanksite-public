@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function SpartanRacing() {
   return (
     <DetailPage
+      path="/experience/spartan-racing"
       title="Spartan Racing Formula SAE"
       summary="Designer/Builder on the Electrical Team, responsible for the dashboard breakout board that connects the driver display and controls to the rest of the car's electrical systems."
       sections={[

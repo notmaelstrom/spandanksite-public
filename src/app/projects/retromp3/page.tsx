@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function RetroMP3() {
   return (
     <DetailPage
+      path="/projects/retromp3"
       title="RetroMP3"
       summary="An ESP32-based MP3 player with Bluetooth audio output, a VS1053B decoder, I2S DAC/amplifier, microSD storage, and an SSD1306 OLED menu interface. This project is ongoing."
       sections={[
