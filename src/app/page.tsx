@@ -287,10 +287,10 @@ export default function Home() {
             <FilterItem path="/projects/buck-power-supply">
               <Link href="/projects/buck-power-supply" className={`${cardClass} p-6`}>
                 <div className={cardHeader}>
-                  <h3 className={cardTitle}>Multi-Rail Buck Power Supply</h3>
+                  <h3 className={cardTitle}>Multi-Rail Buck Power Supply for Texas Instruments</h3>
                   <span className={cardDate}>May 2025</span>
                 </div>
-                <p className={cardText}>Designed a 12V-to-5V, 3.3V and 1.8V buck converter power tree in a project for Texas Instruments, using WEBENCH for part selection and PSpice to verify ripple, transients, sequencing and efficiency.</p>
+                <p className={cardText}>Designed a 12V-to-5V, 3.3V and 1.8V buck converter power tree for Texas Instruments as the client in SJSU&apos;s UNVS 190, using WEBENCH for part selection and PSpice to verify ripple, transients, sequencing and efficiency.</p>
                 <Tags items={['Power Electronics', 'DC-DC Converters', 'Power Supply Design', 'Circuit Simulation', 'PSpice', 'TI WEBENCH']} className="text-sm" />
               </Link>
             </FilterItem>

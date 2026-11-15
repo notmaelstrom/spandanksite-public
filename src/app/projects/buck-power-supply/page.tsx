@@ -11,7 +11,7 @@ export default function BuckPowerSupply() {
     <DetailPage
       path="/projects/buck-power-supply"
       title="Multi-Rail Buck Power Supply"
-      summary="A 12V-to-5V, 3.3V and 1.8V power tree built from three TPS62150 synchronous buck converters, designed by a three-person team as a project for Texas Instruments, to a customer brief that prioritized cost, then size, then efficiency."
+      summary="A 12V-to-5V, 3.3V and 1.8V power tree built from three TPS62150 synchronous buck converters, designed by a three-person team in San José State University's UNVS 190 for Texas Instruments, which acted as the client and mentored the team, to requirements that prioritized cost, then size, then efficiency."
       sections={[
         {
           heading: 'Key Contributions',
