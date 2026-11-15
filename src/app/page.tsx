@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FilterItem, FilterStatus, SkillFilterBar, SkillFilterProvider } from './components/SkillFilter';
 import TypingText from './components/TypingText';
 
 const professions = ['an Electrical Engineering Student.', 'an Undergraduate Researcher.', 'a Robotics Enthusiast.', 'a Photographer.'];
@@ -55,142 +56,160 @@ export default function Home() {
           </p>
         </section>
 
+        <SkillFilterProvider>
+        {/* Skills Section: filters both Experience and Projects */}
+        <section id="skills" className={sectionClass}>
+          <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Skills</h2>
+          <SkillFilterBar />
+        </section>
+
         {/* Experience Section */}
         <section id="experience" className={sectionClass}>
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>
             Experience
           </h2>
+          <FilterStatus section="experience" noun="roles" />
 
           <div className="space-y-12">
             {/* General Atomics */}
-            <Link href="/experience/general-atomics" className={`${cardClass} p-4`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>
-                  Engineering Team Lead - Sponsored Capstone, General Atomics
-                </h3>
-                <span className={cardDate}>
-                  Sep 2026 - Present
-                </span>
-              </div>
-              <ul className={cardList}>
-                <li>
-                  Leading a 3-person team building an <strong>autonomous rover</strong> that maps magnetic fields with a quantum <strong>OPM</strong>.
-                </li>
-                <li>
-                  Architected the compute and sensor stack: <strong>Jetson Orin NX</strong>, <strong>3D LiDAR</strong>, depth cameras, <strong>GNSS/INS</strong>, and PoE.
-                </li>
-                <li>
-                  Designed a non-magnetic chassis and 1.5&ndash;2 m fiberglass boom to isolate the OPM from motor <strong>EMI</strong> (1/r&sup3; falloff).
-                </li>
-                <li>
-                  Modeled the rover in <strong>Fusion</strong>; developing a <strong>PPS-synced</strong> GNSS/IMU/OPM data logger and geofenced survey software.
-                </li>
-              </ul>
-              <Tags items={['Robotics', 'Jetson Orin NX', 'LiDAR', 'GNSS/INS', 'Fusion CAD']} />
-            </Link>
+            <FilterItem path="/experience/general-atomics">
+              <Link href="/experience/general-atomics" className={`${cardClass} p-4`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>
+                    Engineering Team Lead - Sponsored Capstone, General Atomics
+                  </h3>
+                  <span className={cardDate}>
+                    Sep 2026 - Present
+                  </span>
+                </div>
+                <ul className={cardList}>
+                  <li>
+                    Leading a 3-person team building an <strong>autonomous rover</strong> that maps magnetic fields with a quantum <strong>OPM</strong>.
+                  </li>
+                  <li>
+                    Architected the compute and sensor stack: <strong>Jetson Orin NX</strong>, <strong>3D LiDAR</strong>, depth cameras, <strong>GNSS/INS</strong>, and PoE.
+                  </li>
+                  <li>
+                    Designed a non-magnetic chassis and 1.5&ndash;2 m fiberglass boom to isolate the OPM from motor <strong>EMI</strong> (1/r&sup3; falloff).
+                  </li>
+                  <li>
+                    Modeled the rover in <strong>Fusion</strong>; developing a <strong>PPS-synced</strong> GNSS/IMU/OPM data logger and geofenced survey software.
+                  </li>
+                </ul>
+                <Tags items={['Robotics', 'ROS 2', 'Jetson Orin NX', 'LiDAR', 'GNSS/INS', 'Team Leadership']} />
+              </Link>
+            </FilterItem>
 
             {/* EE Research */}
-            <Link href="/experience/ee-research" className={`${cardClass} p-4`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>
-                  Undergraduate Researcher - Electrical Engineering Department, San Jose State University
-                </h3>
-                <span className={cardDate}>
-                  Jan 2025 - June 2025
-                </span>
-              </div>
-              <ul className={cardList}>
-                <li>
-                  Designed <strong>Verilog</strong>-based RTL circuit to compute Lorenz Attractor equations and visualize output via <strong>VGA</strong>.
-                </li>
-                <li>
-                  Deployed the design on an Arty-S7 <strong>FPGA</strong> board for real-time testing and validation.
-                </li>
-                <li>
-                  Collaborated with Dr. David Parent to integrate current integrator logic with stochastic multiplier
-                  logic developed in prior research project to create more efficient <strong>Quadratic Integrate-and-Fire (QIF)
-                  neuron</strong> model.
-                </li>
-              </ul>
-              <Tags items={['Verilog', 'FPGA Development', 'ASIC Design', 'Digital Design']} />
-            </Link>
+            <FilterItem path="/experience/ee-research">
+              <Link href="/experience/ee-research" className={`${cardClass} p-4`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>
+                    Undergraduate Researcher - Electrical Engineering Department, San Jose State University
+                  </h3>
+                  <span className={cardDate}>
+                    Jan 2025 - June 2025
+                  </span>
+                </div>
+                <ul className={cardList}>
+                  <li>
+                    Designed <strong>Verilog</strong>-based RTL circuit to compute Lorenz Attractor equations and visualize output via <strong>VGA</strong>.
+                  </li>
+                  <li>
+                    Deployed the design on an Arty-S7 <strong>FPGA</strong> board for real-time testing and validation.
+                  </li>
+                  <li>
+                    Collaborated with Dr. David Parent to integrate current integrator logic with stochastic multiplier
+                    logic developed in prior research project to create more efficient <strong>Quadratic Integrate-and-Fire (QIF)
+                    neuron</strong> model.
+                  </li>
+                </ul>
+                <Tags items={['Verilog', 'RTL Design', 'FPGA Development', 'ASIC Design', 'Digital Design']} />
+              </Link>
+            </FilterItem>
 
             {/* Project Engineering Success */}
-            <Link href="/experience/project-engineering-success" className={`${cardClass} p-4`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>
-                  Undergraduate Researcher - Project Engineering Success, San Jose State University
-                </h3>
-                <span className={cardDate}>
-                  Sep 2023 - Dec 2024
-                </span>
-              </div>
-              <ul className={cardList}>
-                <li>
-                  Created a program with Dr. David Parent to introduce <strong>ASIC</strong> design to prospective
-                  students with minimal experience.
-                </li>
-                <li>
-                  Designed a 4-bit Stochastic Multiplier with <strong>Wokwi</strong> and <strong>Verilog</strong> and fabricated the schematic with TinyTapeout.
-                </li>
-                <li>
-                  Verified the ASIC design using a <strong>Mixed-Signal Oscilloscope</strong>, ensuring expected I/O logic and timing behavior.
-                </li>
-                <li>
-                  Achieved a design <strong>3.25 times</strong> as efficient as typical 4-bit multipliers (<strong>225% improvement</strong>) in terms of gate count.
-                </li>
-              </ul>
-              <Tags items={['Verilog', 'Digital Design', 'ASIC Design', 'Verification']} />
-            </Link>
+            <FilterItem path="/experience/project-engineering-success">
+              <Link href="/experience/project-engineering-success" className={`${cardClass} p-4`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>
+                    Undergraduate Researcher - Project Engineering Success, San Jose State University
+                  </h3>
+                  <span className={cardDate}>
+                    Sep 2023 - Dec 2024
+                  </span>
+                </div>
+                <ul className={cardList}>
+                  <li>
+                    Created a program with Dr. David Parent to introduce <strong>ASIC</strong> design to prospective
+                    students with minimal experience.
+                  </li>
+                  <li>
+                    Designed a 4-bit Stochastic Multiplier with <strong>Wokwi</strong> and <strong>Verilog</strong> and fabricated the schematic with TinyTapeout.
+                  </li>
+                  <li>
+                    Verified the ASIC design using a <strong>Mixed-Signal Oscilloscope</strong>, ensuring expected I/O logic and timing behavior.
+                  </li>
+                  <li>
+                    Achieved a design <strong>3.25 times</strong> as efficient as typical 4-bit multipliers (<strong>225% improvement</strong>) in terms of gate count.
+                  </li>
+                </ul>
+                <Tags items={['Verilog', 'ASIC Design', 'Tapeout', 'Silicon Validation', 'Digital Design']} />
+              </Link>
+            </FilterItem>
 
             {/* CallHealth */}
-            <Link href="/experience/callhealth" className={`${cardClass} p-4`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>
-                  Programming Intern - CallHealth, Hyderabad, India
-                </h3>
-                <span className={cardDate}>
-                  June 2022 - Aug 2022
-                </span>
-              </div>
-              <ul className={cardList}>
-                <li>
-                  Created an application with a team of 3 developers to automate medical-record ingestion from labs,
-                  achieving a <strong>93.33% reduction</strong> in time and a <strong>90% reduction</strong> in human labor.
-                </li>
-                <li>
-                  Learned and applied <strong>APIs</strong> (Application Programming Interface) and <strong>OCR</strong> (Optical Character Recognition).
-                </li>
-                <li>
-                  Used <strong>Python</strong>, <strong>Tesseract</strong>, and <strong>Google Vision</strong>.
-                </li>
-              </ul>
-              <Tags items={['Python', 'APIs', 'OCR']} />
-            </Link>
+            <FilterItem path="/experience/callhealth">
+              <Link href="/experience/callhealth" className={`${cardClass} p-4`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>
+                    Programming Intern - CallHealth, Hyderabad, India
+                  </h3>
+                  <span className={cardDate}>
+                    June 2022 - Aug 2022
+                  </span>
+                </div>
+                <ul className={cardList}>
+                  <li>
+                    Created an application with a team of 3 developers to automate medical-record ingestion from labs,
+                    achieving a <strong>93.33% reduction</strong> in time and a <strong>90% reduction</strong> in human labor.
+                  </li>
+                  <li>
+                    Learned and applied <strong>APIs</strong> (Application Programming Interface) and <strong>OCR</strong> (Optical Character Recognition).
+                  </li>
+                  <li>
+                    Used <strong>Python</strong>, <strong>Tesseract</strong>, and <strong>Google Vision</strong>.
+                  </li>
+                </ul>
+                <Tags items={['Python', 'REST APIs', 'OCR', 'Process Automation']} />
+              </Link>
+            </FilterItem>
 
             {/* Spartan Racing */}
-            <Link href="/experience/spartan-racing" className={`${cardClass} p-4`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>
-                  Designer/Builder on Electrical Team - Spartan Racing Formula SAE
-                </h3>
-                <span className={cardDate}>
-                  Sep 2023 - May 2024
-                </span>
-              </div>
-              <ul className={cardList}>
-                <li>
-                  Designed and selected the components (display, connectors, buttons, chipset, PCB, etc.) for the dashboard breakout board
-                </li>
-                <li>
-                  <strong>Soldered</strong> components onto PCB and tested the board to ensure functionality
-                </li>
-                <li>
-                  Built a housing and attached dashboard breakout board to rest of the electrical systems
-                </li>
-              </ul>
-              <Tags items={['PCB Design', 'Breadboarding', 'Soldering']} />
-            </Link>
+            <FilterItem path="/experience/spartan-racing">
+              <Link href="/experience/spartan-racing" className={`${cardClass} p-4`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>
+                    Designer/Builder on Electrical Team - Spartan Racing Formula SAE
+                  </h3>
+                  <span className={cardDate}>
+                    Sep 2023 - May 2024
+                  </span>
+                </div>
+                <ul className={cardList}>
+                  <li>
+                    Designed and selected the components (display, connectors, buttons, chipset, PCB, etc.) for the dashboard breakout board
+                  </li>
+                  <li>
+                    <strong>Soldered</strong> components onto PCB and tested the board to ensure functionality
+                  </li>
+                  <li>
+                    Built a housing and attached dashboard breakout board to rest of the electrical systems
+                  </li>
+                </ul>
+                <Tags items={['PCB Design', 'Component Selection', 'Soldering', 'Hardware Testing']} />
+              </Link>
+            </FilterItem>
           </div>
         </section>
 
@@ -198,50 +217,62 @@ export default function Home() {
         {/* Projects Section */}
         <section id="projects" className={sectionClass}>
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Projects</h2>
+          <FilterStatus section="projects" noun="projects" />
           <div className="grid grid-cols-1 gap-8">
-            <Link href="/projects/risc-v-soc" className={`${cardClass} p-6`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>RISC-V SoC</h3>
-                <span className={cardDate}>Ongoing</span>
-              </div>
-              <p className={cardText}>Designing a 32-bit RISC-V (RV32I) SoC on a Spartan-7 FPGA with a multi-cycle core, Wishbone bus, UART, GPIO, and a VGA text display, verified with UVM testbenches and SystemVerilog Assertions.</p>
-              <Tags items={['SystemVerilog', 'UVM', 'RV32I', 'Wishbone', 'FPGA']} className="text-sm" />
-            </Link>
+            <FilterItem path="/projects/risc-v-soc">
+              <Link href="/projects/risc-v-soc" className={`${cardClass} p-6`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>RISC-V SoC</h3>
+                  <span className={cardDate}>Ongoing</span>
+                </div>
+                <p className={cardText}>Designing a 32-bit RISC-V (RV32I) SoC on a Spartan-7 FPGA with a multi-cycle core, Wishbone bus, UART, GPIO, and a VGA text display, verified with UVM testbenches and SystemVerilog Assertions.</p>
+                <Tags items={['SystemVerilog', 'RTL Design', 'UVM', 'Design Verification', 'RISC-V', 'FPGA Development']} className="text-sm" />
+              </Link>
+            </FilterItem>
 
-            <Link href="/projects/retromp3" className={`${cardClass} p-6`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>RetroMP3</h3>
-                <span className={cardDate}>Ongoing</span>
-              </div>
-              <p className={cardText}>Built an ESP32 MP3 player with Bluetooth audio output, a VS1053B decoder, I2S DAC/amp, microSD storage, and an OLED menu, plus a custom breakout PCB designed in KiCad.</p>
-              <Tags items={['ESP32', 'Bluetooth', 'I2S', 'SPI', 'PCB Design']} className="text-sm" />
-            </Link>
+            <FilterItem path="/projects/retromp3">
+              <Link href="/projects/retromp3" className={`${cardClass} p-6`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>RetroMP3</h3>
+                  <span className={cardDate}>Ongoing</span>
+                </div>
+                <p className={cardText}>Built an ESP32 MP3 player with Bluetooth audio output, a VS1053B decoder, I2S DAC/amp, microSD storage, and an OLED menu, plus a custom breakout PCB designed in KiCad.</p>
+                <Tags items={['Embedded Systems', 'ESP32', 'Firmware Development', 'C++', 'PCB Design', 'KiCad']} className="text-sm" />
+              </Link>
+            </FilterItem>
 
-            <Link href="/projects/airamp" className={`${cardClass} p-6`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>AirAmp</h3>
-                <span className={cardDate}>Aug 2025</span>
-              </div>
-              <p className={cardText}>Designed and built an LM386-based speaker amplifier, added an ESP32 for Bluetooth audio, and packaged it with a KiCad PCB and 3D-printed enclosure.</p>
-              <Tags items={['ESP32', 'Analog Circuits', 'KiCad', '3D Printing']} className="text-sm" />
-            </Link>
+            <FilterItem path="/projects/airamp">
+              <Link href="/projects/airamp" className={`${cardClass} p-6`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>AirAmp</h3>
+                  <span className={cardDate}>Aug 2025</span>
+                </div>
+                <p className={cardText}>Designed and built an LM386-based speaker amplifier, added an ESP32 for Bluetooth audio, and packaged it with a KiCad PCB and 3D-printed enclosure.</p>
+                <Tags items={['Analog Circuit Design', 'ESP32', 'PCB Design', 'KiCad', '3D Printing']} className="text-sm" />
+              </Link>
+            </FilterItem>
 
-            <Link href="/projects/togobot" className={`${cardClass} p-6`}>
-              <div className={cardHeader}>
-                <h3 className={cardTitle}>To-Go Bot</h3>
-                <span className={cardDate}>May 2024</span>
-              </div>
-              <p className={cardText}>Designed and programmed the navigation system for an autonomous delivery robot built by a team of 17 engineers, achieving 80.67% higher accuracy than similarly priced systems.</p>
-              <Tags items={['Raspberry Pi', 'GPS/IMU', 'I2C', 'SPI', 'Circuit Analysis']} className="text-sm" />
-            </Link>
+            <FilterItem path="/projects/togobot">
+              <Link href="/projects/togobot" className={`${cardClass} p-6`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>To-Go Bot</h3>
+                  <span className={cardDate}>May 2024</span>
+                </div>
+                <p className={cardText}>Designed and programmed the navigation system for an autonomous delivery robot built by a team of 17 engineers, achieving 80.67% higher accuracy than similarly priced systems.</p>
+                <Tags items={['Embedded Systems', 'Raspberry Pi', 'Python', 'Sensor Integration', 'I2C', 'SPI']} className="text-sm" />
+              </Link>
+            </FilterItem>
 
-            <Link href="/projects/newsnetwork" className={`${cardClass} p-6`}>
-              <h3 className={`${cardTitle} mb-2`}>News Network</h3>
-              <p className={cardText}>Developed a news aggregation Android application with modern UI/UX design. Integrated News API for content sourcing and management.</p>
-              <Tags items={['Java', 'Android Studio', 'Figma']} className="text-sm" />
-            </Link>
+            <FilterItem path="/projects/newsnetwork">
+              <Link href="/projects/newsnetwork" className={`${cardClass} p-6`}>
+                <h3 className={`${cardTitle} mb-2`}>News Network</h3>
+                <p className={cardText}>Developed a news aggregation Android application with modern UI/UX design. Integrated News API for content sourcing and management.</p>
+                <Tags items={['Java', 'Android Development', 'REST APIs', 'UI/UX Design', 'Figma']} className="text-sm" />
+              </Link>
+            </FilterItem>
           </div>
         </section>
+        </SkillFilterProvider>
 
         {/* Contact Section */}
         <section id="contact" className="hover:translate-y-[-5px] transition-transform scroll-mt-24">
