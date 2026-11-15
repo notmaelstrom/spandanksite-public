@@ -213,10 +213,9 @@ section:nth-child(6) { animation-delay: 1.1s; }
   }
 }
 
+/* Inline (not inline-block) so the phrase wraps with the rest of the tagline; the right border is
+   the caret and only draws on the last line. */
 .typing-text {
-  display: inline-block;
-  margin-left: 0.35rem;
-  min-width: 1ch;
   border-right: 2px solid currentColor;
   animation: blink 0.75s step-end infinite;
 }

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { FilterItem, FilterStatus, SkillFilterBar, SkillFilterProvider } from './components/SkillFilter';
 import TypingText from './components/TypingText';
@@ -5,6 +6,9 @@ import TypingText from './components/TypingText';
 const professions = ['an Electrical Engineering Student.', 'an Undergraduate Researcher.', 'a Robotics Enthusiast.', 'a Photographer.'];
 
 const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+// Keeps the hero's name and tagline clear of the headshot pinned at the right (from 500px up).
+const heroTextPad = 'min-[500px]:pr-52 lg:pr-64';
+const heroNameSize = 'text-4xl min-[380px]:text-[length:max(2.25rem,calc((100vw_-_239px)/4.45))] min-[380px]:leading-[1.1] min-[500px]:text-5xl md:text-6xl';
 const sectionClass = 'mb-12 hover:translate-y-[-5px] transition-transform scroll-mt-24';
 const cardClass = 'group rounded-lg w-full block';
 const cardHeader = 'flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-start sm:gap-4 mb-2';
@@ -40,12 +44,35 @@ export default function Home() {
       <div className="max-w-4xl mx-auto">
 
         {/* Hero Section */}
-        <section className="mb-12 hover:translate-y-[-5px] transition-transform text-primary">
-          <h1 className={`text-4xl md:text-6xl font-light mb-6 ${headingGradient}`}>Spandan Kottakota</h1>
-          <div className="text-lg md:text-xl text-secondary hover:text-accent transition-colors">
-            <p className="flex flex-wrap items-baseline">
-              <span>I&apos;m</span>
-              <TypingText phrases={professions} />
+        {/* Narrow phones (< 380px) stack everything centered: a 112px headshot, then the name (one
+            line where it fits, else two), then the tagline.
+            Phones (380-499px): a grid with the name always on two lines and the headshot beside it,
+            together spanning the full width and the name centered vertically on the photo. The photo
+            fills the free width up to 155px (its size at 500px); past that the name grows instead:
+            its widest line ("Kottakota") is about 4.3x the font size, so the font is the width left
+            after the padding (64px), gap (20px) and photo (155px), / 4.45, but at least 2.25rem.
+            From 500px up the headshot is pinned at the right of the name's wrapper, and the padding
+            on the wrapper and tagline keeps text clear of it. Its height follows the name only (so
+            the typing tagline wrapping can't resize it): the name, plus the 0.15em the name's glyph
+            box rises above its line box (the top offset), plus mb-6, plus one tagline line.
+            It never drops below its two-line-name size (155px under md, 11rem from md), so with the
+            name on one line it overhangs toward the About heading instead of shrinking. */}
+        <section className="text-center min-[380px]:text-left min-[380px]:grid grid-cols-[minmax(0,155px)_auto] justify-between items-center gap-x-5 gap-y-6 min-[500px]:block mb-12 hover:translate-y-[-5px] transition-transform text-primary">
+          <div className={`contents min-[500px]:block min-[500px]:relative min-[500px]:mb-6 ${heroTextPad}`}>
+            <Image
+              src="/headshot.jpg"
+              alt="Spandan Kottakota"
+              width={2088}
+              height={2088}
+              priority
+              unoptimized // the owner wants the full-resolution crop served as-is on every screen
+              className="block mx-auto mb-6 w-28 h-28 min-[380px]:mx-0 min-[380px]:mb-0 min-[380px]:w-full min-[380px]:h-auto min-[500px]:absolute min-[500px]:right-0 lg:right-16 min-[500px]:-top-[7px] md:-top-[9px] min-[500px]:h-[max(155px,calc(100%_+_59px))] md:h-[max(11rem,calc(100%_+_61px))] min-[500px]:w-auto aspect-square rounded-full object-cover border border-[var(--card-border)] shadow-[var(--card-shadow)]"
+            />
+            <h1 className={`${heroNameSize} font-light justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[500px]:hidden" />Kottakota</h1>
+          </div>
+          <div className={`col-span-2 mt-6 min-[380px]:mt-0 text-lg md:text-xl text-secondary hover:text-accent transition-colors ${heroTextPad}`}>
+            <p className="text-balance">
+              I&apos;m <TypingText phrases={professions} />
             </p>
           </div>
         </section>
