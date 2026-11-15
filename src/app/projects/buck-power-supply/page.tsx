@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import DetailPage from '../../components/DetailPage';
+import tiBuckPower from '@/content/slides/ti-buck-power.json';
+
+export const metadata: Metadata = {
+  title: 'Multi-Rail Buck Power Supply',
+};
+
+export default function BuckPowerSupply() {
+  return (
+    <DetailPage
+      path="/projects/buck-power-supply"
+      title="Multi-Rail Buck Power Supply"
+      summary="A 12V-to-5V, 3.3V and 1.8V power tree built from three TPS62150 synchronous buck converters, designed by a three-person team as a project for Texas Instruments, to a customer brief that prioritized cost, then size, then efficiency."
+      sections={[
+        {
+          heading: 'Key Contributions',
+          items: [
+            'Translated the customer brief into the project specifications: three 1A rails with no LDOs, under 1% output ripple, ±3% load-step transients, at most 30% switch node overshoot and 5V → 3.3V → 1.8V sequencing',
+            'Ran WEBENCH efficiency simulations for every rail across load and input voltage: 93.5%, 91% and 85% at full load and 89%, 86.5% and 78% at 25% load',
+            'Narrowed the input range to 11.7–12.3V to meet the switch node and input ripple limits, then chose the TPS62150 for all three rails in WEBENCH as the lowest-cost, smallest-footprint design',
+            'Simulated the full power tree on a shared 12V supply in PSpice for TI, checking startup, sequencing and output voltages',
+            'Worked around PSpice model import problems for the WEBENCH parts, including missing library components and netlisting errors',
+            'Met every output spec in simulation, with 11mV, 10.4mV and 4.2mV of ripple and about 0.01V of load-step over/undershoot per rail',
+            'Kept the design cost-first and compact at $0.76, $0.70 and $0.70 per rail at 1k units, in 64–68mm² of board area each',
+          ],
+        },
+      ]}
+      slides={{ heading: 'Final Presentation', title: 'TI buck power design presentation slides', deck: tiBuckPower }}
+      technologies={['Power Electronics', 'Power Supply Design', 'Power Tree Design', 'DC-DC Converters', 'Buck Converter', 'Circuit Simulation', 'PSpice for TI', 'TI WEBENCH', 'Transient Analysis', 'Power Analysis', 'Component Selection', 'BOM Optimization']}
+      back={{ href: '/#projects', label: 'Back to projects' }}
+    />
+  );
+}

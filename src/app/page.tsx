@@ -284,6 +284,17 @@ export default function Home() {
               </Link>
             </FilterItem>
 
+            <FilterItem path="/projects/buck-power-supply">
+              <Link href="/projects/buck-power-supply" className={`${cardClass} p-6`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>Multi-Rail Buck Power Supply</h3>
+                  <span className={cardDate}>May 2025</span>
+                </div>
+                <p className={cardText}>Designed a 12V-to-5V, 3.3V and 1.8V buck converter power tree in a project for Texas Instruments, using WEBENCH for part selection and PSpice to verify ripple, transients, sequencing and efficiency.</p>
+                <Tags items={['Power Electronics', 'DC-DC Converters', 'Power Supply Design', 'Circuit Simulation', 'PSpice', 'TI WEBENCH']} className="text-sm" />
+              </Link>
+            </FilterItem>
+
             <FilterItem path="/projects/togobot">
               <Link href="/projects/togobot" className={`${cardClass} p-6`}>
                 <div className={cardHeader}>
@@ -297,7 +308,10 @@ export default function Home() {
 
             <FilterItem path="/projects/newsnetwork">
               <Link href="/projects/newsnetwork" className={`${cardClass} p-6`}>
-                <h3 className={`${cardTitle} mb-2`}>News Network</h3>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>News Network</h3>
+                  <span className={cardDate}>Jun 2022</span>
+                </div>
                 <p className={cardText}>Developed a news aggregation Android application with modern UI/UX design. Integrated News API for content sourcing and management.</p>
                 <Tags items={['Java', 'Android Development', 'REST APIs', 'UI/UX Design', 'Figma']} className="text-sm" />
               </Link>
