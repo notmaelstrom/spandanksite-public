@@ -28,7 +28,7 @@ export default function RetroMP3() {
           ],
         },
       ]}
-      technologies={['ESP32', 'Arduino C', 'C++', 'ESP-IDF', 'Bluetooth', 'I2S', 'SPI', 'KiCad', 'PCB Design']}
+      technologies={['Embedded Systems', 'Firmware Development', 'ESP32', 'Arduino C', 'C++', 'ESP-IDF', 'Bluetooth', 'I2S', 'SPI', 'PCB Design', 'KiCad']}
       back={{ href: '/#projects', label: 'Back to projects' }}
     />
   );

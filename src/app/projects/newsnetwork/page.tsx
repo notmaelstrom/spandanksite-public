@@ -21,7 +21,7 @@ export default function NewsNetwork() {
           ],
         },
       ]}
-      technologies={['Java', 'Android Studio', 'Figma', 'News API']}
+      technologies={['Java', 'Android Development', 'Android Studio', 'REST APIs', 'News API', 'UI/UX Design', 'Figma']}
       back={{ href: '/#projects', label: 'Back to projects' }}
     />
   );

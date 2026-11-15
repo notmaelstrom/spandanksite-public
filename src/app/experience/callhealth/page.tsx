@@ -20,7 +20,7 @@ export default function CallHealth() {
           ],
         },
       ]}
-      technologies={['Python', 'APIs', 'OCR', 'Tesseract', 'Google Vision']}
+      technologies={['Python', 'REST APIs', 'OCR', 'Tesseract', 'Google Cloud Vision', 'Process Automation']}
       back={{ href: '/#experience', label: 'Back to experience' }}
     />
   );

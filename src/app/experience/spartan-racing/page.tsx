@@ -20,7 +20,7 @@ export default function SpartanRacing() {
           ],
         },
       ]}
-      technologies={['PCB Design', 'Breadboarding', 'Soldering']}
+      technologies={['PCB Design', 'Component Selection', 'Breadboarding', 'Soldering', 'Hardware Testing', 'Formula SAE']}
       back={{ href: '/#experience', label: 'Back to experience' }}
     />
   );

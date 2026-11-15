@@ -20,7 +20,7 @@ export default function ToGoBot() {
           ],
         },
       ]}
-      technologies={['Raspberry Pi', 'Python', 'GPS/IMU', 'I2C', 'SPI', 'GPIO', 'Circuit Analysis']}
+      technologies={['Robotics', 'Autonomous Navigation', 'Embedded Systems', 'Raspberry Pi', 'Python', 'GPS/IMU', 'Sensor Integration', 'I2C', 'SPI', 'GPIO', 'Circuit Analysis', 'Power Analysis']}
       back={{ href: '/#projects', label: 'Back to projects' }}
     />
   );

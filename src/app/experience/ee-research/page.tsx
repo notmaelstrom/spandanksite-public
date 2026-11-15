@@ -28,7 +28,7 @@ export default function EEResearch() {
           ],
         },
       ]}
-      technologies={['FPGA Design', 'ASIC Design', 'Hardware Design', 'Verilog', 'Verification Engineering']}
+      technologies={['Verilog', 'RTL Design', 'Digital Design', 'FPGA Development', 'FPGA Design', 'ASIC Design', 'Hardware Design', 'VGA', 'Hardware Validation', 'Verification Engineering']}
       back={{ href: '/#experience', label: 'Back to experience' }}
     />
   );
