@@ -23,7 +23,7 @@ export default function GeneralAtomics() {
         },
       ]}
       slides={{ heading: 'Midterm Review', title: 'MagNAV midterm review slides', deck: midtermSlides }}
-      technologies={['Jetson Orin NX', 'LiDAR', 'GNSS/INS', 'PoE', 'Fusion CAD', 'Robotics']}
+      technologies={['Robotics', 'ROS 2', 'Jetson Orin NX', 'LiDAR', 'Depth Cameras', 'GNSS/INS', 'IMU', 'PoE', 'Autodesk Fusion', 'Systems Architecture', 'Team Leadership']}
       back={{ href: '/#experience', label: 'Back to experience' }}
     />
   );
