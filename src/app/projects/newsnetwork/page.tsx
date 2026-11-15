@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function NewsNetwork() {
   return (
     <DetailPage
+      path="/projects/newsnetwork"
       title="News Network"
       summary="Developed a comprehensive news aggregation Android application featuring modern UI/UX design principles and robust functionality."
       sections={[

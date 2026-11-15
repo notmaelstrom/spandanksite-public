@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SKILLS, techSkill } from '@/content/skills';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
 
 type Section = {
@@ -7,6 +8,7 @@ type Section = {
 };
 
 type DetailPageProps = {
+  path: string; // This page's own path, e.g. '/projects/airamp' — its key in ENTRY_SKILLS.
   title: string;
   summary: string;
   sections: Section[];
@@ -15,9 +17,10 @@ type DetailPageProps = {
   slides?: { heading: string; title: string; deck: SlideDeckData };
 };
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const pill = 'px-4 py-2 rounded-full bg-pill text-pill-text transition-colors';
+const headingGradient ='hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
 
-export default function DetailPage({ title, summary, sections, technologies, back, slides }: DetailPageProps) {
+export default function DetailPage({ path, title, summary, sections, technologies, back, slides }: DetailPageProps) {
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
@@ -56,12 +59,27 @@ export default function DetailPage({ title, summary, sections, technologies, bac
             )}
 
             <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>Technologies Used</h2>
+            {technologies.some(tech => techSkill(path, tech)) && (
+              <p className="-mt-3 mb-6 text-sm text-muted">Select one to see related experience and projects.</p>
+            )}
             <div className="flex flex-wrap gap-4">
-              {technologies.map(tech => (
-                <span key={tech} className="px-4 py-2 rounded-full bg-pill text-pill-text hover:bg-pill-hover transition-colors">
-                  {tech}
-                </span>
-              ))}
+              {technologies.map(tech => {
+                const skill = techSkill(path, tech);
+                const label = SKILLS.find(s => s.id === skill)?.label;
+                // Only linked pills get a hover state, so it signals which ones go somewhere.
+                return skill ? (
+                  <Link
+                    key={tech}
+                    href={`/?skill=${skill}#skills`}
+                    title={`See all ${label} work`}
+                    className={`${pill} hover:bg-pill-hover`}
+                  >
+                    {tech}
+                  </Link>
+                ) : (
+                  <span key={tech} className={pill}>{tech}</span>
+                );
+              })}
             </div>
           </div>
         </div>

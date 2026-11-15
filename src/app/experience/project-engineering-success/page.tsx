@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function EngrSuccess() {
   return (
     <DetailPage
+      path="/experience/project-engineering-success"
       title="4-Bit Stochastic Multiplier ASIC"
       summary="Designed an ASIC that performs 4-bit stochastic multiplication using Wokwi and Verilog. The project involved creating a detailed schematic, simulating the design, and getting it fabricated by TinyTapeout. The design works by first converting 2 4-bit binary inputs into stochastic bit streams using a pseudo-random bitstream (PRBS) and then using an AND gate to perform the multiplication. The ASIC was tested and demonstrated accurate multiplication of stochastic bit streams when using 2-bit inputs, showcasing the potential of stochastic computing in low-power applications. For 4-bit inputs, however, the design ran into issues with the conversion logic and was not able to produce accurate results."
       sections={[

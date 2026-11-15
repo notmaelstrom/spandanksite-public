@@ -48,9 +48,20 @@ export default function CustomCursor() {
       cursor.classList.remove('cursor--clicked');
     };
 
-    // Only the fullscreen element is drawn in fullscreen, so the cursor has to live inside it.
+    // Only the fullscreen element is drawn in fullscreen, so the cursor has to live inside it. A
+    // <video>, <iframe>, <img> or <canvas> can't hold it (e.g. a video's own fullscreen button in
+    // Firefox), so while one of those is fullscreen, hand back the system cursor instead.
     const handleFullscreenChange = () => {
-      (document.fullscreenElement ?? document.body).appendChild(cursor);
+      const fullscreen = document.fullscreenElement;
+      const canHold = !(
+        fullscreen instanceof HTMLMediaElement ||
+        fullscreen instanceof HTMLIFrameElement ||
+        fullscreen instanceof HTMLImageElement ||
+        fullscreen instanceof HTMLCanvasElement
+      );
+      document.documentElement.classList.toggle('has-custom-cursor', canHold);
+      cursor.hidden = !canHold;
+      ((canHold && fullscreen) || document.body).appendChild(cursor);
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);

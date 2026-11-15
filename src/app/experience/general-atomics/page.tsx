@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 export default function GeneralAtomics() {
   return (
     <DetailPage
+      path="/experience/general-atomics"
       title="Autonomous Magnetic Mapping Rover"
       summary="Engineering Team Lead on a General Atomics-sponsored capstone, leading a 3-person team building an autonomous rover that maps magnetic fields with a quantum optically pumped magnetometer (OPM) to support magnetic navigation research."
       sections={[

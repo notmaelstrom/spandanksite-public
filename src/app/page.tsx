@@ -12,19 +12,24 @@ const cardTitle = 'text-xl group-hover:text-accent transition-colors';
 const cardDate = 'text-muted group-hover:text-body transition-colors sm:shrink-0 sm:whitespace-nowrap';
 const cardList = 'list-disc pl-5 space-y-4 text-base text-body group-hover:text-body-hover transition-colors';
 const cardText = 'text-body group-hover:text-body-hover mb-2 transition-colors';
-const tagRow = 'flex flex-wrap gap-x-3 gap-y-1 text-muted group-hover:text-body transition-colors';
+const tagRow = 'flex flex-wrap gap-y-1 text-muted group-hover:text-body transition-colors';
 const tag = 'hover:text-accent transition-colors';
 const contactLink = 'text-body hover:text-accent transition-colors hover-underline';
 
+// Every tag starts with its bullet and the row is shifted left by one bullet's width
+// (ml-3 + w-2 + gap-3 = 2rem) inside a clipped box, so a bullet that wraps to the start of a
+// line is hidden instead of dangling there.
 function Tags({ items, className = 'text-base pt-4' }: { items: string[]; className?: string }) {
   return (
-    <div className={`${tagRow} ${className}`}>
-      {items.map((item, i) => (
-        <span key={item} className="flex gap-3">
-          {i > 0 && <span aria-hidden="true">•</span>}
-          <span className={tag}>{item}</span>
-        </span>
-      ))}
+    <div className={`overflow-hidden ${className}`}>
+      <div className={`${tagRow} -ml-8`}>
+        {items.map(item => (
+          <span key={item} className="ml-3 flex gap-3">
+            <span className="w-2 text-center" aria-hidden="true">•</span>
+            <span className={tag}>{item}</span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -219,17 +224,6 @@ export default function Home() {
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Projects</h2>
           <FilterStatus section="projects" noun="projects" />
           <div className="grid grid-cols-1 gap-8">
-            <FilterItem path="/projects/risc-v-soc">
-              <Link href="/projects/risc-v-soc" className={`${cardClass} p-6`}>
-                <div className={cardHeader}>
-                  <h3 className={cardTitle}>RISC-V SoC</h3>
-                  <span className={cardDate}>Ongoing</span>
-                </div>
-                <p className={cardText}>Designing a 32-bit RISC-V (RV32I) SoC on a Spartan-7 FPGA with a multi-cycle core, Wishbone bus, UART, GPIO, and a VGA text display, verified with UVM testbenches and SystemVerilog Assertions.</p>
-                <Tags items={['SystemVerilog', 'RTL Design', 'UVM', 'Design Verification', 'RISC-V', 'FPGA Development']} className="text-sm" />
-              </Link>
-            </FilterItem>
-
             <FilterItem path="/projects/retromp3">
               <Link href="/projects/retromp3" className={`${cardClass} p-6`}>
                 <div className={cardHeader}>
@@ -238,6 +232,17 @@ export default function Home() {
                 </div>
                 <p className={cardText}>Built an ESP32 MP3 player with Bluetooth audio output, a VS1053B decoder, I2S DAC/amp, microSD storage, and an OLED menu, plus a custom breakout PCB designed in KiCad.</p>
                 <Tags items={['Embedded Systems', 'ESP32', 'Firmware Development', 'C++', 'PCB Design', 'KiCad']} className="text-sm" />
+              </Link>
+            </FilterItem>
+
+            <FilterItem path="/projects/risc-v-soc">
+              <Link href="/projects/risc-v-soc" className={`${cardClass} p-6`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>RISC-V SoC</h3>
+                  <span className={cardDate}>Ongoing</span>
+                </div>
+                <p className={cardText}>Designing a 32-bit RISC-V (RV32I) SoC on a Spartan-7 FPGA with a multi-cycle core, Wishbone bus, UART, GPIO, and a VGA text display, verified with UVM testbenches and SystemVerilog Assertions.</p>
+                <Tags items={['SystemVerilog', 'RTL Design', 'UVM', 'Design Verification', 'RISC-V', 'FPGA Development']} className="text-sm" />
               </Link>
             </FilterItem>
 

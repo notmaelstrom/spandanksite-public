@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function EEResearch() {
   return (
     <DetailPage
+      path="/experience/ee-research"
       title="Lorenz Attractor VGA Display Project"
       summary="A custom hardware design that generates a VGA signal to display the Lorenz Attractor equations on a monitor. Built in Verilog, the design computes and plots the system in real time on an FPGA, and is now being taped out as an ASIC."
       sections={[
