@@ -3,17 +3,22 @@
 // the site's own viewer instead of Google's embed (whose control bar leaves black bars and hides
 // the custom cursor).
 //
-//   node scripts/fetch-slides.mjs <Google Slides link> <name>
+//   node scripts/fetch-slides.mjs <Google Slides link> <name> [--video <Drive file id or YouTube id>=<local file> ...]
 //
-// Writes public/slides/<name>/ (one WebP per slide, plus a looping MP4 for every GIF) and
+// Writes public/slides/<name>/ (one SVG per slide, plus MP4s for GIFs and videos) and
 // src/content/slides/<name>.json. Re-run it after editing the deck. The deck must be shared as
 // "anyone with the link can view", and ffmpeg must be on PATH.
 //
 // Slides are Google's SVG export, kept as vector so text stays sharp at any size, even fullscreen
-// on an 8K display (text is already outlined, so no fonts are needed). An image of a GIF only
-// shows its first frame, so each GIF is taken from Google's .pptx export,
-// converted to MP4 and positioned over its spot on the slide. GIFs inside grouped shapes aren't
-// supported (their coordinates are relative to the group).
+// on an 8K display (text is already outlined, so no fonts are needed). The SVGs only show still
+// images, so moving media is found in Google's .pptx export and placed over its spot on the slide:
+// - GIFs become silent looping MP4s (they play like the GIF did).
+// - Videos (in the .pptx, an image linking to a Drive file or a YouTube video) are downloaded and
+//   become an MP4 with sound and play controls. A Drive video must be downloadable by anyone with
+//   the link; YouTube videos need yt-dlp on PATH. Otherwise (e.g. a teammate's private file),
+//   download it yourself and pass --video <Drive file id or YouTube video id>=<path>.
+//   Google's start/end trim and autoplay settings aren't exported.
+// Media inside grouped shapes isn't supported (its coordinates are relative to the group).
 
 import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -22,10 +27,18 @@ import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import sharp from 'sharp';
 
-const [link, name] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const localVideos = new Map();
+for (let i = args.indexOf('--video'); i >= 0; i = args.indexOf('--video')) {
+  const [fileId, ...file] = (args[i + 1] ?? '').split('=');
+  localVideos.set(fileId, file.join('='));
+  args.splice(i, 2);
+}
+const [link, name] = args;
 const id = link?.match(/presentation\/d\/([\w-]+)/)?.[1];
-if (!id || !name || !/^[a-z0-9-]+$/.test(name)) {
-  console.error('Usage: npm run slides -- <Google Slides link> <name>   (name: lowercase letters, digits, dashes)');
+if (!id || !name || !/^[a-z0-9-]+$/.test(name) || [...localVideos].some(([fileId, file]) => !fileId || !file)) {
+  console.error('Usage: npm run slides -- <Google Slides link> <name> [--video <Drive file id or YouTube id>=<local file> ...]');
+  console.error('       (name: lowercase letters, digits, dashes)');
   process.exit(1);
 }
 
@@ -33,10 +46,18 @@ const deckUrl = `https://docs.google.com/presentation/d/${id}`;
 const outDir = path.join('public', 'slides', name);
 const manifestPath = path.join('src', 'content', 'slides', `${name}.json`);
 
-async function download(url) {
-  const res = await fetch(url, { redirect: 'follow' });
-  if (!res.ok) throw new Error(`${res.status} fetching ${url} — is the deck shared as "anyone with the link"?`);
-  return Buffer.from(await res.arrayBuffer());
+// Retries dropped connections ("terminated"), which happen on Google's larger exports.
+async function download(url, attempts = 3) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { redirect: 'follow' });
+      if (!res.ok) throw Object.assign(new Error(`${res.status} fetching ${url} — is the deck shared as "anyone with the link"?`), { final: true });
+      return Buffer.from(await res.arrayBuffer());
+    } catch (error) {
+      if (error.final || attempt >= attempts) throw error;
+      console.log(`  retrying ${url} (${error.message})`);
+    }
+  }
 }
 
 // Minimal .zip reader (stored and deflated entries, no zip64), enough for a .pptx.
@@ -98,18 +119,72 @@ async function shrinkImages(svg) {
   return svg;
 }
 
+function ffmpeg(input, outFile, args) {
+  const result = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, ...args, '-movflags', '+faststart', outFile], { stdio: 'inherit' });
+  if (result.error || result.status !== 0) throw new Error(`ffmpeg failed on ${input}${result.error ? `: ${result.error.message}` : ''}`);
+}
+
+// Silent and looping in the viewer, like the GIF was.
 function convertGif(gif, crop, outFile) {
   const { l, t, r, b } = crop;
   const filters = [
     `crop=iw*${1 - l - r}:ih*${1 - t - b}:iw*${l}:ih*${t}`,
     'scale=trunc(iw/2)*2:trunc(ih/2)*2', // H.264 needs even dimensions
   ].join(',');
-  const result = spawnSync('ffmpeg', [
-    '-y', '-loglevel', 'error', '-i', gif, '-vf', filters,
-    '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', outFile,
-  ], { stdio: 'inherit' });
-  if (result.error || result.status !== 0) throw new Error(`ffmpeg failed on ${gif}${result.error ? `: ${result.error.message}` : ''}`);
+  ffmpeg(gif, outFile, ['-vf', filters, '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', '-an']);
 }
+
+// Phone and camera videos are often HEVC .mov files that some browsers can't play; re-encode to
+// H.264/AAC, at most 1080p, keeping the sound.
+function convertVideo(video, outFile) {
+  ffmpeg(video, outFile, [
+    '-vf', "scale='min(1920,iw)':'min(1080,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2",
+    '-c:v', 'libx264', '-crf', '26', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k',
+  ]);
+}
+
+// The video a Drive file id points to: a --video file if given, otherwise a public download.
+async function driveVideo(fileId, tmp) {
+  if (localVideos.has(fileId)) return localVideos.get(fileId);
+
+  const data = await download(`https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`).catch(() => null);
+  // Without access, Drive answers with an HTML sign-in or error page instead of the file.
+  if (!data || /^\s*<(!doctype html|html)/i.test(data.subarray(0, 512).toString())) {
+    throw new Error(
+      `Can't download the Drive video https://drive.google.com/file/d/${fileId}/view — it isn't shared as "anyone with ` +
+      `the link". Download it yourself and re-run with --video ${fileId}=<path to the file>.`,
+    );
+  }
+  // ffmpeg detects the format from the contents, so the extension doesn't matter.
+  const file = path.join(tmp, `${fileId}.video`);
+  await writeFile(file, data);
+  return file;
+}
+
+// A YouTube video, downloaded so it plays from the site like the Drive videos (YouTube's embedded
+// player can refuse to play on other sites): a --video file if given, otherwise yt-dlp.
+async function youtubeVideo(videoId, tmp) {
+  if (localVideos.has(videoId)) return localVideos.get(videoId);
+
+  const url = `https://www.youtube.com/watch?v=${videoId}`;
+  const output = path.join(tmp, `${videoId}.mp4`);
+  const ytdlpArgs = [
+    '--quiet', '--no-warnings', '-f', 'bv*[height<=1080]+ba/b[height<=1080]/b', '--merge-output-format', 'mp4', '-o', output, url,
+  ];
+  // The yt-dlp command if it's on PATH, otherwise the pip-installed Python module.
+  let result = spawnSync('yt-dlp', ytdlpArgs, { stdio: 'inherit' });
+  if (result.error) result = spawnSync('python', ['-m', 'yt_dlp', ...ytdlpArgs], { stdio: 'inherit' });
+  if (result.error || result.status !== 0) {
+    throw new Error(
+      `Can't download the YouTube video ${url}${result.error ? ' — yt-dlp isn\'t installed (winget install yt-dlp.yt-dlp)' : ''}. ` +
+      `Install yt-dlp, or download it yourself and re-run with --video ${videoId}=<path to the file>.`,
+    );
+  }
+  return output;
+}
+
+const youtubeId = url => url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/)?.[1];
+const driveFileId = url => url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/)?.[1];
 
 async function main() {
   console.log(`Reading ${deckUrl}`);
@@ -146,7 +221,12 @@ async function main() {
       const media = [];
       for (const [pic] of xml.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)) {
         const target = rels.get(attr(pic, 'a:blip', 'r:embed'));
-        if (!target?.toLowerCase().endsWith('.gif')) continue;
+        // Google exports a video as its thumbnail image linking to the video.
+        const linkTarget = rels.get(attr(pic, 'a:hlinkClick', 'r:id')) ?? '';
+        const youtube = youtubeId(linkTarget);
+        const driveFile = driveFileId(linkTarget);
+        const isGif = target?.toLowerCase().endsWith('.gif');
+        if (!youtube && !driveFile && !isGif) continue;
 
         const x = Number(attr(pic, 'a:off', 'x'));
         const y = Number(attr(pic, 'a:off', 'y'));
@@ -158,13 +238,21 @@ async function main() {
         const isRounded = attr(pic, 'a:prstGeom', 'prst') === 'roundRect';
         const radius = isRounded ? (Number(pic.match(/<a:gd\b[^>]*fmla="val (\d+)"/)?.[1] ?? 16667) / 1e5) * Math.min(w, h) : 0;
 
-        const gifPath = path.join(tmp, path.posix.basename(target));
-        await writeFile(gifPath, files.get(target));
         const file = `${number}-${media.length + 1}.mp4`;
-        convertGif(gifPath, crop, path.join(outDir, file));
+        let source;
+        if (youtube || driveFile) {
+          const video = youtube ? await youtubeVideo(youtube, tmp) : await driveVideo(driveFile, tmp);
+          convertVideo(video, path.join(outDir, file));
+          source = { kind: 'video', src: `/slides/${name}/${file}` };
+        } else {
+          const gifPath = path.join(tmp, path.posix.basename(target));
+          await writeFile(gifPath, files.get(target));
+          convertGif(gifPath, crop, path.join(outDir, file));
+          source = { kind: 'loop', src: `/slides/${name}/${file}` };
+        }
 
         media.push({
-          src: `/slides/${name}/${file}`,
+          ...source,
           x: pct(x, slideWidth),
           y: pct(y, slideHeight),
           width: pct(w, slideWidth),
@@ -174,7 +262,8 @@ async function main() {
       }
 
       slides.push({ src: `/slides/${name}/${number}.svg`, alt: slideText(xml), media: media.length ? media : undefined });
-      console.log(`  slide ${i + 1}/${slideParts.length}${media.length ? ` (${media.length} GIF)` : ''}`);
+      const kinds = media.map(m => ({ loop: 'GIF', video: 'video' })[m.kind]).join(', ');
+      console.log(`  slide ${i + 1}/${slideParts.length}${kinds ? ` (${kinds})` : ''}`);
     }
 
     await mkdir(path.dirname(manifestPath), { recursive: true });

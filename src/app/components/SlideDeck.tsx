@@ -4,14 +4,22 @@ import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Matches the files written by scripts/fetch-slides.mjs (src/content/slides/<name>.json).
-// Media positions and sizes are percentages of the slide.
+// Media positions and sizes are percentages of the slide. `kind` is 'loop' (a GIF, as a silent
+// looping MP4; also the default, for manifests written before videos were supported) or 'video'
+// (an MP4 with sound and controls, from a Drive or YouTube video).
+type SlideMedia = {
+  kind?: string;
+  src: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  radius?: number[];
+};
+
 export type SlideDeckData = {
   source: string;
-  slides: {
-    src: string;
-    alt: string;
-    media?: { src: string; x: number; y: number; width: number; height: number; radius?: number[] }[];
-  }[];
+  slides: { src: string; alt: string; media?: SlideMedia[] }[];
 };
 
 type SlideDeckProps = {
@@ -22,6 +30,77 @@ type SlideDeckProps = {
 const SWIPE_THRESHOLD = 50;
 const BAR_HEIGHT = '3rem';
 const buttonClass = 'p-2 rounded-full text-pill-text hover:bg-pill-hover disabled:opacity-40 disabled:hover:bg-transparent transition-colors';
+
+// Keeps clicks, swipes and key presses on a playable video from also changing the slide.
+const keepInside = {
+  onClick: (e: React.MouseEvent) => e.stopPropagation(),
+  onPointerDown: (e: React.PointerEvent) => e.stopPropagation(),
+  onPointerUp: (e: React.PointerEvent) => e.stopPropagation(),
+  onKeyDown: (e: React.KeyboardEvent) => e.stopPropagation(),
+};
+
+// Only the current slide's media is mounted, so a video stops when you leave its slide.
+function SlideMediaItem({ media, slideNumber }: { media: SlideMedia; slideNumber: number }) {
+  const style = {
+    left: `${media.x}%`,
+    top: `${media.y}%`,
+    width: `${media.width}%`,
+    height: `${media.height}%`,
+    borderRadius: media.radius ? `${media.radius[0]}% / ${media.radius[1]}%` : undefined,
+  };
+
+  if (media.kind === 'video') return <SlideVideo src={media.src} style={style} label={`Video on slide ${slideNumber}`} />;
+
+  return <video src={media.src} className="absolute object-fill" style={style} autoPlay loop muted playsInline aria-hidden="true" />;
+}
+
+// A video with sound and controls. Its own fullscreen button is swapped for one that makes the
+// wrapper fullscreen instead of the <video>: a <video> can't hold the custom cursor, so the native
+// button would leave mouse users with no cursor. Where the Fullscreen API is missing (iPhone),
+// the native button stays.
+function SlideVideo({ src, style, label }: { src: string; style: React.CSSProperties; label: string }) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [canFullscreen, setCanFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    setCanFullscreen(document.fullscreenEnabled);
+    const handleChange = () => setIsFullscreen(document.fullscreenElement === wrapperRef.current);
+    document.addEventListener('fullscreenchange', handleChange);
+    return () => document.removeEventListener('fullscreenchange', handleChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (isFullscreen) document.exitFullscreen();
+    else wrapperRef.current?.requestFullscreen();
+  };
+
+  return (
+    <div ref={wrapperRef} className="absolute overflow-hidden bg-black" style={style} {...keepInside}>
+      <video
+        src={src}
+        className="h-full w-full object-contain"
+        controls
+        controlsList={canFullscreen ? 'nofullscreen' : undefined}
+        disablePictureInPicture={canFullscreen}
+        playsInline
+        preload="metadata"
+        aria-label={label}
+      />
+      {canFullscreen && (
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          className="absolute right-2 top-2 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 transition-colors"
+          aria-label={isFullscreen ? 'Exit full screen video' : 'Full screen video'}
+          title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+        >
+          <Icon d={isFullscreen ? 'M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5' : 'M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5'} />
+        </button>
+      )}
+    </div>
+  );
+}
 
 const Icon = ({ d }: { d: string }) => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -45,7 +124,11 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
   const show = useCallback((next: number) => setIndex(Math.min(Math.max(next, 0), count - 1)), [count]);
 
   useEffect(() => {
-    const handleChange = () => setNativeFullscreen(document.fullscreenElement === rootRef.current);
+    // Also true while one of the deck's videos is fullscreen, so the deck doesn't re-lay out behind it.
+    const handleChange = () => {
+      const fullscreen = document.fullscreenElement;
+      setNativeFullscreen(!!fullscreen && !!rootRef.current?.contains(fullscreen));
+    };
     document.addEventListener('fullscreenchange', handleChange);
     return () => document.removeEventListener('fullscreenchange', handleChange);
   }, []);
@@ -127,23 +210,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
           {/* Slides are vector SVGs, sharp at any size; unoptimized so Next doesn't rasterize or re-compress them. */}
           <Image key={slide.src} src={slide.src} alt={slide.alt} fill unoptimized className="object-contain" priority={index === 0} />
           {slide.media?.map(media => (
-            <video
-              key={media.src}
-              src={media.src}
-              className="absolute object-fill"
-              style={{
-                left: `${media.x}%`,
-                top: `${media.y}%`,
-                width: `${media.width}%`,
-                height: `${media.height}%`,
-                borderRadius: media.radius ? `${media.radius[0]}% / ${media.radius[1]}%` : undefined,
-              }}
-              autoPlay
-              loop
-              muted
-              playsInline
-              aria-hidden="true"
-            />
+            <SlideMediaItem key={media.src} media={media} slideNumber={index + 1} />
           ))}
           {/* Hidden copies of the neighboring slides so stepping through doesn't wait on the network. */}
           {neighbors.map(neighbor => (
