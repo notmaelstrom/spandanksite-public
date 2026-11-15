@@ -199,6 +199,15 @@ export default function Home() {
         <section id="projects" className={sectionClass}>
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Projects</h2>
           <div className="grid grid-cols-1 gap-8">
+            <Link href="/projects/risc-v-soc" className={`${cardClass} p-6`}>
+              <div className={cardHeader}>
+                <h3 className={cardTitle}>RISC-V SoC</h3>
+                <span className={cardDate}>Ongoing</span>
+              </div>
+              <p className={cardText}>Designing a 32-bit RISC-V (RV32I) SoC on a Spartan-7 FPGA with a multi-cycle core, Wishbone bus, UART, GPIO, and a VGA text display, verified with UVM testbenches and SystemVerilog Assertions.</p>
+              <Tags items={['SystemVerilog', 'UVM', 'RV32I', 'Wishbone', 'FPGA']} className="text-sm" />
+            </Link>
+
             <Link href="/projects/retromp3" className={`${cardClass} p-6`}>
               <div className={cardHeader}>
                 <h3 className={cardTitle}>RetroMP3</h3>

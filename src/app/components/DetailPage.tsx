@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SlideDeck, { type SlideDeckData } from './SlideDeck';
 
 type Section = {
   heading: string;
@@ -11,11 +12,12 @@ type DetailPageProps = {
   sections: Section[];
   technologies: string[];
   back: { href: string; label: string };
+  slides?: { heading: string; title: string; deck: SlideDeckData };
 };
 
 const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
 
-export default function DetailPage({ title, summary, sections, technologies, back }: DetailPageProps) {
+export default function DetailPage({ title, summary, sections, technologies, back, slides }: DetailPageProps) {
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
@@ -45,6 +47,13 @@ export default function DetailPage({ title, summary, sections, technologies, bac
                 </ul>
               </div>
             ))}
+
+            {slides && (
+              <div>
+                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{slides.heading}</h2>
+                <SlideDeck deck={slides.deck} title={slides.title} />
+              </div>
+            )}
 
             <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>Technologies Used</h2>
             <div className="flex flex-wrap gap-4">

@@ -10,7 +10,8 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "photos": "node scripts/process-photos.mjs",
     "spotify-auth": "node scripts/spotify-auth.mjs",
-    "prebuild": "node scripts/process-photos.mjs --check"
+    "prebuild": "node scripts/process-photos.mjs --check",
+    "slides": "node scripts/fetch-slides.mjs"
   },
   "dependencies": {
     "next": "15.5.28",
