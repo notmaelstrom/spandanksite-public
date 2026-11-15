@@ -18,7 +18,7 @@ type SlideMedia = {
 };
 
 export type SlideDeckData = {
-  source: string;
+  source?: string; // The Google Slides link; decks made from a PDF have none, and then no "Open" button.
   slides: { src: string; alt: string; media?: SlideMedia[] }[];
 };
 
@@ -241,20 +241,22 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
         </button>
         <span className="sr-only" aria-live="polite">Slide {index + 1} of {count}</span>
 
-        <a
-          href={deck.source}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${buttonClass} ml-auto`}
-          aria-label="Open in Google Slides"
-          title="Open in Google Slides"
-        >
-          <Icon d="M11 4h5v5M16 4l-7 7M14 12v4H4V6h4" />
-        </a>
+        {deck.source && (
+          <a
+            href={deck.source}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${buttonClass} ml-auto`}
+            aria-label="Open in Google Slides"
+            title="Open in Google Slides"
+          >
+            <Icon d="M11 4h5v5M16 4l-7 7M14 12v4H4V6h4" />
+          </a>
+        )}
         <button
           type="button"
           onClick={toggleFullscreen}
-          className={buttonClass}
+          className={`${buttonClass} ${deck.source ? '' : 'ml-auto'}`}
           aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
           title={isFullscreen ? 'Exit full screen (f)' : 'Full screen (f)'}
         >

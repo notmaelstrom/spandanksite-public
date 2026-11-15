@@ -26,6 +26,7 @@ export const ENTRY_SKILLS: Record<string, SkillId[]> = {
   '/projects/risc-v-soc': ['digital-design', 'verification', 'fpga'],
   '/projects/retromp3': ['embedded', 'hardware'],
   '/projects/airamp': ['embedded', 'hardware'],
+  '/projects/buck-power-supply': ['hardware'],
   '/projects/togobot': ['robotics', 'embedded'],
   '/projects/newsnetwork': ['software'],
 };
@@ -52,7 +53,9 @@ export const TECH_SKILLS: Record<string, SkillId> = {
   ...Object.fromEntries(
     ['PCB Design', 'KiCad', 'Soldering', 'Breadboarding', 'Component Selection', 'Hardware Testing', 'Analog Circuit Design',
       'Audio Amplifiers', 'LM386', 'Oscilloscope', 'Function Generator', 'Circuit Analysis', 'Power Analysis', '3D Printing',
-      'Autodesk Fusion', 'Formula SAE']
+      'Autodesk Fusion', 'Formula SAE',
+      'Power Electronics', 'Power Supply Design', 'Power Tree Design', 'BOM Optimization', 'DC-DC Converters', 'Buck Converter', 'Circuit Simulation', 'PSpice for TI',
+      'TI WEBENCH', 'Transient Analysis']
       .map(tech => [tech, 'hardware']),
   ),
   ...Object.fromEntries(
