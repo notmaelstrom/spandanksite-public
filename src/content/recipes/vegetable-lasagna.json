@@ -1,0 +1,251 @@
+{
+  "title": "Spandan's Vegetable Lasagna",
+  "firstMade": "September 2024",
+  "description": "Finely diced onion, bell pepper and zucchini, sautéed and folded into blended cottage cheese. It's layered with Rao's marinara and fresh lasagna sheets, then baked at 425°F until the mozzarella browns.",
+  "yield": "8 servings (one 9×13-inch dish)",
+  "servings": 8,
+  "prepMinutes": 30,
+  "cookMinutes": 33,
+  "restMinutes": 15,
+  "equipment": [
+    "9×13-inch glass baking dish",
+    "Large skillet",
+    "Blender or food processor",
+    "Large mixing bowl",
+    "Aluminum foil"
+  ],
+  "ingredients": [
+    {
+      "id": "oil",
+      "q": 2,
+      "u": "tbsp",
+      "name": "avocado oil"
+    },
+    {
+      "id": "onion",
+      "q": 1,
+      "u": "",
+      "name": "medium yellow onion, finely diced"
+    },
+    {
+      "id": "pepper",
+      "q": 1,
+      "u": "",
+      "name": "bell pepper, finely diced (red, or red with a little orange)"
+    },
+    {
+      "id": "zucchini",
+      "q": 1,
+      "u": "",
+      "name": "medium zucchini, finely diced"
+    },
+    {
+      "id": "salt",
+      "q": 0.5,
+      "u": "tsp",
+      "name": "salt, divided"
+    },
+    {
+      "id": "cottage",
+      "q": 2,
+      "u": "cups",
+      "name": "low-fat cottage cheese (one 16 oz tub), divided"
+    },
+    {
+      "id": "blackpepper",
+      "q": null,
+      "u": "",
+      "name": "freshly ground black pepper, to taste"
+    },
+    {
+      "id": "sauce",
+      "q": 2.75,
+      "u": "cups",
+      "name": "Rao's Marinara (most of a 32 oz jar)"
+    },
+    {
+      "id": "sheets",
+      "q": null,
+      "u": "",
+      "name": "fresh lasagna sheets, enough for 3 layers"
+    },
+    {
+      "id": "mozz",
+      "q": 3,
+      "u": "cups",
+      "name": "shredded low-moisture, part-skim mozzarella (about 12 oz)"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Preheat",
+      "text": "Heat the oven to 425°F with a rack in the middle.",
+      "uses": [],
+      "photos": []
+    },
+    {
+      "title": "Chop the vegetables",
+      "text": "Finely dice the onion, bell pepper and zucchini into small, even pieces, about ¼ inch.",
+      "uses": [
+        "onion",
+        "pepper",
+        "zucchini"
+      ],
+      "photos": [
+        "02-chopped-vegetables.jpg"
+      ]
+    },
+    {
+      "title": "Sauté the vegetables",
+      "text": "Warm {2 tbsp} avocado oil in a large skillet over medium heat. Add the onion, bell pepper, zucchini and {1/4 tsp} salt. Cook, stirring every couple of minutes, until soft and golden at the edges, 8 to 12 minutes. Take it off the heat.",
+      "uses": [
+        "oil",
+        "onion",
+        "pepper",
+        "zucchini",
+        "salt"
+      ],
+      "timer": 600,
+      "timerLabel": "Sauté vegetables",
+      "photos": [
+        "03-sauteed-vegetables.jpg"
+      ]
+    },
+    {
+      "title": "Blend half the cottage cheese",
+      "text": "Blend {1 cup} of the cottage cheese until smooth, about 1 minute. Pour it into a large bowl.",
+      "uses": [
+        "cottage"
+      ],
+      "timer": 60,
+      "timerLabel": "Blend cottage cheese",
+      "photos": []
+    },
+    {
+      "title": "Make the filling",
+      "text": "Stir the sautéed vegetables into the blended cottage cheese. Keep them diced; don't pulse them. Stir in the remaining {1 cup} cottage cheese, {1/4 tsp} salt and lots of black pepper.",
+      "uses": [
+        "cottage",
+        "salt",
+        "blackpepper"
+      ],
+      "photos": []
+    },
+    {
+      "title": "Sauce and first noodles",
+      "text": "Spread {3/4 cup} marinara over the bottom of the 9×13 dish. Cover it with a layer of lasagna sheets, trimming them to fit.",
+      "uses": [
+        "sauce",
+        "sheets"
+      ],
+      "photos": []
+    },
+    {
+      "title": "First filling layer",
+      "text": "Spread half the filling over the noodles. Top with {1 cup} marinara, then sprinkle on {3/4 cup} mozzarella.",
+      "uses": [
+        "sauce",
+        "mozz"
+      ],
+      "photos": [
+        "04-filling-layer.jpg"
+      ]
+    },
+    {
+      "title": "Second filling layer",
+      "text": "Add another layer of sheets. Spread on the rest of the filling and sprinkle with {3/4 cup} mozzarella. No sauce on this layer.",
+      "uses": [
+        "sheets",
+        "mozz"
+      ],
+      "photos": [
+        "05-mozzarella-layer.jpg",
+        "06-layers-side.jpg"
+      ]
+    },
+    {
+      "title": "Top layer",
+      "text": "Add the last layer of sheets. Spread {1 cup} marinara over them, then cover with {1 1/2 cups} mozzarella all the way to the edges.",
+      "uses": [
+        "sheets",
+        "sauce",
+        "mozz"
+      ],
+      "photos": [
+        "07-assembled.jpg"
+      ]
+    },
+    {
+      "title": "Bake covered",
+      "text": "Cover the dish with foil, tented so it doesn't touch the cheese. Bake on the middle rack for 18 minutes.",
+      "uses": [],
+      "timer": 1080,
+      "timerLabel": "Bake covered",
+      "photos": [
+        "08-covered-in-oven.jpg"
+      ]
+    },
+    {
+      "title": "Bake uncovered",
+      "text": "Take off the foil and turn the dish around. Bake 10 to 15 minutes more, until the top is bubbling and browned in spots.",
+      "uses": [],
+      "timer": 720,
+      "timerLabel": "Bake uncovered",
+      "photos": [
+        "09-foil-off.jpg",
+        "11-baked-side.jpg"
+      ]
+    },
+    {
+      "title": "Rest, then slice",
+      "text": "Let it cool for 15 to 20 minutes so the layers set before you cut it.",
+      "uses": [],
+      "timer": 900,
+      "timerLabel": "Rest",
+      "photos": [
+        "12-cross-section.jpg"
+      ]
+    }
+  ],
+  "notes": [
+    "Sauce, mozzarella and noodle amounts follow Cookie and Kate's ratios, scaled up from a 9×9 dish to a 9×13.",
+    "Use plain low-fat cottage cheese, as the original recipe does.",
+    "If your fresh sheets are thick, add about 5 minutes to the covered bake."
+  ],
+  "source": {
+    "name": "Best Vegetable Lasagna by Cookie and Kate",
+    "url": "https://cookieandkate.com/best-vegetable-lasagna-recipe/",
+    "changes": [
+      "No carrots or spinach",
+      "Avocado oil instead of olive oil",
+      "Rao's Marinara instead of the homemade tomato-basil sauce",
+      "Vegetables left diced instead of pulsed in a food processor",
+      "Fresh lasagna sheets instead of no-boil noodles",
+      "A 9×13 dish instead of 9×9, with sauce and cheese scaled up to match",
+      "No basil garnish"
+    ]
+  },
+  "images": {
+    "hero": "10-baked-top.jpg",
+    "gallery": [
+      "03-sauteed-vegetables.jpg",
+      "13-served.jpg"
+    ],
+    "ingredients": "01-ingredients.jpg",
+    "alt": {
+      "01-ingredients.jpg": "Rao's marinara, cottage cheese, bell peppers, fresh lasagna sheets and shredded mozzarella on the counter, with diced red pepper and an onion on a cutting board",
+      "02-chopped-vegetables.jpg": "Finely diced zucchini and red bell pepper on a cutting board next to an onion",
+      "03-sauteed-vegetables.jpg": "Diced onion, bell pepper and zucchini softened in a skillet",
+      "04-filling-layer.jpg": "Creamy vegetable filling spread over noodles and marinara in a glass dish",
+      "05-mozzarella-layer.jpg": "Shredded mozzarella sprinkled over the second filling layer",
+      "06-layers-side.jpg": "Side view of the dish showing sauce, filling and noodle layers",
+      "07-assembled.jpg": "Fully assembled lasagna topped with sauce and shredded mozzarella, ready for the oven",
+      "08-covered-in-oven.jpg": "Foil-covered lasagna on the middle rack of the oven",
+      "09-foil-off.jpg": "Lasagna after the covered bake, with the cheese melted but not yet browned",
+      "10-baked-top.jpg": "Baked vegetable lasagna in a glass dish with browned, bubbling mozzarella on top",
+      "11-baked-side.jpg": "Finished lasagna from the side, with a browned top and visible layers",
+      "12-cross-section.jpg": "Cut edge of the lasagna showing layers of noodles, red sauce and creamy vegetable filling",
+      "13-served.jpg": "A serving of vegetable lasagna on a paper plate"
+    }
+  }
+}
