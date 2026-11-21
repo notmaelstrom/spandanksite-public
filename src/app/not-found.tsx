@@ -14,6 +14,7 @@ const destinations = [
   { href: '/#projects', label: 'Projects' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/jukebox', label: 'Jukebox' },
+  { href: '/recipes', label: 'Recipes' },
 ];
 
 // Replaces Next's built-in 404, which brings its own black/white styles keyed to the system color

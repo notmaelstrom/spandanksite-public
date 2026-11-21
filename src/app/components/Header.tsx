@@ -12,6 +12,7 @@ const navItems = [
   { id: 'projects', href: '/#projects', label: 'Projects', section: true },
   { id: 'gallery', href: '/gallery', label: 'Gallery', section: false },
   { id: 'jukebox', href: '/jukebox', label: 'Jukebox', section: false },
+  { id: 'recipes', href: '/recipes', label: 'Recipes', section: false },
   { id: 'contact', href: '/#contact', label: 'Contact', section: true },
 ];
 
@@ -20,7 +21,8 @@ export default function Header() {
   const [activeSection, setActiveSection] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const activeId = navItems.find(item => !item.section && item.href === pathname)?.id ?? activeSection;
+  // Pages under a nav item (/recipes/vegetable-lasagna) highlight it too.
+  const activeId = navItems.find(item => !item.section && (pathname === item.href || pathname.startsWith(`${item.href}/`)))?.id ?? activeSection;
 
   // The inline script in layout.tsx may already have applied a saved theme.
   useEffect(() => {
@@ -83,7 +85,7 @@ export default function Header() {
       <div className="max-w-4xl mx-auto px-8 py-4 flex items-center justify-between">
         <Link href="/" className="text-2xl font-light hover:text-accent transition-colors">SK</Link>
 
-        <nav className="hidden md:flex space-x-8" aria-label="Main">
+        <nav className="hidden md:flex space-x-6 lg:space-x-8" aria-label="Main">
           {navItems.map(({ id, href, label }) => (
             <Link key={id} href={href} className={linkClass(id)} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>
           ))}
