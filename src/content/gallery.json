@@ -1,13 +1,12 @@
 [
   { "file": "coastal-cliff.jpg", "alt": "Waves rolling onto a beach below a tall sandstone cliff on an overcast day" },
+  { "file": "full-moon.jpg", "date": "2025-12-04T17:25:41", "alt": "A full moon with dark maria and bright crater rays, small and centered in a black night sky" },
+  { "file": "zinnia-patch-butterfly.jpg", "date": "2026-08-20T15:38:04", "alt": "A tiger swallowtail butterfly among a patch of pink zinnias in front of a wooden fence" },
   { "file": "bioluminescence-nebula.jpg", "date": "2026-10-07T00:29:22", "alt": "Wisps of glowing blue bioluminescence filling dark water like a nebula" },
-  { "file": "bioluminescence-filaments.jpg", "date": "2026-10-07T00:23:04", "alt": "A cloud of bright blue bioluminescence with fine glowing filaments against black water" },
   { "file": "bioluminescence-boat.jpg", "date": "2026-10-07T00:18:01", "alt": "Legs dangling over the edge of a boat between two swirls of glowing blue bioluminescent water at night" },
   { "file": "pier-night.jpg", "date": "2026-10-07T00:17:06", "alt": "Two people sitting on the edge of a pier at night looking at their phones, with lights across the water" },
-  { "file": "bioluminescence-column.jpg", "date": "2026-10-07T00:08:07", "alt": "A single vertical column of glowing cyan bioluminescence against black" },
   { "file": "butterfly-wings-open.jpg", "date": "2026-08-20T15:38:40", "alt": "A tiger swallowtail butterfly with wings spread beside pink zinnias" },
   { "file": "butterfly-zinnias.jpg", "date": "2026-08-20T15:38:35", "alt": "A tiger swallowtail butterfly feeding on pink zinnias in a garden" },
-  { "file": "zinnia-patch-butterfly.jpg", "date": "2026-08-20T15:38:04", "alt": "A tiger swallowtail butterfly among a patch of pink zinnias in front of a wooden fence" },
   { "file": "courtyard-pool.jpg", "date": "2025-12-28T14:54:52", "alt": "A white courtyard building with blue latticework above a tiled pool with a red sphere and an elephant statue" },
   { "file": "graduation-roses-glance.jpg", "date": "2024-12-19T12:04:54", "alt": "A person in a suit and gold 2024 graduation stole glancing to the side in front of roses and palm trees" },
   { "file": "graduation-bench.jpg", "date": "2024-12-19T11:28:13", "alt": "A person in a suit, sunglasses and a gold 2024 graduation stole sitting on a park bench" },
@@ -56,7 +55,6 @@
   { "file": "driver.jpg", "alt": "Black-and-white photo from the back seat of a person driving a car" },
   { "file": "forest-portrait-glasses.jpg", "alt": "Portrait of a person in round glasses and a maroon T-shirt standing in a sunlit forest" },
   { "file": "tree-stump-portrait.jpg", "alt": "A person in tinted glasses sitting by a split tree stump in a patch of sunlight in a dark forest" },
-  { "file": "group-san-francisco.jpg", "alt": "A group of eight friends posing together on a hilly city street" },
   { "file": "fire-pit.jpg", "alt": "Flames rising from lava rocks in a fire pit at night" },
   { "file": "flames-close.jpg", "alt": "Close-up of flames over glowing lava rocks" }
 ]
