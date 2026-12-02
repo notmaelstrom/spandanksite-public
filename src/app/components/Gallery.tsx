@@ -18,7 +18,14 @@ const LAYOUTS = [
 ];
 
 // Same value in every layout so the first photo's preload is shared rather than fetched per layout.
-const SIZES = '(min-width: 1280px) 368px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
+// `sizes` only picks which resolution to download; the layout sets the displayed size. On laptop and
+// desktop widths (3 columns, ~368px each) it asks for twice the column width, so a 1x screen gets
+// ~768px instead of ~384px and thumbnails stay sharp. Phone and tablet widths are left as they were.
+const SIZES = '(min-width: 1280px) 736px, (min-width: 1024px) 66vw, (min-width: 640px) 50vw, 100vw';
+
+// Above Next's default of 75: at thumbnail size AVIF's smoothing showed as softness and blocky
+// edges on laptop screens. Thumbnails are small, so the extra bytes are cheap.
+const QUALITY = 90;
 
 // Masonry that keeps data order reading left to right, top to bottom: each photo goes into the
 // currently shortest column. (CSS columns would fill top to bottom, putting the newest photos
@@ -67,6 +74,7 @@ export default function Gallery({ photos }: GalleryProps) {
                         width={photo.width}
                         height={photo.height}
                         sizes={SIZES}
+                        quality={QUALITY}
                         placeholder="blur"
                         blurDataURL={photo.blurDataURL}
                         priority={i === 0}
