@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { Photo } from '../gallery/photos';
 
+// Full-screen photos: above Next's default of 75 so detail holds up on large screens.
+const LIGHTBOX_QUALITY = 85;
+
 type LightboxProps = {
   photos: Photo[];
   index: number;
@@ -123,6 +126,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose }: Ligh
           alt={photo.alt}
           fill
           sizes="100vw"
+          quality={LIGHTBOX_QUALITY}
           placeholder="blur"
           blurDataURL={photo.blurDataURL}
           className="object-contain"
@@ -160,7 +164,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose }: Ligh
       {/* Preload the neighbors so arrow keys and swipes feel instant. */}
       <div className="hidden" aria-hidden="true">
         {neighbors.map(neighbor => (
-          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" priority />
+          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" quality={LIGHTBOX_QUALITY} priority />
         ))}
       </div>
     </div>,
