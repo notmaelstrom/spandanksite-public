@@ -50,6 +50,7 @@
   { "file": "redwood-ridges.jpg", "date": "2023-10-06T18:01:03", "alt": "Layers of forested ridges fading into haze under a pale sky" },
   { "file": "sf-hillside-view.jpg", "date": "2023-04-02T12:13:15", "alt": "Looking down a steep San Francisco street over rows of houses toward the city skyline" },
   { "file": "coit-tower-lamppost.jpg", "date": "2023-04-02T11:43:50", "alt": "A teal street lamp in front of Coit Tower on a wooded hill under a blue sky, with a palm tree at the side" },
+  { "file": "orpheum-theatre.jpg", "alt": "The ornate facade and vertical neon sign of the Orpheum Theatre in San Francisco against a blue sky, its marquee advertising Les Misérables" },
   { "file": "golden-gate-overcast.jpg", "date": "2023-03-18T17:20:03", "alt": "The Golden Gate Bridge on an overcast day, seen from a green hillside above the bay with a sea stack below" },
   { "file": "peekaboo.jpg", "date": "2023-02-15T12:41:45", "alt": "Black-and-white photo of a person in a beanie and glasses peeking around a wall and making a peace sign" },
   { "file": "film-portrait-drink.jpg", "date": "2022-12-13T20:33:09", "alt": "Black-and-white film portrait of a young man with curly hair drinking from a can in front of an abstract painting" },
@@ -97,6 +98,5 @@
   { "file": "fire-pit.jpg", "alt": "Flames rising from lava rocks in a fire pit at night" },
   { "file": "flames-close.jpg", "alt": "Close-up of flames over glowing lava rocks" },
   { "file": "rainbow-storm-clouds.jpg", "alt": "A rainbow arcing down through glowing orange storm clouds above dark treetops" },
-  { "file": "rainbow-sea-spray.jpg", "alt": "A faint rainbow over churning teal water beside white foam-covered rocks" },
-  { "file": "orpheum-theatre.jpg", "alt": "The ornate facade and vertical neon sign of the Orpheum Theatre against a blue sky, its marquee advertising Les Misérables" }
+  { "file": "rainbow-sea-spray.jpg", "alt": "A faint rainbow over churning teal water beside white foam-covered rocks" }
 ]
