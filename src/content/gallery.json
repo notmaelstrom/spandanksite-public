@@ -27,6 +27,7 @@
   { "file": "campus-amphitheater-dusk.jpg", "date": "2026-04-29T19:57:00", "alt": "A curved amphitheater canopy glowing purple at dusk on the UC San Diego campus, under a pink sky with a twisting white trail" },
   { "file": "courtyard-pool.jpg", "date": "2025-12-28T14:54:52", "alt": "A white courtyard building with blue latticework above a tiled pool with a red sphere and an elephant statue" },
   { "file": "iridescent-cloud-rays.jpg", "date": "2025-11-21T15:00:00", "alt": "Sunbeams streaming down through a gap in grey clouds, with iridescent rainbow colors along the cloud edges" },
+  { "file": "desert-boulders-portrait.jpg", "date": "2024-12-29T16:10:33", "alt": "A young man in a white beanie and light jeans sitting on pale boulders, looking out toward rocky desert mountains" },
   { "file": "graduation-roses-glance.jpg", "date": "2024-12-19T12:04:54", "alt": "A person in a suit and gold 2024 graduation stole glancing to the side in front of roses and palm trees" },
   { "file": "graduation-bench.jpg", "date": "2024-12-19T11:28:13", "alt": "A person in a suit, sunglasses and a gold 2024 graduation stole sitting on a park bench" },
   { "file": "graduation-roses.jpg", "alt": "A smiling person in a suit and gold 2024 graduation stole in front of white roses and palm trees" },
@@ -96,5 +97,6 @@
   { "file": "fire-pit.jpg", "alt": "Flames rising from lava rocks in a fire pit at night" },
   { "file": "flames-close.jpg", "alt": "Close-up of flames over glowing lava rocks" },
   { "file": "rainbow-storm-clouds.jpg", "alt": "A rainbow arcing down through glowing orange storm clouds above dark treetops" },
-  { "file": "rainbow-sea-spray.jpg", "alt": "A faint rainbow over churning teal water beside white foam-covered rocks" }
+  { "file": "rainbow-sea-spray.jpg", "alt": "A faint rainbow over churning teal water beside white foam-covered rocks" },
+  { "file": "orpheum-theatre.jpg", "alt": "The ornate facade and vertical neon sign of the Orpheum Theatre against a blue sky, its marquee advertising Les Misérables" }
 ]
