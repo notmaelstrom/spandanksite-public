@@ -59,19 +59,19 @@ export default function DetailPage({ path, title, summary, sections, technologie
               </div>
             ))}
 
-            {(Array.isArray(slides) ? slides : slides ? [slides] : []).map(deckSection => (
-              <div key={deckSection.heading}>
-                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{deckSection.heading}</h2>
-                <SlideDeck deck={deckSection.deck} title={deckSection.title} />
-              </div>
-            ))}
-
             {video && (
               <div>
                 <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{video.heading}</h2>
                 <DemoVideo src={video.src} title={video.title} />
               </div>
             )}
+
+            {(Array.isArray(slides) ? slides : slides ? [slides] : []).map(deckSection => (
+              <div key={deckSection.heading}>
+                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{deckSection.heading}</h2>
+                <SlideDeck deck={deckSection.deck} title={deckSection.title} />
+              </div>
+            ))}
 
             <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>Technologies Used</h2>
             {technologies.some(tech => techSkill(path, tech)) && (
