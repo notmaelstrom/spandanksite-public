@@ -24,6 +24,7 @@ export const ENTRY_SKILLS: Record<string, SkillId[]> = {
   '/experience/callhealth': ['software'],
   '/experience/spartan-racing': ['hardware'],
   '/projects/risc-v-soc': ['digital-design', 'verification', 'fpga'],
+  '/projects/room-aware-music-controller': ['embedded', 'software'],
   '/projects/retromp3': ['embedded', 'hardware'],
   '/projects/airamp': ['embedded', 'hardware'],
   '/projects/buck-power-supply': ['hardware'],
@@ -46,7 +47,8 @@ export const TECH_SKILLS: Record<string, SkillId> = {
   ...Object.fromEntries(['FPGA Development', 'FPGA Design', 'Vivado', 'Timing Closure'].map(tech => [tech, 'fpga'])),
   ...Object.fromEntries(['ASIC Design', 'Tapeout', 'TinyTapeout'].map(tech => [tech, 'asic'])),
   ...Object.fromEntries(
-    ['Embedded Systems', 'Firmware Development', 'ESP32', 'ESP-IDF', 'Arduino C', 'C', 'C++', 'Bluetooth', 'I2S', 'I2C', 'SPI', 'GPIO',
+    ['Embedded Systems', 'Firmware Development', 'ESP32', 'XIAO ESP32-S3', 'ESP-IDF', 'Arduino C', 'C', 'C++', 'FreeRTOS', 'TinyML', 'Edge AI',
+      'Digital Signal Processing', 'PDM Microphone', 'USB Serial', 'Bluetooth', 'I2S', 'I2C', 'SPI', 'GPIO',
       'Raspberry Pi', 'Jetson Orin NX', 'PoE', 'Sensor Integration']
       .map(tech => [tech, 'embedded']),
   ),
@@ -63,8 +65,8 @@ export const TECH_SKILLS: Record<string, SkillId> = {
       .map(tech => [tech, 'robotics']),
   ),
   ...Object.fromEntries(
-    ['Python', 'Java', 'Android Development', 'Android Studio', 'REST APIs', 'News API', 'UI/UX Design', 'Figma', 'OCR', 'Tesseract',
-      'Google Cloud Vision', 'Process Automation']
+    ['Python', 'Keras', 'TensorFlow', 'Machine Learning', 'Windows Core Audio', 'Java', 'Android Development', 'Android Studio', 'REST APIs',
+      'News API', 'UI/UX Design', 'Figma', 'OCR', 'Tesseract', 'Google Cloud Vision', 'Process Automation']
       .map(tech => [tech, 'software']),
   ),
 };

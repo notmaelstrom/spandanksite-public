@@ -273,6 +273,17 @@ export default function Home() {
               </Link>
             </FilterItem>
 
+            <FilterItem path="/projects/room-aware-music-controller">
+              <Link href="/projects/room-aware-music-controller" className={`${cardClass} p-6`}>
+                <div className={cardHeader}>
+                  <h3 className={cardTitle}>Room-Aware Music Controller</h3>
+                  <span className={cardDate}>Dec 2026</span>
+                </div>
+                <p className={cardText}>Built an always-listening TinyML music controller on a XIAO ESP32-S3 Sense that classifies 1-second audio windows on-device to pause Spotify on a knock or duck Windows volume on a spoken name.</p>
+                <Tags items={['Embedded Systems', 'Firmware Development', 'TinyML', 'ESP32', 'Digital Signal Processing', 'Python']} className="text-sm" />
+              </Link>
+            </FilterItem>
+
             <FilterItem path="/projects/airamp">
               <Link href="/projects/airamp" className={`${cardClass} p-6`}>
                 <div className={cardHeader}>
