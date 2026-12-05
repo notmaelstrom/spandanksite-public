@@ -20,7 +20,10 @@ type SlideMedia = {
 };
 
 export type SlideDeckData = {
-  source?: string; // The Google Slides link; decks made from a PDF have none, and then no "Open" button.
+  source?: string; // The Google Slides or PDF link; decks without one hide the "Open" button.
+  sourceLabel?: string;
+  aspect?: number[]; // Defaults to 16:9; portrait documents can pass e.g. [612, 792].
+  paper?: boolean; // Gives transparent-background PDF SVGs a white page in light mode and calm gray in dark mode.
   slides: { src: string; alt: string; media?: SlideMedia[]; overlay?: string }[];
 };
 
@@ -210,6 +213,8 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
     if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? index + 1 : index - 1);
   };
 
+  const [aspectW, aspectH] = deck.aspect ?? [16, 9];
+  const sourceLabel = deck.sourceLabel ?? 'Open in Google Slides';
   const neighbors = [deck.slides[index + 1], deck.slides[index - 1]].filter(Boolean);
 
   return (
@@ -226,9 +231,12 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
     >
       <div className={`flex min-h-0 ${isFullscreen ? 'flex-1 items-center justify-center' : ''}`}>
         <div
-          className="relative aspect-video w-full touch-pan-y"
+          className={`relative w-full touch-pan-y ${deck.paper ? 'bg-white slide-paper' : ''}`}
           // In fullscreen, fit the whole slide above the bar.
-          style={isFullscreen ? { maxWidth: `calc((100dvh - ${BAR_HEIGHT}) * 16 / 9)` } : undefined}
+          style={{
+            aspectRatio: `${aspectW} / ${aspectH}`,
+            maxWidth: isFullscreen ? `calc((100dvh - ${BAR_HEIGHT}) * ${aspectW} / ${aspectH})` : undefined,
+          }}
           onClick={() => show(index + 1)}
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
@@ -277,8 +285,8 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
             target="_blank"
             rel="noopener noreferrer"
             className={`${buttonClass} ml-auto`}
-            aria-label="Open in Google Slides"
-            title="Open in Google Slides"
+            aria-label={sourceLabel}
+            title={sourceLabel}
           >
             <Icon d="M11 4h5v5M16 4l-7 7M14 12v4H4V6h4" />
           </a>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SKILLS, techSkill } from '@/content/skills';
+import DemoVideo from './DemoVideo';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
 
 type Section = {
@@ -21,12 +22,13 @@ type DetailPageProps = {
   technologies: string[];
   back: { href: string; label: string };
   slides?: SlideDeckSection | SlideDeckSection[];
+  video?: { heading: string; title: string; src: string };
 };
 
 const pill = 'px-4 py-2 rounded-full bg-pill text-pill-text transition-colors';
 const headingGradient ='hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
 
-export default function DetailPage({ path, title, summary, sections, technologies, back, slides }: DetailPageProps) {
+export default function DetailPage({ path, title, summary, sections, technologies, back, slides, video }: DetailPageProps) {
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
@@ -63,6 +65,13 @@ export default function DetailPage({ path, title, summary, sections, technologie
                 <SlideDeck deck={deckSection.deck} title={deckSection.title} />
               </div>
             ))}
+
+            {video && (
+              <div>
+                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{video.heading}</h2>
+                <DemoVideo src={video.src} title={video.title} />
+              </div>
+            )}
 
             <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>Technologies Used</h2>
             {technologies.some(tech => techSkill(path, tech)) && (

@@ -56,6 +56,11 @@
   background: var(--selection);
 }
 
+/* White paper in light mode; calm mid-gray paper in dark mode so black text and figures stay readable. */
+:root:not([data-theme="light"]) .slide-paper {
+  filter: brightness(0.68) contrast(1.08);
+}
+
 html {
   scroll-behavior: smooth;
 }
