@@ -7,6 +7,12 @@ type Section = {
   items: string[];
 };
 
+type SlideDeckSection = {
+  heading: string;
+  title: string;
+  deck: SlideDeckData;
+};
+
 type DetailPageProps = {
   path: string; // This page's own path, e.g. '/projects/airamp' — its key in ENTRY_SKILLS.
   title: string;
@@ -14,7 +20,7 @@ type DetailPageProps = {
   sections: Section[];
   technologies: string[];
   back: { href: string; label: string };
-  slides?: { heading: string; title: string; deck: SlideDeckData };
+  slides?: SlideDeckSection | SlideDeckSection[];
 };
 
 const pill = 'px-4 py-2 rounded-full bg-pill text-pill-text transition-colors';
@@ -51,12 +57,12 @@ export default function DetailPage({ path, title, summary, sections, technologie
               </div>
             ))}
 
-            {slides && (
-              <div>
-                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{slides.heading}</h2>
-                <SlideDeck deck={slides.deck} title={slides.title} />
+            {(Array.isArray(slides) ? slides : slides ? [slides] : []).map(deckSection => (
+              <div key={deckSection.heading}>
+                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{deckSection.heading}</h2>
+                <SlideDeck deck={deckSection.deck} title={deckSection.title} />
               </div>
-            )}
+            ))}
 
             <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>Technologies Used</h2>
             {technologies.some(tech => techSkill(path, tech)) && (
