@@ -15,11 +15,13 @@ type SlideMedia = {
   width: number;
   height: number;
   radius?: number[];
+  autoplay?: boolean;
+  loop?: boolean;
 };
 
 export type SlideDeckData = {
   source?: string; // The Google Slides link; decks made from a PDF have none, and then no "Open" button.
-  slides: { src: string; alt: string; media?: SlideMedia[] }[];
+  slides: { src: string; alt: string; media?: SlideMedia[]; overlay?: string }[];
 };
 
 type SlideDeckProps = {
@@ -49,7 +51,17 @@ function SlideMediaItem({ media, slideNumber }: { media: SlideMedia; slideNumber
     borderRadius: media.radius ? `${media.radius[0]}% / ${media.radius[1]}%` : undefined,
   };
 
-  if (media.kind === 'video') return <SlideVideo src={media.src} style={style} label={`Video on slide ${slideNumber}`} />;
+  if (media.kind === 'video') {
+    return (
+      <SlideVideo
+        src={media.src}
+        style={style}
+        label={`Video on slide ${slideNumber}`}
+        autoplay={media.autoplay}
+        loop={media.loop}
+      />
+    );
+  }
 
   return <video src={media.src} className="absolute object-fill" style={style} autoPlay loop muted playsInline aria-hidden="true" />;
 }
@@ -58,7 +70,19 @@ function SlideMediaItem({ media, slideNumber }: { media: SlideMedia; slideNumber
 // wrapper fullscreen instead of the <video>: a <video> can't hold the custom cursor, so the native
 // button would leave mouse users with no cursor. Where the Fullscreen API is missing (iPhone),
 // the native button stays.
-function SlideVideo({ src, style, label }: { src: string; style: React.CSSProperties; label: string }) {
+function SlideVideo({
+  src,
+  style,
+  label,
+  autoplay,
+  loop,
+}: {
+  src: string;
+  style: React.CSSProperties;
+  label: string;
+  autoplay?: boolean;
+  loop?: boolean;
+}) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -83,6 +107,9 @@ function SlideVideo({ src, style, label }: { src: string; style: React.CSSProper
         controls
         controlsList={canFullscreen ? 'nofullscreen' : undefined}
         disablePictureInPicture={canFullscreen}
+        autoPlay={autoplay}
+        muted={autoplay}
+        loop={loop}
         playsInline
         preload="metadata"
         aria-label={label}
@@ -212,6 +239,9 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
           {slide.media?.map(media => (
             <SlideMediaItem key={media.src} media={media} slideNumber={index + 1} />
           ))}
+          {slide.overlay && (
+            <Image src={slide.overlay} alt="" fill unoptimized className="object-contain pointer-events-none" aria-hidden="true" />
+          )}
           {/* Hidden copies of the neighboring slides so stepping through doesn't wait on the network. */}
           {neighbors.map(neighbor => (
             <Image key={neighbor.src} src={neighbor.src} alt="" fill unoptimized className="invisible" aria-hidden="true" />

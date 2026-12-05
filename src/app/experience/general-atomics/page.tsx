@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import finalSlides from '@/content/slides/magnav-final.json';
 import midtermSlides from '@/content/slides/magnav-midterm.json';
 import DetailPage from '../../components/DetailPage';
 
@@ -23,7 +24,10 @@ export default function GeneralAtomics() {
           ],
         },
       ]}
-      slides={{ heading: 'Midterm Review', title: 'MagNAV midterm review slides', deck: midtermSlides }}
+      slides={[
+        { heading: 'Final Presentation', title: 'MagNAV final presentation slides', deck: finalSlides },
+        { heading: 'Midterm Review', title: 'MagNAV midterm review slides', deck: midtermSlides },
+      ]}
       technologies={['Robotics', 'ROS 2', 'Jetson Orin NX', 'LiDAR', 'Depth Cameras', 'GNSS/INS', 'IMU', 'PoE', 'Autodesk Fusion', 'Systems Architecture', 'Team Leadership']}
       back={{ href: '/#experience', label: 'Back to experience' }}
     />
