@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { FilterItem, FilterStatus, SkillFilterBar, SkillFilterProvider } from './components/SkillFilter';
 import TypingText from './components/TypingText';
 
-const professions = ['an Electrical Engineering Student.', 'an Undergraduate Researcher.', 'a Robotics Enthusiast.', 'a Photographer.'];
+const professions = ['an Electrical Engineering Student.', 'an Embedded & Hardware Builder.', 'a Robotics Engineer.', 'a Photographer.'];
 
 const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
 // Keeps the hero's name and tagline clear of the headshot pinned at the right (from 500px up).
