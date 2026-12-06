@@ -18,7 +18,7 @@ export type SkillId = (typeof SKILLS)[number]['id'];
 // The skills each home page card counts under, keyed by the card's detail page path. Every card
 // in page.tsx needs an entry here, and its FilterItem uses the same path.
 export const ENTRY_SKILLS: Record<string, SkillId[]> = {
-  '/experience/general-atomics': ['robotics', 'embedded', 'hardware'],
+  '/experience/general-atomics': ['robotics', 'embedded', 'hardware', 'software'],
   '/experience/ee-research': ['digital-design', 'fpga'],
   '/experience/project-engineering-success': ['digital-design', 'asic', 'verification'],
   '/experience/callhealth': ['software'],
@@ -55,17 +55,17 @@ export const TECH_SKILLS: Record<string, SkillId> = {
   ...Object.fromEntries(
     ['PCB Design', 'KiCad', 'Soldering', 'Breadboarding', 'Component Selection', 'Hardware Testing', 'Analog Circuit Design',
       'Audio Amplifiers', 'LM386', 'Oscilloscope', 'Function Generator', 'Circuit Analysis', 'Power Analysis', '3D Printing',
-      'Autodesk Fusion', 'Formula SAE',
+      'Autodesk Fusion', 'Formula SAE', 'Power Systems', 'Fabrication',
       'Power Electronics', 'Power Supply Design', 'Power Tree Design', 'BOM Optimization', 'DC-DC Converters', 'Buck Converter', 'Circuit Simulation', 'PSpice for TI',
       'TI WEBENCH', 'Transient Analysis']
       .map(tech => [tech, 'hardware']),
   ),
   ...Object.fromEntries(
-    ['Robotics', 'ROS 2', 'LiDAR', 'Depth Cameras', 'GNSS/INS', 'IMU', 'GPS/IMU', 'Autonomous Navigation', 'Systems Architecture']
+    ['Robotics', 'ROS 2', 'LiDAR', 'Depth Cameras', 'GNSS/INS', 'IMU', 'GPS/IMU', 'Magnetometry (OPM)', 'Autonomous Navigation', 'Motor Control', 'Foxglove', 'Systems Architecture']
       .map(tech => [tech, 'robotics']),
   ),
   ...Object.fromEntries(
-    ['Python', 'Keras', 'TensorFlow', 'Machine Learning', 'Windows Core Audio', 'Java', 'Android Development', 'Android Studio', 'REST APIs',
+    ['Python', 'JavaScript', 'Bash', 'Keras', 'TensorFlow', 'Machine Learning', 'Windows Core Audio', 'Java', 'Android Development', 'Android Studio', 'REST APIs',
       'News API', 'UI/UX Design', 'Figma', 'OCR', 'Tesseract', 'Google Cloud Vision', 'Process Automation']
       .map(tech => [tech, 'software']),
   ),

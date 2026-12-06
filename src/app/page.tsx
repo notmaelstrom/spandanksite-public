@@ -116,19 +116,19 @@ export default function Home() {
                 </div>
                 <ul className={cardList}>
                   <li>
-                    Leading a 3-person team building an <strong>autonomous rover</strong> that maps magnetic fields with a quantum <strong>OPM</strong>.
+                    Led a 3-person team that designed, built, and field-tested an <strong>autonomous rover</strong> mapping magnetic fields with a QuSpin quantum <strong>OPM</strong> on a 5 ft boom.
                   </li>
                   <li>
-                    Architected the compute and sensor stack: <strong>Jetson Orin NX</strong>, <strong>3D LiDAR</strong>, depth cameras, <strong>GNSS/INS</strong>, and PoE.
+                    Integrated the <strong>ROS 2</strong> sensor stack on a <strong>Jetson Orin NX</strong> (Hesai 128-channel <strong>3D LiDAR</strong>, Luxonis depth cameras, dual-antenna <strong>GNSS/INS</strong>, OPM) with Foxglove dashboards, MCAP logging, and a one-command Bash bring-up tool.
                   </li>
                   <li>
-                    Designed a non-magnetic chassis and 1.5&ndash;2 m fiberglass boom to isolate the OPM from motor <strong>EMI</strong> (1/r&sup3; falloff).
+                    Built the <strong>Python</strong> autonomous navigation stack (look-ahead GPS waypoint follower and tilt-corrected LiDAR obstacle stop), ESP32 Wi-Fi RC driving, and a browser mission interface with live telemetry and E-stop.
                   </li>
                   <li>
-                    Modeled the rover in <strong>Fusion</strong>; developing a <strong>PPS-synced</strong> GNSS/IMU/OPM data logger and geofenced survey software.
+                    Field-tested a 29.7 m autonomous path with live obstacle stop/resume, produced a georeferenced <strong>magnetic anomaly map</strong> over satellite imagery, and built a custom <strong>24 V</strong> power system and chain-drive chassis.
                   </li>
                 </ul>
-                <Tags items={['Robotics', 'ROS 2', 'Jetson Orin NX', 'LiDAR', 'GNSS/INS', 'Team Leadership']} />
+                <Tags items={['Robotics', 'ROS 2', 'Python', 'Jetson Orin NX', 'LiDAR', 'GNSS/INS']} />
               </Link>
             </FilterItem>
 
