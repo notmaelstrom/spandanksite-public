@@ -65,7 +65,7 @@ export const TECH_SKILLS: Record<string, SkillId> = {
       .map(tech => [tech, 'robotics']),
   ),
   ...Object.fromEntries(
-    ['Python', 'JavaScript', 'Bash', 'Keras', 'TensorFlow', 'Machine Learning', 'Windows Core Audio', 'Java', 'Android Development', 'Android Studio', 'REST APIs',
+    ['Python', 'JavaScript', 'Bash', 'Keras', 'TensorFlow', 'Machine Learning', 'Windows Core Audio', 'Java', 'Android Development', 'Android SDK', 'Android Studio', 'Retrofit 2', 'Gson', 'Picasso', 'RecyclerView', 'Material Components', 'REST APIs',
       'News API', 'UI/UX Design', 'Figma', 'OCR', 'Tesseract', 'Google Cloud Vision', 'Process Automation']
       .map(tech => [tech, 'software']),
   ),

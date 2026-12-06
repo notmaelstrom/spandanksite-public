@@ -321,10 +321,10 @@ export default function Home() {
               <Link href="/projects/newsnetwork" className={`${cardClass} p-6`}>
                 <div className={cardHeader}>
                   <h3 className={cardTitle}>News Network</h3>
-                  <span className={cardDate}>Jun 2022</span>
+                  <span className={cardDate}>May 2022</span>
                 </div>
-                <p className={cardText}>Developed a news aggregation Android application with modern UI/UX design. Integrated News API for content sourcing and management.</p>
-                <Tags items={['Java', 'Android Development', 'REST APIs', 'UI/UX Design', 'Figma']} className="text-sm" />
+                <p className={cardText}>Built a native Java Android news reader that pulls live headlines from NewsAPI using Retrofit 2, Gson, and Picasso, featuring 7 news categories, keyword search, article detail views, and a custom newspaper-styled UI.</p>
+                <Tags items={['Java', 'Android Development', 'Retrofit 2', 'REST APIs', 'Gson', 'UI/UX Design']} className="text-sm" />
               </Link>
             </FilterItem>
           </div>
