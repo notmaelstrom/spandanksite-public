@@ -1,6 +1,10 @@
+import nodePath from 'node:path';
 import Link from 'next/link';
+import sharp from 'sharp';
 import { SKILLS, techSkill } from '@/content/skills';
+import type { Photo } from '../gallery/photos';
 import DemoVideo from './DemoVideo';
+import DetailGallery from './DetailGallery';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
 
 type Item = string | { title: string; text: string };
@@ -14,6 +18,11 @@ type Section = {
 type Highlight = {
   value: string;
   label: string;
+};
+
+type GallerySection = {
+  heading: string;
+  items: { src: string; alt: string; caption?: string }[];
 };
 
 type SlideDeckSection = {
@@ -30,6 +39,7 @@ type DetailPageProps = {
   sections: Section[];
   technologies: string[];
   back: { href: string; label: string };
+  gallery?: GallerySection;
   slides?: SlideDeckSection | SlideDeckSection[];
   video?: { heading: string; title: string; src: string };
 };
@@ -39,7 +49,24 @@ const gradientText = 'inline-block bg-gradient-to-r from-primary to-secondary bg
 const headingGradient = `hover-underline ${gradientText}`;
 const highlightPanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-4 md:p-5';
 
-export default function DetailPage({ path, title, summary, highlights, sections, technologies, back, slides, video }: DetailPageProps) {
+export default async function DetailPage({ path, title, summary, highlights, sections, technologies, back, gallery, slides, video }: DetailPageProps) {
+  const galleryPhotos: Photo[] | null = gallery
+    ? await Promise.all(
+        gallery.items.map(async item => {
+          const image = sharp(nodePath.join(process.cwd(), 'public', item.src.replace(/^\/+/, '')));
+          const { width = 1500, height = 2000 } = (await image.metadata()).autoOrient;
+          const blur = await image.clone().rotate().resize(16, 16, { fit: 'inside' }).webp({ quality: 40 }).toBuffer();
+          return {
+            src: item.src,
+            width,
+            height,
+            blurDataURL: `data:image/webp;base64,${blur.toString('base64')}`,
+            alt: item.alt,
+            caption: item.caption,
+          };
+        }),
+      )
+    : null;
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
@@ -108,6 +135,13 @@ export default function DetailPage({ path, title, summary, highlights, sections,
                 </div>
               );
             })}
+
+            {gallery && galleryPhotos && (
+              <div>
+                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{gallery.heading}</h2>
+                <DetailGallery photos={galleryPhotos} />
+              </div>
+            )}
 
             {video && (
               <div>
