@@ -12,17 +12,44 @@ export default function BuckPowerSupply() {
       path="/projects/buck-power-supply"
       title="Multi-Rail Buck Power Supply"
       summary="A 12V-to-5V, 3.3V and 1.8V power tree built from three TPS62150 synchronous buck converters, designed by a three-person team in San José State University's UNVS 190 for Texas Instruments, which acted as the client and mentored the team, to requirements that prioritized cost, then size, then efficiency."
+      highlights={[
+        { value: '3', label: '1A buck rails (5V/3.3V/1.8V)' },
+        { value: '93.5%', label: 'peak full-load efficiency' },
+        { value: '<1%', label: 'output ripple limit' },
+        { value: '$0.70', label: 'lowest BOM per rail (1k)' },
+      ]}
       sections={[
         {
           heading: 'Key Contributions',
           items: [
-            'Translated the customer brief into the project specifications: three 1A rails with no LDOs, under 1% output ripple, ±3% load-step transients, at most 30% switch node overshoot and 5V → 3.3V → 1.8V sequencing',
-            'Ran WEBENCH efficiency simulations for every rail across load and input voltage: 93.5%, 91% and 85% at full load and 89%, 86.5% and 78% at 25% load',
-            'Narrowed the input range to 11.7–12.3V to meet the switch node and input ripple limits, then chose the TPS62150 for all three rails in WEBENCH as the lowest-cost, smallest-footprint design',
-            'Simulated the full power tree on a shared 12V supply in PSpice for TI, checking startup, sequencing and output voltages',
-            'Worked around PSpice model import problems for the WEBENCH parts, including missing library components and netlisting errors',
-            'Met every output spec in simulation, with 11mV, 10.4mV and 4.2mV of ripple and about 0.01V of load-step over/undershoot per rail',
-            'Kept the design cost-first and compact at $0.76, $0.70 and $0.70 per rail at 1k units, in 64–68mm² of board area each',
+            {
+              title: 'System Specifications',
+              text: 'Translated the customer brief into the project specifications: three 1A rails with no LDOs, under 1% output ripple, ±3% load-step transients, at most 30% switch node overshoot and 5V → 3.3V → 1.8V sequencing',
+            },
+            {
+              title: 'WEBENCH Efficiency Analysis',
+              text: 'Ran WEBENCH efficiency simulations for every rail across load and input voltage: 93.5%, 91% and 85% at full load and 89%, 86.5% and 78% at 25% load',
+            },
+            {
+              title: 'Converter Selection',
+              text: 'Narrowed the input range to 11.7–12.3V to meet the switch node and input ripple limits, then chose the TPS62150 for all three rails in WEBENCH as the lowest-cost, smallest-footprint design',
+            },
+            {
+              title: 'Full-Tree PSpice Simulation',
+              text: 'Simulated the full power tree on a shared 12V supply in PSpice for TI, checking startup, sequencing and output voltages',
+            },
+            {
+              title: 'Model Import Debugging',
+              text: 'Worked around PSpice model import problems for the WEBENCH parts, including missing library components and netlisting errors',
+            },
+            {
+              title: 'Ripple & Transient Results',
+              text: 'Met every output spec in simulation, with 11mV, 10.4mV and 4.2mV of ripple and about 0.01V of load-step over/undershoot per rail',
+            },
+            {
+              title: 'Cost & Footprint Optimization',
+              text: 'Kept the design cost-first and compact at $0.76, $0.70 and $0.70 per rail at 1k units, in 64–68mm² of board area each',
+            },
           ],
         },
       ]}

@@ -15,10 +15,22 @@ export default function AirAmp() {
         {
           heading: 'Key Achievements',
           items: [
-            'Designed and soldered LM386-based speaker amplifier with 3.5mm input, power switch, and volume control',
-            'Tested and debugged the circuit using a function generator and oscilloscope, validating input/output behavior',
-            'Integrated ESP32 to interface with the circuit and add Bluetooth receiver capability for wireless audio playback',
-            'Designed a PCB for the speaker circuit in KiCad and developed a 3D-printed enclosure to package the system',
+            {
+              title: 'Amplifier Circuit Build',
+              text: 'Designed and soldered LM386-based speaker amplifier with 3.5mm input, power switch, and volume control',
+            },
+            {
+              title: 'Bench Testing & Debug',
+              text: 'Tested and debugged the circuit using a function generator and oscilloscope, validating input/output behavior',
+            },
+            {
+              title: 'Bluetooth Audio Integration',
+              text: 'Integrated ESP32 to interface with the circuit and add Bluetooth receiver capability for wireless audio playback',
+            },
+            {
+              title: 'KiCad PCB & Enclosure',
+              text: 'Designed a PCB for the speaker circuit in KiCad and developed a 3D-printed enclosure to package the system',
+            },
           ],
         },
       ]}

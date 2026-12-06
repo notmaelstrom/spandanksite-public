@@ -15,9 +15,18 @@ export default function SpartanRacing() {
         {
           heading: 'Key Contributions',
           items: [
-            'Designed and selected the components (display, connectors, buttons, chipset, PCB, etc.) for the dashboard breakout board',
-            'Soldered components onto PCB and tested the board to ensure functionality',
-            'Built a housing and attached dashboard breakout board to rest of the electrical systems',
+            {
+              title: 'Component Selection & Design',
+              text: 'Designed and selected the components (display, connectors, buttons, chipset, PCB, etc.) for the dashboard breakout board',
+            },
+            {
+              title: 'PCB Assembly & Testing',
+              text: 'Soldered components onto PCB and tested the board to ensure functionality',
+            },
+            {
+              title: 'Enclosure & Integration',
+              text: 'Built a housing and attached dashboard breakout board to rest of the electrical systems',
+            },
           ],
         },
       ]}

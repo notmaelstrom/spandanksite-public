@@ -12,13 +12,26 @@ export default function ToGoBot() {
       path="/projects/togobot"
       title="To-Go Bot"
       summary="Collaborated with a team of 17 engineers to create an autonomous delivery robot, leading the design and programming of its navigation system."
+      highlights={[
+        { value: '80.67%', label: 'higher nav accuracy' },
+        { value: '17', label: 'engineer team' },
+      ]}
       sections={[
         {
           heading: 'Key Achievements',
           items: [
-            'Designed and programmed navigation system, achieving 80.67% higher accuracy than similarly priced systems',
-            'Utilized I2C, SPI, GPIO, and USB protocols to enable communication between GPS, IMU, and Raspberry Pi',
-            'Assisted in power delivery calculations for motors, sensors, and Raspberry Pi, applying circuit analysis techniques',
+            {
+              title: 'Navigation System Design',
+              text: 'Designed and programmed navigation system, achieving 80.67% higher accuracy than similarly priced systems',
+            },
+            {
+              title: 'Sensor Bus Integration',
+              text: 'Utilized I2C, SPI, GPIO, and USB protocols to enable communication between GPS, IMU, and Raspberry Pi',
+            },
+            {
+              title: 'Power Delivery Analysis',
+              text: 'Assisted in power delivery calculations for motors, sensors, and Raspberry Pi, applying circuit analysis techniques',
+            },
           ],
         },
       ]}

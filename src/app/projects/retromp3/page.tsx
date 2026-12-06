@@ -15,17 +15,36 @@ export default function RetroMP3() {
         {
           heading: 'Completed',
           items: [
-            'Built ESP32 MP3 player with Bluetooth TX, VS1053B IC, I2S DAC/AMP, SPI microSD, and SSD1306 OLED',
-            'Developed firmware in Arduino C with menu-based GUI, MP3 playback, Bluetooth TX, and SD file system',
-            'Designed breakout PCB in KiCad (OLED/VS1053B/microSD/controls) interfacing with existing ESP32 board',
+            {
+              title: 'Hardware Prototyping',
+              text: 'Built ESP32 MP3 player with Bluetooth TX, VS1053B IC, I2S DAC/AMP, SPI microSD, and SSD1306 OLED',
+            },
+            {
+              title: 'Arduino C Firmware',
+              text: 'Developed firmware in Arduino C with menu-based GUI, MP3 playback, Bluetooth TX, and SD file system',
+            },
+            {
+              title: 'KiCad Breakout PCB',
+              text: 'Designed breakout PCB in KiCad (OLED/VS1053B/microSD/controls) interfacing with existing ESP32 board',
+            },
           ],
         },
         {
           heading: 'In Progress',
+          variant: 'upcoming',
           items: [
-            'Migrating firmware to C++ and ESP-IDF',
-            'Integrating all components onto one PCB',
-            'Designing a 3D-printed enclosure',
+            {
+              title: 'ESP-IDF Migration',
+              text: 'Migrating firmware to C++ and ESP-IDF',
+            },
+            {
+              title: 'Single-Board Integration',
+              text: 'Integrating all components onto one PCB',
+            },
+            {
+              title: '3D-Printed Enclosure',
+              text: 'Designing a 3D-printed enclosure',
+            },
           ],
         },
       ]}

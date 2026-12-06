@@ -11,13 +11,27 @@ export default function CallHealth() {
       path="/experience/callhealth"
       title="Programming Intern at CallHealth"
       summary="Summer internship in Hyderabad, India, working with a team of 3 developers to build an application that automates medical-record ingestion from labs, using OCR to read lab reports."
+      highlights={[
+        { value: '93.33%', label: 'time reduction' },
+        { value: '90%', label: 'labor reduction' },
+        { value: '3', label: 'developer team' },
+      ]}
       sections={[
         {
           heading: 'Key Achievements',
           items: [
-            'Achieved a 93.33% reduction in time and a 90% reduction in human labor for medical-record ingestion',
-            'Learned and applied APIs (Application Programming Interface) and OCR (Optical Character Recognition)',
-            'Used Python, Tesseract, and Google Vision',
+            {
+              title: 'Workflow Automation Impact',
+              text: 'Achieved a 93.33% reduction in time and a 90% reduction in human labor for medical-record ingestion',
+            },
+            {
+              title: 'API & OCR Integration',
+              text: 'Learned and applied APIs (Application Programming Interface) and OCR (Optical Character Recognition)',
+            },
+            {
+              title: 'Python Vision Stack',
+              text: 'Used Python, Tesseract, and Google Vision',
+            },
           ],
         },
       ]}

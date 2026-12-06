@@ -15,17 +15,36 @@ export default function EEResearch() {
         {
           heading: 'Completed Steps',
           items: [
-            'Calculating Lorenz Attractor values (x,y coordinates) using Verilog and exporting to a .csv file.',
-            'Basic VGA signal output using Arty S7-50 and Digilent VGA PMOD.',
-            'Plotting Lorenz Attractor .csv file using software for comparison point when plotting with hardware.',
-            'Hardware computing of Lorenz Attractor on Arty S7-50 and storing values within FPGA.',
-            'Hardware plotting of values over VGA.',
+            {
+              title: 'Verilog Simulation & Export',
+              text: 'Calculating Lorenz Attractor values (x,y coordinates) using Verilog and exporting to a .csv file.',
+            },
+            {
+              title: 'VGA Output Bring-Up',
+              text: 'Basic VGA signal output using Arty S7-50 and Digilent VGA PMOD.',
+            },
+            {
+              title: 'Software Reference Plot',
+              text: 'Plotting Lorenz Attractor .csv file using software for comparison point when plotting with hardware.',
+            },
+            {
+              title: 'FPGA Real-Time Compute',
+              text: 'Hardware computing of Lorenz Attractor on Arty S7-50 and storing values within FPGA.',
+            },
+            {
+              title: 'Hardware VGA Plotting',
+              text: 'Hardware plotting of values over VGA.',
+            },
           ],
         },
         {
           heading: 'In Progress Steps',
+          variant: 'upcoming',
           items: [
-            'Taping out the design as an ASIC.',
+            {
+              title: 'ASIC Tapeout',
+              text: 'Taping out the design as an ASIC.',
+            },
           ],
         },
       ]}
