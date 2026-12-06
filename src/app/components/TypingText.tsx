@@ -26,13 +26,14 @@ export default function TypingText({ phrases }: TypingTextProps) {
       current = isDeleting ? current - 1 : current + 1;
       setState({ index: currentIndex, length: current });
 
-      let delta = isDeleting ? 100 : 200;
+      let delta = isDeleting ? 35 : 65;
       if (!isDeleting && current === target.length) {
-        delta = 2000;
+        delta = 1500;
         isDeleting = true;
       } else if (isDeleting && current === 0) {
         isDeleting = false;
         currentIndex = (currentIndex + 1) % phrases.length;
+        delta = 250;
       }
 
       timeout = setTimeout(tick, delta);
