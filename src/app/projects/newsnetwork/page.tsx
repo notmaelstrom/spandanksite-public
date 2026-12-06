@@ -15,10 +15,22 @@ export default function NewsNetwork() {
         {
           heading: 'Key Features',
           items: [
-            'Real-time news updates using News API integration',
-            'Customizable news categories and preferences',
-            'Offline reading capability with local storage',
-            'Responsive and intuitive user interface',
+            {
+              title: 'Real-Time News Feed',
+              text: 'Real-time news updates using News API integration',
+            },
+            {
+              title: 'Custom Categories',
+              text: 'Customizable news categories and preferences',
+            },
+            {
+              title: 'Offline Reading',
+              text: 'Offline reading capability with local storage',
+            },
+            {
+              title: 'Responsive Interface',
+              text: 'Responsive and intuitive user interface',
+            },
           ],
         },
       ]}

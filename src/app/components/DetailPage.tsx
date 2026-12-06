@@ -3,9 +3,17 @@ import { SKILLS, techSkill } from '@/content/skills';
 import DemoVideo from './DemoVideo';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
 
+type Item = string | { title: string; text: string };
+
 type Section = {
   heading: string;
-  items: string[];
+  items: Item[];
+  variant?: 'default' | 'upcoming';
+};
+
+type Highlight = {
+  value: string;
+  label: string;
 };
 
 type SlideDeckSection = {
@@ -18,6 +26,7 @@ type DetailPageProps = {
   path: string; // This page's own path, e.g. '/projects/airamp' — its key in ENTRY_SKILLS.
   title: string;
   summary: string;
+  highlights?: Highlight[];
   sections: Section[];
   technologies: string[];
   back: { href: string; label: string };
@@ -26,9 +35,11 @@ type DetailPageProps = {
 };
 
 const pill = 'px-4 py-2 rounded-full bg-pill text-pill-text transition-colors';
-const headingGradient ='hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const gradientText = 'inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const headingGradient = `hover-underline ${gradientText}`;
+const highlightPanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-4 md:p-5';
 
-export default function DetailPage({ path, title, summary, sections, technologies, back, slides, video }: DetailPageProps) {
+export default function DetailPage({ path, title, summary, highlights, sections, technologies, back, slides, video }: DetailPageProps) {
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
@@ -48,16 +59,55 @@ export default function DetailPage({ path, title, summary, sections, technologie
               {summary}
             </p>
 
-            {sections.map(section => (
-              <div key={section.heading}>
-                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{section.heading}</h2>
-                <ul className="text-body hover:text-body-hover list-disc list-inside space-y-4 transition-colors">
-                  {section.items.map(item => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {highlights && highlights.length > 0 && (
+              <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+                {highlights.map(highlight => (
+                  <div key={`${highlight.value}-${highlight.label}`} className={highlightPanel}>
+                    <dd className={`text-3xl md:text-4xl font-light ${gradientText}`}>
+                      {highlight.value}
+                    </dd>
+                    <dt className="text-sm text-muted mt-1">{highlight.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {sections.map(section => {
+              const isUpcoming = section.variant === 'upcoming';
+              return (
+                <div key={section.heading}>
+                  <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{section.heading}</h2>
+                  <ol
+                    className={`relative border-l border-pill ml-1.5 pl-6 sm:pl-8 space-y-8 ${
+                      isUpcoming ? 'border-dashed' : ''
+                    }`}
+                  >
+                    {section.items.map(item => {
+                      const isTitled = typeof item !== 'string';
+                      const key = isTitled ? `${item.title}-${item.text}` : item;
+                      return (
+                        <li key={key} className="group/item relative">
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-[calc(1.5rem+5.5px)] sm:-left-[calc(2rem+5.5px)] top-2 h-2.5 w-2.5 rounded-full ring-4 ring-[var(--bg)] group-hover/item:scale-125 motion-reduce:group-hover/item:scale-100 ${
+                              isUpcoming ? 'bg-[var(--bg)] border-2 border-accent' : 'bg-accent'
+                            }`}
+                          />
+                          {isTitled ? (
+                            <>
+                              <h3 className="text-lg text-primary font-normal">{item.title}</h3>
+                              <p className="text-body leading-relaxed mt-1">{item.text}</p>
+                            </>
+                          ) : (
+                            <p className="text-body leading-relaxed">{item}</p>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              );
+            })}
 
             {video && (
               <div>
