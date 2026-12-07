@@ -26,9 +26,12 @@ const HIT_DISTANCE = 10;
 const PULSE_SPEED = 420; // px per second
 const PULSE_TAIL = 70;
 const MAX_PULSES = 40;
-const KEEPOUT_PAD = 6; // px of clear space around a keepout, on top of one grid cell of clearance
+// px of clear space around a keepout. Traces may run in the next cell over, so copper stays at
+// least this plus half a cell (20-26px) from text. A fixed distance rather than a whole extra
+// cell matters at medium widths, where the open space is thin strips between text blocks.
+const KEEPOUT_PAD = 14;
 const BLOCKED = -2;
-const COVERAGE = 0.3; // share of open grid cells that get copper
+const COVERAGE = 0.38; // share of open grid cells that get copper
 const MIN_CELLS = 4; // shortest trace, in cells
 const BOARD_OVERHANG = 64; // px the board runs past the last keepout
 const DIRS: Pt[] = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
@@ -47,7 +50,7 @@ type Box = { left: number; top: number; right: number; bottom: number };
 
 /** Grid pitch in px: finer on narrow screens, where the margins and gaps are small. */
 function gridFor(width: number) {
-  return width < 640 ? 12 : width < 1024 ? 18 : 24;
+  return width < 640 ? 12 : width < 1200 ? 16 : 24;
 }
 
 /**
@@ -103,7 +106,6 @@ function generate(width: number, height: number, keepouts: Box[], grid: number) 
   const cols = Math.floor(width / grid);
   const rows = Math.floor(height / grid);
   const owner = new Int32Array(cols * rows).fill(-1);
-  // Blocked cells also fail the clearance check, so traces stay a further cell away.
   for (const k of keepouts) {
     const c0 = Math.max(0, Math.floor((k.left - KEEPOUT_PAD) / grid));
     const c1 = Math.min(cols - 1, Math.floor((k.right + KEEPOUT_PAD) / grid));
@@ -114,34 +116,48 @@ function generate(width: number, height: number, keepouts: Box[], grid: number) 
   const traces: Trace[] = [];
   const ends: End[] = [];
   // Route until this share of the open cells carries copper, so the board looks equally full at
-  // any width and around any amount of text (the one-cell clearance caps it near half).
+  // any width and around any amount of text (the one-cell spacing caps it near half).
   let open = 0;
   for (let i = 0; i < owner.length; i++) if (owner[i] === -1) open++;
   const target = open * COVERAGE;
   let used = 0;
 
-  const free = (c: number, r: number, id: number) => {
+  // Each cell's position along its trace, to tell a trace's own last steps from the rest of it.
+  const step = new Int32Array(cols * rows);
+
+  /**
+    Whether trace `id`, currently `len` cells long, can take cell (c, r). It keeps a cell of space
+    from other traces (keepouts have their own pad) and from its own earlier cells, apart from the
+    two it is stepping from; that also stops it crossing or looping back on itself.
+  */
+  const free = (c: number, r: number, id: number, len: number) => {
     if (c < 0 || r < 0 || c >= cols || r >= rows || owner[r * cols + c] !== -1) return false;
     for (let dr = -1; dr <= 1; dr++) {
       for (let dc = -1; dc <= 1; dc++) {
         const nc = c + dc;
         const nr = r + dr;
         if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-        const o = owner[nr * cols + nc];
-        if (o !== -1 && o !== id) return false;
+        const i = nr * cols + nc;
+        const o = owner[i];
+        if (o >= 0 && (o !== id || step[i] < len - 2)) return false;
       }
     }
     return true;
   };
+  const take = (c: number, r: number, id: number, cells: Pt[]) => {
+    owner[r * cols + c] = id;
+    step[r * cols + c] = cells.length;
+    cells.push([c, r]);
+  };
 
   /** Routes one trace from a cell; returns its cells, or null if it came out too short. */
   const route = (c: number, r: number, id: number): Pt[] | null => {
-    if (!free(c, r, id)) return null;
-    const cells: Pt[] = [[c, r]];
-    owner[r * cols + c] = id;
+    if (!free(c, r, id, 0)) return null;
+    const cells: Pt[] = [];
+    take(c, r, id, cells);
     // Start in whichever orthogonal direction has room, tried in random order.
     const starts = [0, 2, 4, 6].sort(() => rand() - 0.5);
-    let dir = starts.find((d) => free(c + DIRS[d][0], r + DIRS[d][1], id)) ?? 0;
+    let dir = starts.find((d) => free(c + DIRS[d][0], r + DIRS[d][1], id, 1)) ?? 0;
     const maxCells = 6 + Math.floor(rand() * 26);
 
     while (cells.length < maxCells) {
@@ -151,17 +167,16 @@ function generate(width: number, height: number, keepouts: Box[], grid: number) 
       for (let i = 0; i < run && cells.length < maxCells; i++) {
         const nc = c + DIRS[dir][0];
         const nr = r + DIRS[dir][1];
-        if (!free(nc, nr, id)) break;
+        if (!free(nc, nr, id, cells.length)) break;
         c = nc;
         r = nr;
-        owner[r * cols + c] = id;
-        cells.push([c, r]);
+        take(c, r, id, cells);
         moved++;
       }
       const turn = rand() < 0.5 ? 1 : 7;
       if (moved === 0) {
         // Blocked: bend 45 degrees either way before giving up.
-        const next = [(dir + turn) % 8, (dir + 8 - turn) % 8].find((d) => free(c + DIRS[d][0], r + DIRS[d][1], id));
+        const next = [(dir + turn) % 8, (dir + 8 - turn) % 8].find((d) => free(c + DIRS[d][0], r + DIRS[d][1], id, cells.length));
         if (next === undefined) break;
         dir = next;
         continue;
