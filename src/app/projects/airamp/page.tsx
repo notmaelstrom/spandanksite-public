@@ -3,6 +3,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'AirAmp',
+  description:
+    'An LM386 speaker amplifier with an ESP32 Bluetooth receiver, on a custom PCB in a 3D-printed enclosure.',
 };
 
 export default function AirAmp() {

@@ -3,6 +3,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'News Network',
+  description:
+    'A native Android news reader in Java with live headlines, category browsing, keyword search and article views.',
 };
 
 export default function NewsNetwork() {

@@ -4,6 +4,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'Room-Aware Music Controller',
+  description:
+    'A TinyML controller on an ESP32-S3 that pauses Spotify on a knock and ducks the volume when it hears a name.',
 };
 
 export default function RoomAwareMusicController() {

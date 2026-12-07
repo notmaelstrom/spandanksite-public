@@ -4,6 +4,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'To-Go Bot',
+  description:
+    'An autonomous delivery robot built by a team of 17, with its navigation system designed and programmed by Spandan.',
 };
 
 export default function ToGoBot() {

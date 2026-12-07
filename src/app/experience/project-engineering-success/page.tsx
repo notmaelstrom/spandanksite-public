@@ -3,6 +3,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: '4-Bit Stochastic Multiplier ASIC',
+  description:
+    'A 4-bit stochastic multiplier ASIC designed in Wokwi and Verilog and fabricated through TinyTapeout.',
 };
 
 export default function EngrSuccess() {
