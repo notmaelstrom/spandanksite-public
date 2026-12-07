@@ -78,29 +78,12 @@ function playClick(closing: boolean) {
   }
 }
 
-// A short tap from the device's haptics, if it has any. Android (and other browsers with the
-// Vibration API) get a brief pulse. iOS Safari has no Vibration API, but since iOS 18 toggling an
-// <input type="checkbox" switch> plays the system's switch haptic, so tap a hidden one. Both only
-// work inside a user gesture, which the toggle's click is. Mouse devices are skipped. Apple closed
-// the iOS trick in 26.5, so it only works on iOS 18–26.4; on newer iPhones it does nothing.
+// A short buzz on Android (and other browsers with the Vibration API). iPhones get theirs from the
+// switch overlay in the component instead (see `iosSwitch` below). Mouse devices are skipped.
 function playHaptic(closing: boolean) {
   try {
     if (!window.matchMedia('(pointer: coarse)').matches) return;
-    if (typeof navigator.vibrate === 'function') {
-      navigator.vibrate(closing ? 14 : 10);
-      return;
-    }
-    const label = document.createElement('label');
-    label.setAttribute('aria-hidden', 'true');
-    label.style.display = 'none';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.setAttribute('switch', '');
-    input.tabIndex = -1;
-    label.appendChild(input);
-    document.body.appendChild(label);
-    label.click();
-    label.remove();
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(closing ? 14 : 10);
   } catch {
     // No haptics: nothing to do.
   }
@@ -108,12 +91,14 @@ function playHaptic(closing: boolean) {
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState('light');
+  const [touch, setTouch] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
   // The inline script in layout.tsx may already have applied a saved theme.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration, which renders 'light' like the server
     setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+    setTouch(window.matchMedia('(pointer: coarse)').matches);
   }, []);
 
   const toggleTheme = () => {
@@ -155,38 +140,71 @@ export default function ThemeToggle() {
   };
 
   return (
-    <button
-      ref={button}
-      onClick={toggleTheme}
-      className="theme-toggle px-3 py-3 rounded-full backdrop-blur-md bg-pill hover:bg-pill-hover transition-colors text-body"
-      aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-    >
-      <svg
-        width="56"
-        height="20"
-        viewBox="0 0 56 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="block"
+    <span className="relative inline-flex">
+      <button
+        ref={button}
+        onClick={toggleTheme}
+        className="theme-toggle px-3 py-3 rounded-full backdrop-blur-md bg-pill hover:bg-pill-hover transition-colors text-body"
+        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
       >
-        {/* Switch: wire in, pivot terminal, lever, contact terminal. */}
-        <path d="M1 13H6.2" />
-        <circle cx="8" cy="13" r="1.8" />
-        <line className="theme-toggle__lever" x1="9.8" y1="13" x2="20.2" y2="13" />
-        <circle cx="22" cy="13" r="1.8" />
-        {/* Wire to the LED: a diode (triangle and bar) with two light arrows, then wire out. */}
-        <path d="M23.8 13H30" />
-        <path className="theme-toggle__led" d="M30 8.5V17.5L38 13Z" />
-        <path d="M38 8.5V17.5M38 13H55" />
-        <g className="theme-toggle__light">
-          <path d="M33.5 6.5L37 3M37 3H34.8M37 3V5.2" />
-          <path d="M37.5 7.5L41 4M41 4H38.8M41 4V6.2" />
-        </g>
-      </svg>
-    </button>
+        <svg
+          width="56"
+          height="20"
+          viewBox="0 0 56 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="block"
+        >
+          {/* Switch: wire in, pivot terminal, lever, contact terminal. */}
+          <path d="M1 13H6.2" />
+          <circle cx="8" cy="13" r="1.8" />
+          <line className="theme-toggle__lever" x1="9.8" y1="13" x2="20.2" y2="13" />
+          <circle cx="22" cy="13" r="1.8" />
+          {/* Wire to the LED: a diode (triangle and bar) with two light arrows, then wire out. */}
+          <path d="M23.8 13H30" />
+          <path className="theme-toggle__led" d="M30 8.5V17.5L38 13Z" />
+          <path d="M38 8.5V17.5M38 13H55" />
+          <g className="theme-toggle__light">
+            <path d="M33.5 6.5L37 3M37 3H34.8M37 3V5.2" />
+            <path d="M37.5 7.5L41 4M41 4H38.8M41 4V6.2" />
+          </g>
+        </svg>
+      </button>
+      {/*
+        iPhone haptics. Safari has no Vibration API, but its native switch control
+        (<input type="checkbox" switch>) plays the system haptic when toggled. Since iOS 26.5 only a
+        real tap does it (a script clicking a hidden switch, the old trick, stays silent), so on
+        touch devices a transparent label covers the button with a hidden switch inside: the tap
+        lands on the label, which hands a trusted click to the switch (haptic) and flips the theme.
+        The click the switch sends back up through the label is ignored, or it would flip twice.
+        The button underneath stays for keyboard and screen-reader users; the overlay is hidden
+        from them. Elsewhere the switch does nothing.
+      */}
+      {touch && (
+        <label
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full [-webkit-tap-highlight-color:transparent]"
+          onClick={event => {
+            if (event.target === event.currentTarget) toggleTheme();
+          }}
+        >
+          <input
+            ref={iosSwitch}
+            type="checkbox"
+            tabIndex={-1}
+            className="absolute h-px w-px opacity-0 pointer-events-none"
+          />
+        </label>
+      )}
+    </span>
   );
+}
+
+// React has no `switch` prop for inputs, so the attribute is set directly.
+function iosSwitch(input: HTMLInputElement | null) {
+  input?.setAttribute('switch', '');
 }
