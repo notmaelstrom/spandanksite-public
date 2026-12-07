@@ -4,6 +4,8 @@ import tiBuckPower from '@/content/slides/ti-buck-power.json';
 
 export const metadata: Metadata = {
   title: 'Multi-Rail Buck Power Supply',
+  description:
+    'A 12 V to 5 V, 3.3 V and 1.8 V power tree from three TPS62150 buck converters, designed for Texas Instruments at San José State.',
 };
 
 export default function BuckPowerSupply() {

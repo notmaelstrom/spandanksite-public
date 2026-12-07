@@ -3,6 +3,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'Lorenz Attractor VGA Display Project',
+  description:
+    'A Verilog design that computes the Lorenz attractor in real time on an FPGA and draws it over VGA, now being taped out as an ASIC.',
 };
 
 export default function EEResearch() {

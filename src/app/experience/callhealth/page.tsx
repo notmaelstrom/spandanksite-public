@@ -3,6 +3,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'Programming Intern at CallHealth',
+  description:
+    'Summer internship at CallHealth in Hyderabad: an app that reads lab reports with OCR to automate medical-record ingestion.',
 };
 
 export default function CallHealth() {

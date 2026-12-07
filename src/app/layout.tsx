@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "./components/Header";
 import CustomCursor from "./components/CustomCursor";
 import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "@/content/recipes";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,12 +17,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Makes the link preview images' URLs absolute. Next fills each page's og:title and
+  // og:description from its own title and description.
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Spandan Kottakota",
     template: "%s | Spandan Kottakota",
   },
   description:
     "Electrical Engineering student at UC San Diego working on embedded systems, digital design, FPGAs, ASICs and PCB design.",
+  openGraph: {
+    siteName: "Spandan Kottakota",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 // Light is the default (set on <html> below); this applies a saved choice before first paint

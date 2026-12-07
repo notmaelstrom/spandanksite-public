@@ -3,6 +3,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'Spartan Racing Formula SAE',
+  description:
+    'Electrical team work on Spartan Racing’s Formula SAE car: the dashboard breakout board linking the driver display and controls.',
 };
 
 export default function SpartanRacing() {

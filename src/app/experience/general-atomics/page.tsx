@@ -5,6 +5,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'Autonomous Magnetic Mapping Rover',
+  description:
+    'Engineering Team Lead on a General Atomics-sponsored capstone: an autonomous rover that maps magnetic fields with a quantum magnetometer.',
 };
 
 export default function GeneralAtomics() {

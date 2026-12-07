@@ -3,6 +3,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'RetroMP3',
+  description:
+    'An ESP32 MP3 player with a VS1053B decoder, Bluetooth and I2S audio, microSD storage and an OLED menu.',
 };
 
 export default function RetroMP3() {

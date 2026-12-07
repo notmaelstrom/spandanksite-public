@@ -3,6 +3,8 @@ import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
   title: 'RISC-V SoC',
+  description:
+    'A 32-bit RISC-V SoC on a Spartan-7 FPGA: a custom multi-cycle core with Block RAM, UART, GPIO and VGA text, verified with UVM.',
 };
 
 export default function RiscVSoC() {
