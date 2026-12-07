@@ -61,7 +61,7 @@ export default async function RecipePage({ slug, recipe, schema, facts, batchNot
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"
                 className="object-cover"
-                priority
+                preload
               />
             </div>
             {images.gallery.map(photo => (

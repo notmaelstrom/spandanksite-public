@@ -91,6 +91,7 @@ function SlideVideo({
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only, read after hydration
     setCanFullscreen(document.fullscreenEnabled);
     const handleChange = () => setIsFullscreen(document.fullscreenElement === wrapperRef.current);
     document.addEventListener('fullscreenchange', handleChange);
@@ -243,7 +244,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
           onPointerCancel={() => { swipeStart.current = null; }}
         >
           {/* Slides are vector SVGs, sharp at any size; unoptimized so Next doesn't rasterize or re-compress them. */}
-          <Image key={slide.src} src={slide.src} alt={slide.alt} fill unoptimized className="object-contain" priority={index === 0} />
+          <Image key={slide.src} src={slide.src} alt={slide.alt} fill unoptimized className="object-contain" preload={index === 0} />
           {slide.media?.map(media => (
             <SlideMediaItem key={media.src} media={media} slideNumber={index + 1} />
           ))}

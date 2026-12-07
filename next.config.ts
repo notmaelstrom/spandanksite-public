@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Next 16 otherwise adds a block to AGENTS.md telling coding agents to follow the upgrade
+    // reminders it prints during dev and build. Upgrades are the owner's call. (The separate
+    // agent-rules block, pointing agents to Next's bundled docs, is kept.)
+    agentUpgrade: false,
+  },
   images: {
     // Vercel's Hobby plan includes 5,000 image transformations a month, and every cache miss or
     // expired entry costs one. WebP only: AVIF alongside it doubled the transformations for every

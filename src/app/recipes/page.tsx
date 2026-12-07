@@ -30,7 +30,7 @@ export default function RecipesPage() {
                   fill
                   sizes="(min-width: 640px) 288px, 100vw"
                   className="object-cover"
-                  priority={i === 0}
+                  preload={i === 0}
                 />
               </div>
               <div className="p-6">

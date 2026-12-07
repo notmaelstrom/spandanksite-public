@@ -130,7 +130,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose }: Ligh
           placeholder="blur"
           blurDataURL={photo.blurDataURL}
           className="object-contain"
-          priority
+          preload
         />
       </div>
 
@@ -164,7 +164,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose }: Ligh
       {/* Preload the neighbors so arrow keys and swipes feel instant. */}
       <div className="hidden" aria-hidden="true">
         {neighbors.map(neighbor => (
-          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" quality={LIGHTBOX_QUALITY} priority />
+          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" quality={LIGHTBOX_QUALITY} preload />
         ))}
       </div>
     </div>,
