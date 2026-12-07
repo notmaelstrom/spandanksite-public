@@ -1,0 +1,303 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+/*
+  The Experience and Projects cards, shared by the home page (which shows the pinned ones, see
+  PINNED) and /work (all of them, with the skill filter). Entries are listed newest first. Each
+  card's summary also appears in its detail page's props; keep the two in step. Adding an entry:
+  add it here, list its skills in ENTRY_SKILLS (src/content/skills.ts), and copy a detail page.
+*/
+
+export const cardClass = 'group rounded-lg w-full block';
+const cardHeader = 'flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-start sm:gap-4 mb-2';
+const cardTitle = 'text-xl group-hover:text-accent transition-colors';
+const cardDate = 'text-muted group-hover:text-body transition-colors sm:shrink-0 sm:whitespace-nowrap';
+const cardList = 'list-disc pl-5 space-y-4 text-base text-body group-hover:text-body-hover transition-colors';
+const cardText = 'text-body group-hover:text-body-hover mb-2 transition-colors';
+const tagRow = 'flex flex-wrap gap-y-1 text-muted group-hover:text-body transition-colors';
+const tag = 'hover:text-accent transition-colors';
+
+// Shown on the home page, in this order; the rest are on /work. The owner picked these.
+export const PINNED = {
+  experience: ['/experience/general-atomics', '/experience/ee-research'],
+  projects: ['/projects/retromp3', '/projects/risc-v-soc', '/projects/room-aware-music-controller'],
+};
+
+// Every tag starts with its bullet and the row is shifted left by one bullet's width
+// (ml-3 + w-2 + gap-3 = 2rem) inside a clipped box, so a bullet that wraps to the start of a
+// line is hidden instead of dangling there.
+export function Tags({ items, className = 'text-base pt-4' }: { items: string[]; className?: string }) {
+  return (
+    <div className={`overflow-hidden ${className}`}>
+      <div className={`${tagRow} -ml-8`}>
+        {items.map(item => (
+          <span key={item} className="ml-3 flex gap-3">
+            <span className="w-2 text-center" aria-hidden="true">•</span>
+            <span className={tag}>{item}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export type WorkEntry = { path: string; padding: string; body: ReactNode };
+
+export const EXPERIENCE: WorkEntry[] = [
+  {
+    path: '/experience/general-atomics',
+    padding: 'p-4',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>
+            Engineering Team Lead - Sponsored Capstone, General Atomics
+          </h3>
+          <span className={cardDate}>
+            Sep 2026 - Present
+          </span>
+        </div>
+        <ul className={cardList}>
+          <li>
+            Led a 3-person team that designed, built, and field-tested an <strong>autonomous rover</strong> mapping magnetic fields with a quantum <strong>OPM</strong>.
+          </li>
+          <li>
+            Integrated the <strong>ROS 2</strong> sensor stack on a <strong>Jetson Orin NX</strong> (<strong>3D LiDAR</strong>, depth cameras, <strong>GNSS/INS</strong>) and built the <strong>Python</strong> autonomous navigation stack.
+          </li>
+          <li>
+            Field-tested a 29.7 m autonomous path with live obstacle stop and produced a georeferenced <strong>magnetic anomaly map</strong>.
+          </li>
+        </ul>
+        <Tags items={['Robotics', 'ROS 2', 'Python', 'Jetson Orin NX', 'LiDAR', 'GNSS/INS']} />
+      </>
+    ),
+  },
+  {
+    path: '/experience/ee-research',
+    padding: 'p-4',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>
+            Undergraduate Researcher - Electrical Engineering Department, San Jose State University
+          </h3>
+          <span className={cardDate}>
+            Jan 2025 - June 2025
+          </span>
+        </div>
+        <ul className={cardList}>
+          <li>
+            Designed <strong>Verilog</strong>-based RTL circuit to compute Lorenz Attractor equations and visualize output via <strong>VGA</strong>.
+          </li>
+          <li>
+            Deployed the design on an Arty-S7 <strong>FPGA</strong> board for real-time testing and validation.
+          </li>
+          <li>
+            Collaborated with Dr. David Parent to integrate current integrator logic with stochastic multiplier
+            logic developed in prior research project to create more efficient <strong>Quadratic Integrate-and-Fire (QIF)
+            neuron</strong> model.
+          </li>
+        </ul>
+        <Tags items={['Verilog', 'RTL Design', 'FPGA Development', 'ASIC Design', 'Digital Design']} />
+      </>
+    ),
+  },
+  {
+    path: '/experience/project-engineering-success',
+    padding: 'p-4',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>
+            Undergraduate Researcher - Project Engineering Success, San Jose State University
+          </h3>
+          <span className={cardDate}>
+            Sep 2023 - Dec 2024
+          </span>
+        </div>
+        <ul className={cardList}>
+          <li>
+            Created a program with Dr. David Parent to introduce <strong>ASIC</strong> design to prospective
+            students with minimal experience.
+          </li>
+          <li>
+            Designed a 4-bit Stochastic Multiplier with <strong>Wokwi</strong> and <strong>Verilog</strong> and fabricated the schematic with TinyTapeout.
+          </li>
+          <li>
+            Verified the ASIC design using a <strong>Mixed-Signal Oscilloscope</strong>, ensuring expected I/O logic and timing behavior.
+          </li>
+          <li>
+            Achieved a design <strong>3.25 times</strong> as efficient as typical 4-bit multipliers (<strong>225% improvement</strong>) in terms of gate count.
+          </li>
+        </ul>
+        <Tags items={['Verilog', 'ASIC Design', 'Tapeout', 'Silicon Validation', 'Digital Design']} />
+      </>
+    ),
+  },
+  {
+    path: '/experience/callhealth',
+    padding: 'p-4',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>
+            Programming Intern - CallHealth, Hyderabad, India
+          </h3>
+          <span className={cardDate}>
+            June 2022 - Aug 2022
+          </span>
+        </div>
+        <ul className={cardList}>
+          <li>
+            Created an application with a team of 3 developers to automate medical-record ingestion from labs,
+            achieving a <strong>93.33% reduction</strong> in time and a <strong>90% reduction</strong> in human labor.
+          </li>
+          <li>
+            Learned and applied <strong>APIs</strong> (Application Programming Interface) and <strong>OCR</strong> (Optical Character Recognition).
+          </li>
+          <li>
+            Used <strong>Python</strong>, <strong>Tesseract</strong>, and <strong>Google Vision</strong>.
+          </li>
+        </ul>
+        <Tags items={['Python', 'REST APIs', 'OCR', 'Process Automation']} />
+      </>
+    ),
+  },
+  {
+    path: '/experience/spartan-racing',
+    padding: 'p-4',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>
+            Designer/Builder on Electrical Team - Spartan Racing Formula SAE
+          </h3>
+          <span className={cardDate}>
+            Sep 2023 - May 2024
+          </span>
+        </div>
+        <ul className={cardList}>
+          <li>
+            Designed and selected the components (display, connectors, buttons, chipset, PCB, etc.) for the dashboard breakout board
+          </li>
+          <li>
+            <strong>Soldered</strong> components onto PCB and tested the board to ensure functionality
+          </li>
+          <li>
+            Built a housing and attached dashboard breakout board to rest of the electrical systems
+          </li>
+        </ul>
+        <Tags items={['PCB Design', 'Component Selection', 'Soldering', 'Hardware Testing']} />
+      </>
+    ),
+  },
+];
+
+export const PROJECTS: WorkEntry[] = [
+  {
+    path: '/projects/retromp3',
+    padding: 'p-6',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>RetroMP3</h3>
+          <span className={cardDate}>Ongoing</span>
+        </div>
+        <p className={cardText}>Built an ESP32 MP3 player with Bluetooth audio output, a VS1053B decoder, I2S DAC/amp, microSD storage, and an OLED menu, plus a custom breakout PCB designed in KiCad.</p>
+        <Tags items={['Embedded Systems', 'ESP32', 'Firmware Development', 'C++', 'PCB Design', 'KiCad']} className="text-sm" />
+      </>
+    ),
+  },
+  {
+    path: '/projects/risc-v-soc',
+    padding: 'p-6',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>RISC-V SoC</h3>
+          <span className={cardDate}>Ongoing</span>
+        </div>
+        <p className={cardText}>Designing a 32-bit RISC-V (RV32I) SoC on a Spartan-7 FPGA with a multi-cycle core, Wishbone bus, UART, GPIO, and a VGA text display, verified with UVM testbenches and SystemVerilog Assertions.</p>
+        <Tags items={['SystemVerilog', 'RTL Design', 'UVM', 'Design Verification', 'RISC-V', 'FPGA Development']} className="text-sm" />
+      </>
+    ),
+  },
+  {
+    path: '/projects/room-aware-music-controller',
+    padding: 'p-6',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>Room-Aware Music Controller</h3>
+          <span className={cardDate}>Dec 2026</span>
+        </div>
+        <p className={cardText}>Built an always-listening TinyML music controller on a XIAO ESP32-S3 Sense that classifies 1-second audio windows on-device to pause Spotify on a knock or duck Windows volume on a spoken name.</p>
+        <Tags items={['Embedded Systems', 'Firmware Development', 'TinyML', 'ESP32', 'Digital Signal Processing', 'Python']} className="text-sm" />
+      </>
+    ),
+  },
+  {
+    path: '/projects/airamp',
+    padding: 'p-6',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>AirAmp</h3>
+          <span className={cardDate}>Aug 2025</span>
+        </div>
+        <p className={cardText}>Designed and built an LM386-based speaker amplifier, added an ESP32 for Bluetooth audio, and packaged it with a KiCad PCB and 3D-printed enclosure.</p>
+        <Tags items={['Analog Circuit Design', 'ESP32', 'PCB Design', 'KiCad', '3D Printing']} className="text-sm" />
+      </>
+    ),
+  },
+  {
+    path: '/projects/buck-power-supply',
+    padding: 'p-6',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>Multi-Rail Buck Power Supply for Texas Instruments</h3>
+          <span className={cardDate}>May 2025</span>
+        </div>
+        <p className={cardText}>Designed a 12V-to-5V, 3.3V and 1.8V buck converter power tree for Texas Instruments as the client in SJSU&apos;s UNVS 190, using WEBENCH for part selection and PSpice to verify ripple, transients, sequencing and efficiency.</p>
+        <Tags items={['Power Electronics', 'DC-DC Converters', 'Power Supply Design', 'Circuit Simulation', 'PSpice', 'TI WEBENCH']} className="text-sm" />
+      </>
+    ),
+  },
+  {
+    path: '/projects/togobot',
+    padding: 'p-6',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>To-Go Bot</h3>
+          <span className={cardDate}>May 2024</span>
+        </div>
+        <p className={cardText}>Designed and programmed the navigation system for an autonomous delivery robot built by a team of 17 engineers, achieving 80.67% higher accuracy than similarly priced systems.</p>
+        <Tags items={['Embedded Systems', 'Raspberry Pi', 'Python', 'Sensor Integration', 'I2C', 'SPI']} className="text-sm" />
+      </>
+    ),
+  },
+  {
+    path: '/projects/newsnetwork',
+    padding: 'p-6',
+    body: (
+      <>
+        <div className={cardHeader}>
+          <h3 className={cardTitle}>News Network</h3>
+          <span className={cardDate}>May 2022</span>
+        </div>
+        <p className={cardText}>Built a native Java Android news reader that pulls live headlines from NewsAPI using Retrofit 2, Gson, and Picasso, featuring 7 news categories, keyword search, article detail views, and a custom newspaper-styled UI.</p>
+        <Tags items={['Java', 'Android Development', 'Retrofit 2', 'REST APIs', 'Gson', 'UI/UX Design']} className="text-sm" />
+      </>
+    ),
+  },
+];
+
+export function WorkCard({ entry }: { entry: WorkEntry }) {
+  return (
+    <Link href={entry.path} className={`${cardClass} ${entry.padding}`}>
+      {entry.body}
+    </Link>
+  );
+}

@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { ENTRY_SKILLS, SKILLS, type SkillId } from '@/content/skills';
 import { pulseFrom } from './PcbBackground';
 
-// Filters the home page's Experience and Project cards by skill. The provider holds the selected
+// Filters the Experience and Project cards on /work by skill. The provider holds the selected
 // skill and keeps it in the URL (?skill=fpga) so a filtered view can be shared; it's read after
 // mount, so the page stays statically prerendered and shows every card without JavaScript.
 //
