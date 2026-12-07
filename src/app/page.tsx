@@ -4,6 +4,7 @@ import Headshot from './components/Headshot';
 import PcbBackground from './components/PcbBackground';
 import TypingText from './components/TypingText';
 import { EXPERIENCE, PINNED, PROJECTS, WorkCard, cardClass, type WorkEntry } from './components/WorkCards';
+import { SITE_URL } from '@/content/recipes';
 
 const professions = ['an Electrical Engineering Student.', 'an Embedded & Hardware Builder.', 'a Robotics Engineer.', 'a Photographer.'];
 
@@ -86,9 +87,26 @@ function MoreLink({ href, label, more }: { href: string; label: string; more: nu
   );
 }
 
+// schema.org Person data, so search results for the name can show who this is and link the
+// profiles. `<` is escaped so the JSON can't end the script tag.
+const personJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Spandan Kottakota',
+  url: SITE_URL,
+  image: `${SITE_URL}/headshot.jpg`,
+  jobTitle: 'Electrical Engineering Student',
+  description:
+    'Electrical Engineering student at UC San Diego working on embedded systems, digital design, FPGAs, ASICs and PCB design.',
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'University of California, San Diego', url: 'https://ucsd.edu' },
+  knowsAbout: ['Embedded Systems', 'RTL Design', 'FPGA Development', 'ASIC Design', 'PCB Design', 'Robotics'],
+  sameAs: contactLinks.flatMap(link => (link.href ? [link.href] : [])),
+}).replace(/</g, '\\u003c');
+
 export default function Home() {
   return (
     <main className="relative min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd }} />
       {/* Copper traces behind the hero and About, fading out before Experience; the
           component sets its height. The content wrapper is `relative` so it paints above it. */}
       <PcbBackground className="absolute inset-x-0 top-0 w-full h-[40rem] [mask-image:linear-gradient(to_bottom,black_calc(100%-220px),transparent)]" />
@@ -137,7 +155,7 @@ export default function Home() {
           <div className="space-y-5 sm:space-y-12">
             {pinned(EXPERIENCE, PINNED.experience).map(entry => <WorkCard key={entry.path} entry={entry} />)}
           </div>
-          <MoreLink href="/work#experience" label="More experience" more={EXPERIENCE.length - PINNED.experience.length} />
+          <MoreLink href="/work" label="More experience" more={EXPERIENCE.length - PINNED.experience.length} />
         </section>
 
         {/* Projects: the pinned projects, the rest on /work */}

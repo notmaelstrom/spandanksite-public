@@ -10,7 +10,7 @@ const link = 'text-body hover:text-accent transition-colors hover-underline';
 
 const destinations = [
   { href: '/', label: 'Home' },
-  { href: '/work#experience', label: 'Experience' },
+  { href: '/work', label: 'Experience' },
   { href: '/work#projects', label: 'Projects' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/jukebox', label: 'Jukebox' },
