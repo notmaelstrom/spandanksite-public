@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import ScrollProgress from './ScrollProgress';
 
 // Items with a `section` link to that id on the home page and are highlighted while it's in view.
 const navItems = [
@@ -125,6 +126,7 @@ export default function Header() {
           ))}
         </nav>
       )}
+      <ScrollProgress />
     </header>
   );
 }
