@@ -3,14 +3,26 @@
 import { useEffect } from 'react';
 
 const INTERACTIVE = 'a, button, [role="button"]';
+const SIZE = 30; // the ring's box at its largest (20px scaled 1.5x on links), for the iframe check
+
+/*
+  Kept cheap, since it runs on every mouse move: the cursor moves by a transform on its wrapper
+  (compositor only, no layout or paint), nothing is read back from the DOM while moving, and
+  classes are written only when they change. The look lives on an inner ring (globals.css).
+*/
 
 // Mouse events inside an iframe never reach this document, so the cursor would freeze at the iframe's edge.
-// Hide it as soon as the ring (which hangs below and right of the pointer) touches one.
-const touchesIframe = (x: number, y: number, size: number) =>
-  Array.from(document.querySelectorAll('iframe')).some(frame => {
+// Hide it as soon as the ring (which hangs below and right of the pointer) touches one. `frames` is a
+// live list, so pages without iframes skip the check entirely.
+const frames = typeof document === 'undefined' ? null : document.getElementsByTagName('iframe');
+const touchesIframe = (x: number, y: number) => {
+  if (!frames?.length) return false;
+  for (const frame of frames) {
     const r = frame.getBoundingClientRect();
-    return x + size > r.left && x < r.right && y + size > r.top && y < r.bottom;
-  });
+    if (x + SIZE > r.left && x < r.right && y + SIZE > r.top && y < r.bottom) return true;
+  }
+  return false;
+};
 
 export default function CustomCursor() {
   useEffect(() => {
@@ -19,25 +31,42 @@ export default function CustomCursor() {
 
     const cursor = document.createElement('div');
     cursor.className = 'cursor cursor--hidden';
+    const ring = document.createElement('div');
+    ring.className = 'cursor__ring';
+    cursor.appendChild(ring);
     document.body.appendChild(cursor);
     document.documentElement.classList.add('has-custom-cursor');
 
+    let hidden = true;
+    let inFrame = false;
+    let onLink = false;
+    const setInFrame = (value: boolean) => {
+      if (value === inFrame) return;
+      inFrame = value;
+      cursor.classList.toggle('cursor--in-frame', value);
+    };
+
     const updateCursor = (e: MouseEvent) => {
-      cursor.style.left = e.clientX + 'px';
-      cursor.style.top = e.clientY + 'px';
-      cursor.classList.remove('cursor--hidden');
-      cursor.classList.toggle('cursor--in-frame', touchesIframe(e.clientX, e.clientY, cursor.offsetWidth));
+      cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      if (hidden) {
+        hidden = false;
+        cursor.classList.remove('cursor--hidden');
+      }
+      setInFrame(touchesIframe(e.clientX, e.clientY));
     };
 
     const handleMouseLeave = () => {
+      hidden = true;
       cursor.classList.add('cursor--hidden');
     };
 
     // Delegated so links rendered after client-side navigation also get the hover state.
     const handleMouseOver = (e: MouseEvent) => {
-      if (e.target instanceof HTMLIFrameElement) cursor.classList.add('cursor--in-frame');
-      const isInteractive = (e.target as Element).closest?.(INTERACTIVE);
-      cursor.classList.toggle('cursor--link-hover', Boolean(isInteractive));
+      if (e.target instanceof HTMLIFrameElement) setInFrame(true);
+      const isInteractive = Boolean((e.target as Element).closest?.(INTERACTIVE));
+      if (isInteractive === onLink) return;
+      onLink = isInteractive;
+      cursor.classList.toggle('cursor--link-hover', isInteractive);
     };
 
     const handleMouseDown = () => {
