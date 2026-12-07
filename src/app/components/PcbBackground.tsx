@@ -28,6 +28,8 @@ const PULSE_TAIL = 70;
 const MAX_PULSES = 40;
 const KEEPOUT_PAD = 6; // px of clear space around a keepout, on top of one grid cell of clearance
 const BLOCKED = -2;
+const COVERAGE = 0.3; // share of open grid cells that get copper
+const MIN_CELLS = 4; // shortest trace, in cells
 const BOARD_OVERHANG = 64; // px the board runs past the last keepout
 const DIRS: Pt[] = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 
@@ -48,16 +50,39 @@ function gridFor(width: number) {
   return width < 640 ? 12 : width < 1024 ? 18 : 24;
 }
 
-/** Areas to keep clear, relative to the canvas. */
+/**
+  How far an element is currently shifted by transforms on it and its ancestors. Sections slide
+  up as they fade in (`fadeInUp` in globals.css) and lift on hover; measuring without that shift
+  gives where the text settles, so the board is routed once instead of re-routing as each lands.
+*/
+function transformShift(el: Element) {
+  let x = 0;
+  let y = 0;
+  for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
+    const t = getComputedStyle(a).transform;
+    if (t && t !== 'none') {
+      const m = new DOMMatrixReadOnly(t);
+      x += m.m41;
+      y += m.m42;
+    }
+  }
+  return { x, y };
+}
+
+/** Areas to keep clear, relative to the canvas, where they sit once nothing is moving. */
 function measureKeepouts(origin: DOMRect): Box[] {
   const boxes: Box[] = [];
+  let shift = { x: 0, y: 0 };
   const add = (r: DOMRect) => {
     if (r.width && r.height) {
-      boxes.push({ left: r.left - origin.left, top: r.top - origin.top, right: r.right - origin.left, bottom: r.bottom - origin.top });
+      const left = r.left - origin.left - shift.x;
+      const top = r.top - origin.top - shift.y;
+      boxes.push({ left, top, right: left + r.width, bottom: top + r.height });
     }
   };
   const range = document.createRange();
   document.querySelectorAll<HTMLElement>('[data-pcb-keepout]').forEach((el) => {
+    shift = transformShift(el);
     if (el.dataset.pcbKeepout === 'box' || el.tagName === 'IMG') {
       add(el.getBoundingClientRect());
       return;
@@ -88,7 +113,12 @@ function generate(width: number, height: number, keepouts: Box[], grid: number) 
   }
   const traces: Trace[] = [];
   const ends: End[] = [];
-  const target = Math.floor((cols * rows) / 20);
+  // Route until this share of the open cells carries copper, so the board looks equally full at
+  // any width and around any amount of text (the one-cell clearance caps it near half).
+  let open = 0;
+  for (let i = 0; i < owner.length; i++) if (owner[i] === -1) open++;
+  const target = open * COVERAGE;
+  let used = 0;
 
   const free = (c: number, r: number, id: number) => {
     if (c < 0 || r < 0 || c >= cols || r >= rows || owner[r * cols + c] !== -1) return false;
@@ -104,14 +134,14 @@ function generate(width: number, height: number, keepouts: Box[], grid: number) 
     return true;
   };
 
-  for (let attempt = 0; attempt < target * 6 && traces.length < target; attempt++) {
-    const id = traces.length;
-    let c = Math.floor(rand() * cols);
-    let r = Math.floor(rand() * rows);
-    if (!free(c, r, id)) continue;
+  /** Routes one trace from a cell; returns its cells, or null if it came out too short. */
+  const route = (c: number, r: number, id: number): Pt[] | null => {
+    if (!free(c, r, id)) return null;
     const cells: Pt[] = [[c, r]];
     owner[r * cols + c] = id;
-    let dir = Math.floor(rand() * 4) * 2; // start orthogonal
+    // Start in whichever orthogonal direction has room, tried in random order.
+    const starts = [0, 2, 4, 6].sort(() => rand() - 0.5);
+    let dir = starts.find((d) => free(c + DIRS[d][0], r + DIRS[d][1], id)) ?? 0;
     const maxCells = 6 + Math.floor(rand() * 26);
 
     while (cells.length < maxCells) {
@@ -128,14 +158,36 @@ function generate(width: number, height: number, keepouts: Box[], grid: number) 
         cells.push([c, r]);
         moved++;
       }
-      if (moved === 0) break;
-      dir = (dir + (rand() < 0.5 ? 1 : 7)) % 8;
+      const turn = rand() < 0.5 ? 1 : 7;
+      if (moved === 0) {
+        // Blocked: bend 45 degrees either way before giving up.
+        const next = [(dir + turn) % 8, (dir + 8 - turn) % 8].find((d) => free(c + DIRS[d][0], r + DIRS[d][1], id));
+        if (next === undefined) break;
+        dir = next;
+        continue;
+      }
+      dir = (dir + turn) % 8;
     }
 
-    if (cells.length < 5) {
+    if (cells.length < MIN_CELLS) {
       for (const [cc, rr] of cells) owner[rr * cols + cc] = -1;
-      continue;
+      return null;
     }
+    return cells;
+  };
+
+  // Random starts first for an organic layout, then a sweep over every cell in random order so
+  // leftover gaps (narrow margins, spaces between headings) get filled too.
+  const sweep = Array.from({ length: cols * rows }, (_, i) => i).sort(() => rand() - 0.5);
+  const startCells = [
+    ...Array.from({ length: Math.ceil(open / 4) }, () => Math.floor(rand() * cols * rows)),
+    ...sweep,
+  ];
+  for (const cell of startCells) {
+    if (used >= target) break;
+    const cells = route(cell % cols, Math.floor(cell / cols), traces.length);
+    if (!cells) continue;
+    used += cells.length;
 
     // Keep only the corners of the cell path.
     const pts: Pt[] = [];
@@ -202,6 +254,35 @@ function nearest(t: Trace, x: number, y: number) {
     }
   }
   return { dist: best, along };
+}
+
+/** Distance from a trace to a box, and how far along the trace its nearest point is. */
+function nearestToBox(t: Trace, b: Box) {
+  let best = Infinity;
+  let along = 0;
+  for (let d = 0; d <= t.len; d += 4) {
+    const [x, y] = pointAt(t, d);
+    const dist = Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
+    if (dist < best) {
+      best = dist;
+      along = d;
+    }
+  }
+  return { dist: best, along };
+}
+
+/*
+  Other components can make the board react to an element: `hover` sends pulses along the few
+  traces nearest it, `burst` sends pulses down more traces, each toward its lower end (the skill
+  pills use it to point at the filtered cards below). Nothing happens with reduced motion.
+*/
+const PULSE_EVENT = 'pcb-pulse';
+type PulseRequest = { box: Box; kind: 'hover' | 'burst' };
+
+export function pulseFrom(el: Element, kind: PulseRequest['kind']) {
+  const r = el.getBoundingClientRect();
+  const box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  window.dispatchEvent(new CustomEvent<PulseRequest>(PULSE_EVENT, { detail: { box, kind } }));
 }
 
 export default function PcbBackground({ className = '' }: { className?: string }) {
@@ -406,7 +487,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
       raf = requestAnimationFrame(loop);
     };
     const start = () => {
-      if (reduceMotion || raf || !onScreen || document.hidden) return;
+      if (reduceMotion || !ready || raf || !onScreen || document.hidden) return;
       last = 0;
       raf = requestAnimationFrame(loop);
     };
@@ -415,7 +496,23 @@ export default function PcbBackground({ className = '' }: { className?: string }
       raf = 0;
     };
 
-    rebuild();
+    // Build once the web fonts have loaded (text lines move when they do), then fade the board in
+    // with the page instead of popping in and re-routing. A slow font load waits at most a second.
+    let ready = false;
+    let alive = true;
+    let fontsDone = false;
+    const fontsLoaded = (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      fontsDone = true;
+    });
+    Promise.race([fontsLoaded, new Promise((resolve) => setTimeout(resolve, 1000))]).then(() => {
+      if (!alive) return;
+      ready = true;
+      rebuild();
+      canvas.style.opacity = '1';
+      start();
+      // If the fonts arrived after the timeout, route once more around the final text.
+      if (!fontsDone) fontsLoaded.then(() => alive && rebuild());
+    });
 
     let resizeRaf = 0;
     // Keepouts change size too, e.g. when the name's web font loads. Height-only changes are
@@ -424,22 +521,20 @@ export default function PcbBackground({ className = '' }: { className?: string }
     const widths = new WeakMap<Element, number>();
     const resizeObserver = new ResizeObserver((entries) => {
       const changed = entries.some((e) => {
-        if (e.target === canvas) return true;
+        // Ignores the canvas resizing to the height rebuild() just gave it.
+        if (e.target === canvas) return Math.abs(e.contentRect.width - width) > 0.5 || Math.abs(e.contentRect.height - height) > 0.5;
         const w = e.contentRect.width;
         const before = widths.get(e.target);
         widths.set(e.target, w);
         return before !== undefined && before !== w;
       });
-      if (!changed) return;
+      if (!changed || !ready) return;
       cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(rebuild);
     });
     resizeObserver.observe(canvas);
     document.querySelectorAll('[data-pcb-keepout]').forEach((el) => resizeObserver.observe(el));
-    // Text lines move when web fonts load, without their elements changing size.
-    let alive = true;
-    document.fonts?.ready.then(() => alive && rebuild());
-    const themeObserver = new MutationObserver(rebuild);
+    const themeObserver = new MutationObserver(() => ready && rebuild());
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     if (reduceMotion) {
@@ -465,6 +560,29 @@ export default function PcbBackground({ className = '' }: { className?: string }
     const onLeave = () => {
       pointer = null;
     };
+    const onPulseRequest = (e: Event) => {
+      const { box, kind } = (e as CustomEvent<PulseRequest>).detail;
+      const rect = canvas.getBoundingClientRect();
+      const local = { left: box.left - rect.left, top: box.top - rect.top, right: box.right - rect.left, bottom: box.bottom - rect.top };
+      const burst = kind === 'burst';
+      const now = performance.now();
+      // The nearest traces react, however far they had to be routed around the text.
+      const near = traces
+        .map((t) => ({ t, ...nearestToBox(t, local) }))
+        .filter((n) => n.dist < (burst ? 400 : 220) && (burst || now - n.t.lastHit > 600))
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, burst ? 8 : 3);
+      for (const { t, along } of near) {
+        if (pulses.length >= MAX_PULSES) pulses.shift();
+        t.lastHit = now;
+        if (burst) {
+          const down = t.pts[t.pts.length - 1][1] >= t.pts[0][1] ? 1 : -1;
+          pulses.push({ trace: t, pos: along, dir: down });
+        } else {
+          pulses.push({ trace: t, pos: along, dir: 1 }, { trace: t, pos: along, dir: -1 });
+        }
+      }
+    };
     const onTap = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') return;
       const rect = canvas.getBoundingClientRect();
@@ -478,6 +596,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
     window.addEventListener('pointermove', onMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('pointerdown', onTap, { passive: true });
+    window.addEventListener(PULSE_EVENT, onPulseRequest);
     start();
 
     return () => {
@@ -491,8 +610,16 @@ export default function PcbBackground({ className = '' }: { className?: string }
       window.removeEventListener('pointermove', onMove);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('pointerdown', onTap);
+      window.removeEventListener(PULSE_EVENT, onPulseRequest);
     };
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none ${className}`} />;
+  // Starts hidden; the effect fades it in once it's built.
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={`pointer-events-none opacity-0 transition-opacity duration-700 ${className}`}
+    />
+  );
 }

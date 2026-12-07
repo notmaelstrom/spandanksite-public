@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { ENTRY_SKILLS, SKILLS, type SkillId } from '@/content/skills';
+import { pulseFrom } from './PcbBackground';
 
 // Filters the home page's Experience and Project cards by skill. The provider holds the selected
 // skill and keeps it in the URL (?skill=fpga) so a filtered view can be shared; it's read after
@@ -60,8 +61,15 @@ export function SkillFilterBar() {
               key={id}
               type="button"
               aria-pressed={active}
-              // Clicking the selected skill again clears the filter.
-              onClick={() => setSkill(active ? null : id)}
+              // Clicking the selected skill again clears the filter. Choosing one sends pulses
+              // down the PCB background toward the cards; hovering or tabbing to a pill lights the
+              // traces nearest it.
+              onClick={e => {
+                setSkill(active ? null : id);
+                if (!active) pulseFrom(e.currentTarget, 'burst');
+              }}
+              onPointerEnter={e => e.pointerType === 'mouse' && pulseFrom(e.currentTarget, 'hover')}
+              onFocus={e => e.currentTarget.matches(':focus-visible') && pulseFrom(e.currentTarget, 'hover')}
               className={`${pillClass} ${active ? pillActive : pillIdle}`}
             >
               {label} <span className={active ? '' : 'text-muted'} aria-label={`, ${countFor(id)} entries`}>{countFor(id)}</span>
