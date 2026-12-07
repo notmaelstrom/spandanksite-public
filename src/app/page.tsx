@@ -77,7 +77,7 @@ function MoreLink({ href, label, more }: { href: string; label: string; more: nu
   return (
     <Link
       href={href}
-      className="group/more mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-pill text-pill-text hover:bg-pill-hover transition-colors"
+      className="group/more mt-6 sm:mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-pill text-pill-text hover:bg-pill-hover transition-colors"
     >
       {label}
       <span className="text-muted group-hover/more:text-body transition-colors">+{more}</span>
@@ -134,7 +134,7 @@ export default function Home() {
         {/* Experience: the pinned roles, the rest on /work */}
         <section id="experience" className={sectionClass}>
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Experience</h2>
-          <div className="space-y-12">
+          <div className="space-y-5 sm:space-y-12">
             {pinned(EXPERIENCE, PINNED.experience).map(entry => <WorkCard key={entry.path} entry={entry} />)}
           </div>
           <MoreLink href="/work#experience" label="More experience" more={EXPERIENCE.length - PINNED.experience.length} />
@@ -143,7 +143,7 @@ export default function Home() {
         {/* Projects: the pinned projects, the rest on /work */}
         <section id="projects" className={sectionClass}>
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Projects</h2>
-          <div className="grid grid-cols-1 gap-8">
+          <div className="grid grid-cols-1 gap-5 sm:gap-8">
             {pinned(PROJECTS, PINNED.projects).map(entry => <WorkCard key={entry.path} entry={entry} />)}
           </div>
           <MoreLink href="/work#projects" label="More projects" more={PROJECTS.length - PINNED.projects.length} />

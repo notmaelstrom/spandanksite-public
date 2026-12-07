@@ -25,7 +25,8 @@
   --card-border-hover: rgba(255, 255, 255, 0.1);
   --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   --header-border: rgba(31, 41, 55, 0.2);
-  --header-bg: transparent;
+  /* Tinted like light mode's: with blur alone, "SK" and the buttons vanished over bright photos and slides. */
+  --header-bg: rgba(25, 25, 25, 0.75);
   --selection: rgba(222, 150, 115, 0.3);
   /* Decoration only (cursor); not guaranteed to meet text contrast. */
   --accent-soft: #de9673;

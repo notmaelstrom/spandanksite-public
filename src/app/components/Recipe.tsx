@@ -73,7 +73,7 @@ export function StartCooking() {
   const { setCooking, screen } = useRecipe();
 
   return (
-    <button type="button" onClick={() => setCooking(true)} className={`${accentButton} mt-8 inline-flex items-center gap-3 px-6 py-3 text-lg`}>
+    <button type="button" onClick={() => setCooking(true)} className={`${accentButton} mt-6 sm:mt-8 inline-flex items-center gap-3 px-6 py-3 text-lg`}>
       <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
         <path d="M6 4v12l10-6z" />
       </svg>
@@ -201,10 +201,15 @@ export function Method() {
   return (
     <ol>
       {recipe.steps.map((step, i) => (
-        <li key={step.title} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-4 border-b border-[var(--card-border)] py-6 first:pt-0 last:border-b-0">
-          <span className="text-3xl font-light leading-none tabular-nums text-accent" aria-hidden="true">{i + 1}</span>
+        // On phones the number sits beside the title so the text gets the full width; from `sm` it's
+        // a column of its own.
+        <li key={step.title} className="border-b border-[var(--card-border)] py-5 first:pt-0 last:border-b-0 sm:grid sm:grid-cols-[2.25rem_minmax(0,1fr)] sm:gap-4 sm:py-6">
+          <span className="hidden text-3xl font-light leading-none tabular-nums text-accent sm:block" aria-hidden="true">{i + 1}</span>
           <div>
-            <h3 className="mb-2 text-xl text-primary">{step.title}</h3>
+            <h3 className="mb-2 text-xl text-primary">
+              <span className="mr-2.5 font-light tabular-nums text-accent sm:hidden" aria-hidden="true">{i + 1}</span>
+              {step.title}
+            </h3>
             <p className="leading-relaxed text-body"><StepText text={step.text} /></p>
             {step.timer ? (
               <span className="mt-3 inline-block rounded-full bg-pill px-3 py-1 text-sm tabular-nums text-pill-text">{minutes(step.timer)}</span>

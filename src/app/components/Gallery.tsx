@@ -11,17 +11,19 @@ type GalleryProps = {
 
 // One layout per breakpoint, all rendered so there's no layout shift on hydration; CSS shows one.
 // Images in hidden layouts are lazy and display: none, so the browser doesn't fetch them.
+// Phones get two columns too (one column made the page ~42 screens long); a tap opens the photo
+// full size in the lightbox.
 const LAYOUTS = [
-  { columns: 1, className: 'flex sm:hidden' },
-  { columns: 2, className: 'hidden sm:flex lg:hidden' },
+  { columns: 2, className: 'flex lg:hidden' },
   { columns: 3, className: 'hidden lg:flex' },
 ];
 
 // Same value in every layout so the first photo's preload is shared rather than fetched per layout.
 // `sizes` only picks which resolution to download; the layout sets the displayed size. On laptop and
 // desktop widths (3 columns, ~368px each) it asks for twice the column width, so a 1x screen gets
-// ~768px instead of ~384px and thumbnails stay sharp. Phone and tablet widths are left as they were.
-const SIZES = '(min-width: 1280px) 736px, (min-width: 1024px) 66vw, (min-width: 640px) 50vw, 100vw';
+// ~768px instead of ~384px and thumbnails stay sharp. Phones and tablets show two columns, so half
+// the width (phones download half-size thumbnails).
+const SIZES = '(min-width: 1280px) 736px, (min-width: 1024px) 66vw, 50vw';
 
 // Above Next's default of 75: at thumbnail size AVIF's smoothing showed as softness and blocky
 // edges on laptop screens. Thumbnails are small, so the extra bytes are cheap.
@@ -52,9 +54,9 @@ export default function Gallery({ photos }: GalleryProps) {
   return (
     <>
       {layouts.map(({ columns, className, cols }) => (
-        <div key={columns} className={`group/grid ${className} gap-4 md:gap-5`}>
+        <div key={columns} className={`group/grid ${className} gap-2.5 sm:gap-4 md:gap-5`}>
           {cols.map((indexes, c) => (
-            <div key={c} className="flex min-w-0 flex-1 flex-col gap-4 md:gap-5">
+            <div key={c} className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-4 md:gap-5">
               {indexes.map(i => {
                 const photo = photos[i];
                 return (
@@ -65,7 +67,7 @@ export default function Gallery({ photos }: GalleryProps) {
                     <button
                       type="button"
                       onClick={() => setOpenIndex(i)}
-                      className="group/photo relative block w-full overflow-hidden rounded-xl bg-pill shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)]"
+                      className="group/photo relative block w-full overflow-hidden rounded-lg sm:rounded-xl bg-pill shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)]"
                       aria-label={`Open photo: ${photo.alt}`}
                     >
                       <Image
@@ -86,7 +88,7 @@ export default function Gallery({ photos }: GalleryProps) {
                       />
                     </button>
                     {photo.caption && (
-                      <figcaption className="mt-3 text-center text-sm text-muted">{photo.caption}</figcaption>
+                      <figcaption className="mt-1.5 sm:mt-3 text-center text-xs sm:text-sm text-muted">{photo.caption}</figcaption>
                     )}
                   </figure>
                 );
