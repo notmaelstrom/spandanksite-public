@@ -18,7 +18,58 @@ const cardList = 'list-disc pl-5 space-y-4 text-base text-body group-hover:text-
 const cardText = 'text-body group-hover:text-body-hover mb-2 transition-colors';
 const tagRow = 'flex flex-wrap gap-y-1 text-muted group-hover:text-body transition-colors';
 const tag = 'hover:text-accent transition-colors';
-const contactLink = 'text-body hover:text-accent transition-colors hover-underline';
+
+const contactIconClass = 'w-[18px] h-[18px] shrink-0';
+
+const contactLinks = [
+  {
+    label: 'Email',
+    handle: 'spandankottakota@gmail.com',
+    href: 'mailto:spandankottakota@gmail.com',
+    external: false,
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={contactIconClass} aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </svg>
+    ),
+  },
+  {
+    label: 'LinkedIn',
+    handle: '/in/spandankottakota',
+    href: 'https://linkedin.com/in/spandankottakota',
+    external: true,
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" className={contactIconClass} aria-hidden="true">
+        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'GitHub',
+    handle: '/TrueDefault',
+    href: 'https://github.com/TrueDefault',
+    external: true,
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" className={contactIconClass} aria-hidden="true">
+        <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Instagram',
+    handle: '@spandankottakota',
+    href: 'https://www.instagram.com/spandankottakota/',
+    external: true,
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={contactIconClass} aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+      </svg>
+    ),
+  },
+];
 
 // Every tag starts with its bullet and the row is shifted left by one bullet's width
 // (ml-3 + w-2 + gap-3 = 2rem) inside a clipped box, so a bullet that wraps to the start of a
@@ -334,11 +385,35 @@ export default function Home() {
         {/* Contact Section */}
         <section id="contact" className="hover:translate-y-[-5px] transition-transform scroll-mt-24">
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Contact</h2>
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <a href="mailto:spandankottakota@gmail.com" className={contactLink}>Email</a>
-            <a href="https://linkedin.com/in/spandankottakota" target="_blank" rel="noopener noreferrer" className={contactLink}>LinkedIn</a>
-            <a href="https://github.com/TrueDefault" target="_blank" rel="noopener noreferrer" className={contactLink}>Github</a>
-            <a href="https://www.instagram.com/spandankottakota/" target="_blank" rel="noopener noreferrer" className={contactLink}>Instagram</a>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {contactLinks.map(item => (
+              <a
+                key={item.label}
+                href={item.href}
+                {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className={`${cardClass} p-5`}
+              >
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <span className="flex items-center gap-3">
+                    <span className="w-9 h-9 rounded-full bg-pill text-pill-text group-hover:bg-accent group-hover:text-[var(--bg)] flex items-center justify-center shrink-0 transition-colors">
+                      {item.icon}
+                    </span>
+                    <span className="text-sm text-muted group-hover:text-body transition-colors">
+                      {item.label}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-muted group-hover:text-accent group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0 transition-all"
+                  >
+                    →
+                  </span>
+                </div>
+                <p className="text-base md:text-lg text-primary group-hover:text-accent transition-colors break-all sm:break-normal">
+                  {item.handle}
+                </p>
+              </a>
+            ))}
           </div>
         </section>
       </div>
