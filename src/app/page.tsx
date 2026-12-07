@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { FilterItem, FilterStatus, SkillFilterBar, SkillFilterProvider } from './components/SkillFilter';
+import Headshot from './components/Headshot';
 import PcbBackground from './components/PcbBackground';
 import TypingText from './components/TypingText';
 
@@ -114,16 +114,7 @@ export default function Home() {
             name on one line it overhangs toward the About heading instead of shrinking. */}
         <section className="text-center min-[380px]:text-left min-[380px]:grid grid-cols-[minmax(0,155px)_auto] justify-between items-center gap-x-5 gap-y-6 min-[500px]:block mb-12 hover:translate-y-[-5px] transition-transform text-primary">
           <div className={`contents min-[500px]:block min-[500px]:relative min-[500px]:mb-6 ${heroTextPad}`}>
-            <Image
-              src="/headshot.jpg"
-              alt="Spandan Kottakota"
-              width={2088}
-              height={2088}
-              priority
-              data-pcb-keepout
-              unoptimized // the owner wants the full-resolution crop served as-is on every screen
-              className="block mx-auto mb-6 w-28 h-28 min-[380px]:mx-0 min-[380px]:mb-0 min-[380px]:w-full min-[380px]:h-auto min-[500px]:absolute min-[500px]:right-0 lg:right-16 min-[500px]:-top-[7px] md:-top-[9px] min-[500px]:h-[max(155px,calc(100%_+_59px))] md:h-[max(11rem,calc(100%_+_61px))] min-[500px]:w-auto aspect-square rounded-full object-cover border border-[var(--card-border)] shadow-[var(--card-shadow)]"
-            />
+            <Headshot className="block mx-auto mb-6 w-28 h-28 min-[380px]:mx-0 min-[380px]:mb-0 min-[380px]:w-full min-[380px]:h-auto min-[500px]:absolute min-[500px]:right-0 lg:right-16 min-[500px]:-top-[7px] md:-top-[9px] min-[500px]:h-[max(155px,calc(100%_+_59px))] md:h-[max(11rem,calc(100%_+_61px))] min-[500px]:w-auto aspect-square rounded-full object-cover border border-[var(--card-border)] shadow-[var(--card-shadow)]" />
             <h1 data-pcb-keepout className={`${heroNameSize} font-light justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[500px]:hidden" />Kottakota</h1>
           </div>
           <div data-pcb-keepout="box" className={`col-span-2 mt-6 min-[380px]:mt-0 text-lg md:text-xl text-secondary hover:text-accent transition-colors ${heroTextPad}`}>
