@@ -12,7 +12,7 @@ const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-prim
 const sectionClass = 'mb-12 hover:translate-y-[-5px] transition-transform scroll-mt-24';
 
 // Every experience and project, with the skill filter. The home page shows the pinned ones and
-// links here (/work#experience, /work#projects); filtered links are /work?skill=<id>#skills.
+// links here (/work for Experience, /work#projects); filtered links are /work?skill=<id>#skills.
 export default function WorkPage() {
   return (
     <main className="relative min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">

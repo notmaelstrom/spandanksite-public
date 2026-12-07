@@ -8,10 +8,14 @@ import ThemeToggle from './ThemeToggle';
 
 // Items with a `section` are highlighted while a section with that id is in view, on whichever
 // page has it. Experience and Projects go to the full lists on /work (the home page shows only the
-// pinned ones); About and Contact are on the home page.
-const navItems = [
+// pinned ones); About and Contact are on the home page. An `offPage` href is used from other
+// pages: Experience opens /work at the top, with the Skills filter in view, and only jumps to the
+// section from /work itself.
+type NavItem = { id: string; href: string; offPage?: string; label: string; section: boolean };
+
+const navItems: NavItem[] = [
   { id: 'about', href: '/#about', label: 'About', section: true },
-  { id: 'experience', href: '/work#experience', label: 'Experience', section: true },
+  { id: 'experience', href: '/work#experience', offPage: '/work', label: 'Experience', section: true },
   { id: 'projects', href: '/work#projects', label: 'Projects', section: true },
   { id: 'gallery', href: '/gallery', label: 'Gallery', section: false },
   { id: 'jukebox', href: '/jukebox', label: 'Jukebox', section: false },
@@ -41,6 +45,21 @@ export default function Header() {
           break;
         }
       }
+      // At the bottom of the page a short last section (Contact) never reaches the line, so the
+      // last section that's on screen wins.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        const onScreen = navItems.filter(item => {
+          const rect = item.section ? document.getElementById(item.id)?.getBoundingClientRect() : undefined;
+          return rect && rect.top < window.innerHeight && rect.bottom > 0;
+        });
+        if (onScreen.length) current = onScreen[onScreen.length - 1].id;
+      }
+      // Above Experience on /work (the title and Skills filter, where the Experience link lands):
+      // Experience is what's next, so it stays lit.
+      if (!current && pathname === '/work') {
+        const experienceTop = document.getElementById('experience')?.getBoundingClientRect().top;
+        if (experienceTop !== undefined && experienceTop > 100) current = 'experience';
+      }
       setActiveSection(current);
     };
     const handleScroll = () => {
@@ -55,6 +74,8 @@ export default function Header() {
     };
   }, [pathname]);
 
+  const hrefFor = ({ href, offPage }: NavItem) => (offPage && pathname !== href.split('#')[0] ? offPage : href);
+
   const linkClass = (id: string) =>
     `${activeId === id ? 'text-accent' : 'text-body'} hover:text-accent transition-colors hover-underline`;
 
@@ -66,8 +87,8 @@ export default function Header() {
         <Link href="/" className="text-2xl font-light hover:text-accent transition-colors">SK</Link>
 
         <nav className="hidden md:flex space-x-6 lg:space-x-8" aria-label="Main">
-          {navItems.map(({ id, href, label }) => (
-            <Link key={id} href={href} className={linkClass(id)} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>
+          {navItems.map(item => (
+            <Link key={item.id} href={hrefFor(item)} className={linkClass(item.id)} aria-current={pathname === item.href ? 'page' : undefined}>{item.label}</Link>
           ))}
         </nav>
 
@@ -92,9 +113,9 @@ export default function Header() {
 
       {menuOpen && (
         <nav id="mobile-nav" className="md:hidden px-8 pb-4 flex flex-col gap-4" aria-label="Main">
-          {navItems.map(({ id, href, label }) => (
-            <Link key={id} href={href} onClick={() => setMenuOpen(false)} className={linkClass(id)} aria-current={pathname === href ? 'page' : undefined}>
-              {label}
+          {navItems.map(item => (
+            <Link key={item.id} href={hrefFor(item)} onClick={() => setMenuOpen(false)} className={linkClass(item.id)} aria-current={pathname === item.href ? 'page' : undefined}>
+              {item.label}
             </Link>
           ))}
         </nav>
