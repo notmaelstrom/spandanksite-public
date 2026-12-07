@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { isThemeFading } from './ThemeToggle';
 
 const INTERACTIVE = 'a, button, [role="button"]';
 const SIZE = 30; // the ring's box at its largest (20px scaled 1.5x on links), for the iframe check
@@ -56,12 +57,16 @@ export default function CustomCursor() {
     };
 
     const handleMouseLeave = () => {
+      if (isThemeFading()) return;
       hidden = true;
       cursor.classList.add('cursor--hidden');
     };
 
     // Delegated so links rendered after client-side navigation also get the hover state.
     const handleMouseOver = (e: MouseEvent) => {
+      // The theme crossfade makes the pointer read as over <html> (see isThemeFading); keep the
+      // hover ring as it was rather than dropping it mid-fade.
+      if (isThemeFading()) return;
       if (e.target instanceof HTMLIFrameElement) setInFrame(true);
       const isInteractive = Boolean((e.target as Element).closest?.(INTERACTIVE));
       if (isInteractive === onLink) return;
