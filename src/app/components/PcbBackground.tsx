@@ -400,7 +400,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
     let traces: Trace[] = [];
     let ends: End[] = [];
     let labels: Label[] = [];
-    let accent = '#e07a5c';
+    let accent = '#de9673';
     let pulses: Pulse[] = [];
     let flashes: Flash[] = [];
     let pointer: { x: number; y: number } | null = null; // viewport coordinates
@@ -481,7 +481,9 @@ export default function PcbBackground({ className = '' }: { className?: string }
       height = r.height;
       if (!width || !height) return;
       dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-      accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || accent;
+      const css = getComputedStyle(document.documentElement);
+      // The board's own copper (--pcb), so it can differ from the text accent; falls back to the accent.
+      accent = css.getPropertyValue('--pcb').trim() || css.getPropertyValue('--accent').trim() || accent;
       const light = document.documentElement.getAttribute('data-theme') === 'light';
       grid = gridFor(width);
       ({ traces, ends, labels } = generate(width, height, keepouts, grid));
@@ -490,7 +492,8 @@ export default function PcbBackground({ className = '' }: { className?: string }
 
       // The static board, drawn once.
       sizeCanvas(baseCanvas, base);
-      const alpha = light ? 0.2 : 0.16;
+      // Copper on cream needs more ink than on near-black to read as faintly.
+      const alpha = light ? 0.3 : 0.16;
       base.strokeStyle = accent;
       base.fillStyle = accent;
       base.lineWidth = 1.5 * scale();

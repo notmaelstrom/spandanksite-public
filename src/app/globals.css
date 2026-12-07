@@ -9,12 +9,16 @@
   --text-body: #9ca3af;
   --text-body-hover: #d1d5db;
   --text-muted: #8b929e;
-  /* Terracotta, a lighter take on the light theme's accent so it stays readable on dark. */
-  --accent: #e07a5c;
+  /* Warm copper: a lighter, softer take on the light theme's terracotta, so it reads well on dark
+     and fits the PCB background. 7.3:1 against --bg both ways (accent text, and --bg text on
+     accent fills like the selected skill pill). */
+  --accent: #de9673;
   --bg: #191919;
-  --pill-bg: #1f2937;
-  --pill-bg-hover: #374151;
-  --pill-text: #d1d5db;
+  /* Warm greys (not the old navy) so pills sit with the copper accent, as the light theme's
+     beige pills do with its terracotta. */
+  --pill-bg: #292827;
+  --pill-bg-hover: #353432;
+  --pill-text: #e5e3e0;
   --card-bg: rgba(255, 255, 255, 0.03);
   --card-bg-hover: rgba(255, 255, 255, 0.05);
   --card-border: rgba(255, 255, 255, 0.05);
@@ -22,9 +26,11 @@
   --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   --header-border: rgba(31, 41, 55, 0.2);
   --header-bg: transparent;
-  --selection: rgba(224, 122, 92, 0.3);
+  --selection: rgba(222, 150, 115, 0.3);
   /* Decoration only (cursor); not guaranteed to meet text contrast. */
-  --accent-soft: #e07a5c;
+  --accent-soft: #de9673;
+  --cursor-fill: rgba(222, 150, 115, 0.18);
+  --cursor-fill-strong: rgba(222, 150, 115, 0.32);
   color-scheme: dark;
 }
 
@@ -49,6 +55,11 @@
   --header-bg: rgba(234, 228, 225, 0.75);
   --selection: rgba(211, 105, 76, 0.38);
   --accent-soft: #d3694c;
+  /* The PCB board's copper (PcbBackground). The terracotta accent read pinkish as faint traces on
+     cream; a true copper matches the look of the dark board. Dark mode uses its accent. */
+  --pcb: #93592c;
+  --cursor-fill: rgba(211, 105, 76, 0.15);
+  --cursor-fill-strong: rgba(211, 105, 76, 0.3);
   color-scheme: light;
 }
 
@@ -80,50 +91,45 @@ body {
 }
 
 .cursor {
+  /* The wrapper only moves (a compositor-only transform, set from CustomCursor.tsx on each mouse
+     move, never transitioned so it doesn't lag); the ring inside it carries the look and the
+     hover and click animations. Its top-left corner is the pointer's hotspot. */
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  border-radius: 50%;
   position: fixed;
   top: 0;
   left: 0;
   pointer-events: none;
-  transition: all 200ms cubic-bezier(0.215, 0.61, 0.355, 1);
-  transition-property: background-color, opacity, transform, width, height, border;
   z-index: 999;
-  mix-blend-mode: difference;
-  backdrop-filter: invert(1);
+  transition: none;
+  will-change: transform;
+  contain: layout style;
 }
 
-.cursor--hidden,
-.cursor--in-frame {
+.cursor__ring {
+  /* An inset shadow rather than a border, so thinning it on links repaints the ring without a
+     layout. */
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+  transition: transform 200ms cubic-bezier(0.215, 0.61, 0.355, 1), background-color 200ms, box-shadow 200ms, opacity 200ms;
+}
+
+.cursor--hidden .cursor__ring,
+.cursor--in-frame .cursor__ring {
   opacity: 0;
 }
 
-.cursor--link-hover {
+.cursor--link-hover .cursor__ring {
   transform: scale(1.5);
-  background-color: rgba(255, 255, 255, 0.2);
-  border-width: 1px;
+  background-color: var(--cursor-fill);
+  box-shadow: inset 0 0 0 1px var(--accent-soft);
 }
 
-.cursor--clicked {
+.cursor--clicked .cursor__ring {
   transform: scale(0.8);
-  background-color: rgba(255, 255, 255, 0.4);
-}
-
-/* Inverting turns the cursor into a dark blob on the cream background; use an accent ring instead. */
-:root[data-theme="light"] .cursor {
-  border-color: var(--accent-soft);
-  mix-blend-mode: normal;
-  backdrop-filter: none;
-}
-
-:root[data-theme="light"] .cursor--link-hover {
-  background-color: rgba(211, 105, 76, 0.15);
-}
-
-:root[data-theme="light"] .cursor--clicked {
-  background-color: rgba(211, 105, 76, 0.3);
+  background-color: var(--cursor-fill-strong);
 }
 
 * {
