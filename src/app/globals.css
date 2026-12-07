@@ -190,6 +190,23 @@ body {
   animation: none;
 }
 
+/* The cursor gets its own live layer too. Without it the cursor is part of the page snapshot, and
+   the toggle's layer (drawn above the page) covered it until the fade ended. Groups stack in page
+   order and the cursor comes after the header, so it stays on top. No animations: the group then
+   tracks the live cursor each frame, so it keeps following the mouse during the fade. */
+.cursor {
+  view-transition-name: cursor;
+}
+
+::view-transition-group(cursor),
+::view-transition-new(cursor) {
+  animation: none;
+}
+
+::view-transition-old(cursor) {
+  display: none;
+}
+
 .theme-toggle__lever {
   transform-box: view-box;
   transform-origin: 8px 13px;

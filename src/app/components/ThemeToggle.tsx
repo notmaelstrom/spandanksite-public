@@ -19,6 +19,12 @@ import { flushSync } from 'react-dom';
 let audio: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
 
+// True while the theme crossfade runs. The browser hit-tests the transition overlay then, so the
+// pointer seems to leave the page and land on <html>; CustomCursor ignores those events meanwhile
+// instead of hiding the cursor until the next mouse move.
+let fading = false;
+export const isThemeFading = () => fading;
+
 function playClick(closing: boolean) {
   try {
     audio ??= new AudioContext();
@@ -75,7 +81,11 @@ export default function ThemeToggle() {
     };
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (typeof document.startViewTransition === 'function' && !reduceMotion) {
-      document.startViewTransition(apply).finished.finally(() => root.classList.remove('theme-switching'));
+      fading = true;
+      document.startViewTransition(apply).finished.finally(() => {
+        fading = false;
+        root.classList.remove('theme-switching');
+      });
     } else {
       // No crossfade support: switch instantly rather than animate every element.
       apply();
