@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom';
 /*
   The theme button, drawn as a tiny schematic: a switch (SPST) wired to an LED. Light mode closes
   the switch and lights the LED; dark mode lifts the lever open and the LED goes dark. Flipping it
-  plays a soft click.
+  plays a soft click and, on touch devices with haptics, a short haptic tap.
 
   Its look follows <html data-theme> in CSS (globals.css, .theme-toggle), not React state, so the
   saved theme is drawn right from the first paint without the lever animating on load. The lever
@@ -14,10 +14,9 @@ import { flushSync } from 'react-dom';
   animation; nothing runs while it sits still.
 */
 
-// One AudioContext and one noise burst, made on the first flip (browsers allow audio only after a
-// user gesture) and reused after.
+// One AudioContext, made on the first flip (browsers allow audio only after a user gesture) and
+// reused after.
 let audio: AudioContext | null = null;
-let noise: AudioBuffer | null = null;
 
 // True while the theme crossfade runs. The browser hit-tests the transition overlay then, so the
 // pointer seems to leave the page and land on <html>; CustomCursor ignores those events meanwhile
@@ -25,30 +24,85 @@ let noise: AudioBuffer | null = null;
 let fading = false;
 export const isThemeFading = () => fading;
 
+// A toggle-switch click built only from short bursts of filtered noise, never a pitched tone (a
+// tone lasting long enough to have a pitch reads as a beep or a "note", not a switch; the owner
+// tried a bass "thock", a ringing metal aircraft toggle and a sine thunk, and found each off).
+// Three parts: a faint tick as the lever leaves its detent, then 10 ms later the snap, a crisp
+// mid-range click, with low-passed noise underneath at the same moment for weight you feel
+// rather than hear. Each part is a few ms of noise with an exponential decay. Every flip varies
+// pitch by a few percent so repeats don't sound canned, and flipping to dark sits ~12% lower.
+// Muted when the visitor asks for reduced motion (there's no reduced-audio preference yet).
 function playClick(closing: boolean) {
   try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     audio ??= new AudioContext();
     if (audio.state === 'suspended') void audio.resume();
-    if (!noise) {
-      // 25 ms of noise with a steep decay: a small mechanical tick.
-      const length = Math.floor(audio.sampleRate * 0.025);
-      noise = audio.createBuffer(1, length, audio.sampleRate);
-      const data = noise.getChannelData(0);
-      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 4;
-    }
-    const source = audio.createBufferSource();
-    source.buffer = noise;
-    const tone = audio.createBiquadFilter();
-    tone.type = 'bandpass';
-    // Closing sounds a touch brighter than opening, like a real switch.
-    tone.frequency.value = closing ? 3400 : 2500;
-    tone.Q.value = 1.4;
-    const volume = audio.createGain();
-    volume.gain.value = 0.35;
-    source.connect(tone).connect(volume).connect(audio.destination);
-    source.start();
+    const ctx = audio;
+    const t = ctx.currentTime + 0.005;
+    const k = closing ? 1 : 0.88;
+    const vary = () => 1 + (Math.random() * 2 - 1) * 0.06;
+
+    const master = ctx.createGain();
+    master.gain.value = 2;
+    master.connect(ctx.destination);
+
+    // `ms` of white noise decaying with time constant `tau` ms, through `filter`, at `gain`.
+    const burst = (at: number, ms: number, tau: number, filter: BiquadFilterNode, gain: number) => {
+      const length = Math.floor((ctx.sampleRate * ms) / 1000);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      const decay = (ctx.sampleRate * tau) / 1000;
+      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / decay);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const g = ctx.createGain();
+      g.gain.value = gain;
+      src.connect(filter).connect(g).connect(master);
+      src.start(at);
+      src.onended = () => g.disconnect();
+    };
+    const filter = (type: BiquadFilterType, freq: number, q: number) => {
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq;
+      f.Q.value = q;
+      return f;
+    };
+
+    const snapAt = t + 0.01;
+    burst(t, 4, 0.6, filter('bandpass', 3200 * k * vary(), 2.5), 0.12); // detent tick
+    burst(snapAt, 8, 1.2, filter('bandpass', 2200 * k * vary(), 2.2), 0.9); // snap
+    burst(snapAt, 12, 2.5, filter('lowpass', 550 * k * vary(), Math.SQRT1_2), 1.6); // weight
   } catch {
     // No Web Audio: the switch still works, silently.
+  }
+}
+
+// A short tap from the device's haptics, if it has any. Android (and other browsers with the
+// Vibration API) get a brief pulse. iOS Safari has no Vibration API, but since iOS 18 toggling an
+// <input type="checkbox" switch> plays the system's switch haptic, so tap a hidden one. Both only
+// work inside a user gesture, which the toggle's click is. Mouse devices are skipped. Apple closed
+// the iOS trick in 26.5, so it only works on iOS 18–26.4; on newer iPhones it does nothing.
+function playHaptic(closing: boolean) {
+  try {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    if (typeof navigator.vibrate === 'function') {
+      navigator.vibrate(closing ? 14 : 10);
+      return;
+    }
+    const label = document.createElement('label');
+    label.setAttribute('aria-hidden', 'true');
+    label.style.display = 'none';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    input.tabIndex = -1;
+    label.appendChild(input);
+    document.body.appendChild(label);
+    label.click();
+    label.remove();
+  } catch {
+    // No haptics: nothing to do.
   }
 }
 
@@ -66,6 +120,7 @@ export default function ThemeToggle() {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     const root = document.documentElement;
     playClick(newTheme === 'light');
+    playHaptic(newTheme === 'light');
     // The LED's flicker only plays after a flip, never on page load.
     button.current?.setAttribute('data-flipped', '');
     // Swapping the theme with every element running its own color transition repaints the whole
