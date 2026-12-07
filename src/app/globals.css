@@ -194,15 +194,6 @@ section:nth-child(5) { animation-delay: 0.9s; }
 section:nth-child(6) { animation-delay: 1.1s; }
 
 /* Cards fading back in when the skill filter changes (components/SkillFilter.tsx). */
-@keyframes skillFilterFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.skill-filter-fade {
-  animation: skillFilterFade 0.3s ease-out;
-}
-
 .group {
   backdrop-filter: blur(8px);
   background: var(--card-bg);
