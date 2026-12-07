@@ -22,7 +22,8 @@ export default function WorkPage() {
       <div className="relative max-w-4xl mx-auto">
         <header data-pcb-keepout className="text-center mb-12 md:mb-16">
           <h1 className={`text-5xl md:text-7xl font-light ${headingGradient}`}>Experience &amp; Projects</h1>
-          <div className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
+          {/* A keepout of its own: it has no text, so the title's keepout doesn't clear it. */}
+          <div data-pcb-keepout="box" className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
         </header>
 
         <SkillFilterProvider>
@@ -35,7 +36,7 @@ export default function WorkPage() {
           <section id="experience" className={sectionClass}>
             <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Experience</h2>
             <FilterStatus section="experience" noun="roles" />
-            <div className="space-y-12">
+            <div className="space-y-5 sm:space-y-12">
               {EXPERIENCE.map(entry => (
                 <FilterItem key={entry.path} path={entry.path}>
                   <WorkCard entry={entry} />
@@ -47,7 +48,7 @@ export default function WorkPage() {
           <section id="projects" className={sectionClass}>
             <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Projects</h2>
             <FilterStatus section="projects" noun="projects" />
-            <div className="grid grid-cols-1 gap-8">
+            <div className="grid grid-cols-1 gap-5 sm:gap-8">
               {PROJECTS.map(entry => (
                 <FilterItem key={entry.path} path={entry.path}>
                   <WorkCard entry={entry} />

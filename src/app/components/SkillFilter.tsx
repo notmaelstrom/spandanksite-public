@@ -115,7 +115,8 @@ export function SkillFilterProvider({ children }: { children: React.ReactNode })
 
 // Same pill as the detail pages' Technologies Used list, so the Skills section reuses a style the
 // site already has; the selected one fills with the accent.
-const pillClass = 'px-4 py-2 rounded-full transition-colors';
+// Smaller on phones so the eight skills fit in three rows instead of five (still a 32px tap target).
+const pillClass = 'px-3 py-1.5 text-sm sm:px-4 sm:py-2 sm:text-base rounded-full transition-colors';
 const pillIdle = 'bg-pill text-pill-text hover:bg-pill-hover';
 const pillActive = 'bg-accent text-[var(--bg)]';
 
@@ -125,10 +126,10 @@ export function SkillFilterBar() {
 
   return (
     <>
-      <p id="skill-filter-label" className="mb-4 text-body hover:text-body-hover transition-colors">
+      <p id="skill-filter-label" className="mb-3 sm:mb-4 text-body hover:text-body-hover transition-colors">
         Select a skill to filter my experience and projects.
       </p>
-      <div role="group" aria-labelledby="skill-filter-label" className="flex flex-wrap gap-3">
+      <div role="group" aria-labelledby="skill-filter-label" className="flex flex-wrap gap-2 sm:gap-3">
         {SKILLS.map(({ id, label }) => {
           const active = skill === id;
           return (

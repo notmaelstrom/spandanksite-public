@@ -44,10 +44,11 @@ type DetailPageProps = {
   video?: { heading: string; title: string; src: string };
 };
 
-const pill = 'px-4 py-2 rounded-full bg-pill text-pill-text transition-colors';
+// Smaller on phones (like the skill pills) so a long Technologies list doesn't take a screen.
+const pill = 'px-3 py-1.5 text-sm sm:px-4 sm:py-2 sm:text-base rounded-full bg-pill text-pill-text transition-colors';
 const gradientText = 'inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
 const headingGradient = `hover-underline ${gradientText}`;
-const highlightPanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-4 md:p-5';
+const highlightPanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-3.5 sm:p-4 md:p-5';
 
 export default async function DetailPage({ path, title, summary, highlights, sections, technologies, back, gallery, slides, video }: DetailPageProps) {
   const galleryPhotos: Photo[] | null = gallery
@@ -70,27 +71,28 @@ export default async function DetailPage({ path, title, summary, highlights, sec
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8">
           <Link href={back.href} className="text-muted hover:text-accent transition-colors hover-underline">
             ← {back.label}
           </Link>
         </div>
 
-        <h1 className={`text-4xl md:text-6xl font-light mb-12 ${headingGradient}`}>
+        <h1 className={`text-4xl md:text-6xl font-light mb-8 sm:mb-12 ${headingGradient}`}>
           {title}
         </h1>
 
-        <div className="space-y-12">
+        <div className="space-y-10 sm:space-y-12">
           <div>
-            <p className="text-body hover:text-body-hover text-lg leading-relaxed transition-colors">
+            <p className="text-body hover:text-body-hover sm:text-lg leading-relaxed transition-colors">
               {summary}
             </p>
 
             {highlights && highlights.length > 0 && (
-              <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+              <dl className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-8 sm:mt-10">
                 {highlights.map(highlight => (
                   <div key={`${highlight.value}-${highlight.label}`} className={highlightPanel}>
-                    <dd className={`text-3xl md:text-4xl font-light ${gradientText}`}>
+                    {/* Smaller on phones so a figure like "0.84 m/s" fits on one line in its half-width box. */}
+                    <dd className={`text-2xl sm:text-3xl md:text-4xl font-light ${gradientText}`}>
                       {highlight.value}
                     </dd>
                     <dt className="text-sm text-muted mt-1">{highlight.label}</dt>
@@ -103,7 +105,7 @@ export default async function DetailPage({ path, title, summary, highlights, sec
               const isUpcoming = section.variant === 'upcoming';
               return (
                 <div key={section.heading}>
-                  <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{section.heading}</h2>
+                  <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{section.heading}</h2>
                   <ol
                     className={`relative border-l border-pill ml-1.5 pl-6 sm:pl-8 space-y-8 ${
                       isUpcoming ? 'border-dashed' : ''
@@ -138,30 +140,30 @@ export default async function DetailPage({ path, title, summary, highlights, sec
 
             {gallery && galleryPhotos && (
               <div>
-                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{gallery.heading}</h2>
+                <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{gallery.heading}</h2>
                 <DetailGallery photos={galleryPhotos} />
               </div>
             )}
 
             {video && (
               <div>
-                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{video.heading}</h2>
+                <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{video.heading}</h2>
                 <DemoVideo src={video.src} title={video.title} />
               </div>
             )}
 
             {(Array.isArray(slides) ? slides : slides ? [slides] : []).map(deckSection => (
               <div key={deckSection.heading}>
-                <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>{deckSection.heading}</h2>
+                <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{deckSection.heading}</h2>
                 <SlideDeck deck={deckSection.deck} title={deckSection.title} />
               </div>
             ))}
 
-            <h2 className={`text-2xl font-light mt-12 mb-6 ${headingGradient}`}>Technologies Used</h2>
+            <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>Technologies Used</h2>
             {technologies.some(tech => techSkill(path, tech)) && (
               <p className="-mt-3 mb-6 text-sm text-muted">Select one to see related experience and projects.</p>
             )}
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-2 sm:gap-4">
               {technologies.map(tech => {
                 const skill = techSkill(path, tech);
                 const label = SKILLS.find(s => s.id === skill)?.label;

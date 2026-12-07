@@ -26,13 +26,16 @@ export default async function JukeboxPage() {
           <div className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
         </header>
 
-        <section className="mb-20">
+        <section className="mb-20 text-center sm:text-left">
           <h2 className={`text-2xl font-light mb-8 ${headingGradient}`}>Now Playing</h2>
           <NowPlaying />
         </section>
 
         <section className="mb-20">
-          <h2 className={`text-2xl font-light mb-8 ${headingGradient}`}>My Top Tracks</h2>
+          {/* Centered on phones like Now Playing; the list below keeps its own alignment. */}
+          <div className="text-center sm:text-left">
+            <h2 className={`text-2xl font-light mb-8 ${headingGradient}`}>My Top Tracks</h2>
+          </div>
           {tracks?.length ? (
             // `group/track` rather than `group`: plain `.group` gets the frosted card styling in globals.css.
             <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-10">
@@ -65,7 +68,9 @@ export default async function JukeboxPage() {
         </section>
 
         <section>
-          <h2 className={`text-2xl font-light mb-8 ${headingGradient}`}>My Top Artists</h2>
+          <div className="text-center sm:text-left">
+            <h2 className={`text-2xl font-light mb-8 ${headingGradient}`}>My Top Artists</h2>
+          </div>
           {artists?.length ? (
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-8">
               {artists.map(artist => (

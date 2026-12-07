@@ -64,9 +64,9 @@ export default function NowPlaying() {
 
   if (status === 'loading') {
     return (
-      <div className="flex flex-col sm:flex-row sm:items-center gap-6" aria-busy="true">
+      <div className="flex flex-col items-center sm:flex-row gap-6" aria-busy="true">
         <div className="h-48 w-48 sm:h-56 sm:w-56 rounded-lg bg-pill" />
-        <div className="space-y-2">
+        <div className="flex flex-col items-center sm:items-start space-y-2">
           <div className="h-5 w-48 rounded bg-pill" />
           <div className="h-4 w-28 rounded bg-pill" />
         </div>
@@ -75,7 +75,7 @@ export default function NowPlaying() {
   }
 
   if (!track) {
-    return <p className="text-muted">{status === 'error' ? 'Couldn’t reach Spotify right now.' : 'Nothing playing right now.'}</p>;
+    return <p className="text-muted text-center sm:text-left">{status === 'error' ? 'Couldn’t reach Spotify right now.' : 'Nothing playing right now.'}</p>;
   }
 
   return (
@@ -83,7 +83,8 @@ export default function NowPlaying() {
       href={track.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex flex-col sm:flex-row sm:items-center gap-6 w-fit"
+      // Centered on phones, where the turntable sits above the text; side by side from `sm`.
+      className="flex flex-col items-center text-center sm:flex-row sm:text-left gap-6 w-fit mx-auto sm:mx-0"
     >
       <Turntable image={track.image} playing={track.isPlaying} />
       <div className="min-w-0">
