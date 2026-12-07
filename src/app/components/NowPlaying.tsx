@@ -15,7 +15,7 @@ function Turntable({ image, playing }: { image: string | null; playing: boolean 
         className={`vinyl relative h-full w-full rounded-full p-[6%] animate-[spin_6s_linear_infinite] ${playing ? '' : '[animation-play-state:paused]'}`}
       >
         {image && (
-          <Image src={image} alt="" width={224} height={224} className="h-full w-full rounded-full object-cover" />
+          <Image src={image} alt="" width={224} height={224} loading="eager" className="h-full w-full rounded-full object-cover" />
         )}
         <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--bg)]" aria-hidden="true" />
       </div>

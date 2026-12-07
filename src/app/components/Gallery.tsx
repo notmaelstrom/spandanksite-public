@@ -79,7 +79,7 @@ export default function Gallery({ photos }: GalleryProps) {
                         quality={QUALITY}
                         placeholder="blur"
                         blurDataURL={photo.blurDataURL}
-                        priority={i === 0}
+                        preload={i === 0}
                         className="block w-full h-auto transition-transform duration-700 ease-out group-hover/photo:scale-[1.03]"
                       />
                       <span

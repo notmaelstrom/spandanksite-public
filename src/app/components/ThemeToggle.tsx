@@ -58,6 +58,7 @@ export default function ThemeToggle() {
 
   // The inline script in layout.tsx may already have applied a saved theme.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration, which renders 'light' like the server
     setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
   }, []);
 

@@ -50,7 +50,7 @@ export default function Headshot({ className }: { className: string }) {
       alt="Spandan Kottakota"
       width={2088}
       height={2088}
-      priority
+      preload
       data-pcb-keepout
       unoptimized // the owner wants the full-resolution crop served as-is on every screen
       onClick={onClick}

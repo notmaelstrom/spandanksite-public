@@ -37,7 +37,8 @@ const countFor = (skill: SkillId | null) => entries.filter(path => matches(path,
 export function SkillFilterProvider({ children }: { children: React.ReactNode }) {
   const [skill, setSkillState] = useState<SkillId | null>(null);
   const [shown, setShown] = useState<SkillId | null>(null);
-  const cards = useRef(new Map<string, HTMLElement>()).current;
+  // One map for the provider's lifetime (useState, since a ref can't be read during render).
+  const [cards] = useState(() => new Map<string, HTMLElement>());
   // Where each card was before a change, read in the layout effect after it renders.
   const before = useRef<Map<string, DOMRect> | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -45,6 +46,8 @@ export function SkillFilterProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('skill');
     if (isSkill(fromUrl)) {
+      // Read after mount so the prerendered page stays the same for every link.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSkillState(fromUrl);
       setShown(fromUrl);
     }

@@ -171,6 +171,7 @@ export default function CookingMode() {
   useEffect(() => {
     if (!open) return;
     if (!('wakeLock' in navigator)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only, known once cooking mode opens
       setWake('off');
       return;
     }
