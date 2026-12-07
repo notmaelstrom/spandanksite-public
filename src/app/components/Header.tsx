@@ -6,11 +6,13 @@ import { useEffect, useState } from 'react';
 import ScrollProgress from './ScrollProgress';
 import ThemeToggle from './ThemeToggle';
 
-// Items with a `section` link to that id on the home page and are highlighted while it's in view.
+// Items with a `section` are highlighted while a section with that id is in view, on whichever
+// page has it. Experience and Projects go to the full lists on /work (the home page shows only the
+// pinned ones); About and Contact are on the home page.
 const navItems = [
   { id: 'about', href: '/#about', label: 'About', section: true },
-  { id: 'experience', href: '/#experience', label: 'Experience', section: true },
-  { id: 'projects', href: '/#projects', label: 'Projects', section: true },
+  { id: 'experience', href: '/work#experience', label: 'Experience', section: true },
+  { id: 'projects', href: '/work#projects', label: 'Projects', section: true },
   { id: 'gallery', href: '/gallery', label: 'Gallery', section: false },
   { id: 'jukebox', href: '/jukebox', label: 'Jukebox', section: false },
   { id: 'recipes', href: '/recipes', label: 'Recipes', section: false },
@@ -24,27 +26,34 @@ export default function Header() {
   // Pages under a nav item (/recipes/vegetable-lasagna) highlight it too.
   const activeId = navItems.find(item => !item.section && (pathname === item.href || pathname.startsWith(`${item.href}/`)))?.id ?? activeSection;
 
+  // Highlights the section under a line 100px below the top of the window. Measured against the
+  // window (offsetTop is relative to the positioned content wrapper, which put it off by the page's
+  // top padding), re-run on arriving at a page, and at most once a frame while scrolling.
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 100; // Reduced offset for better section alignment
+    let raf = 0;
+    const update = () => {
+      raf = 0;
       let current = '';
-
       for (const { id } of navItems.filter(item => item.section)) {
-        const element = document.getElementById(id);
-        if (element) {
-          const { offsetTop, offsetHeight } = element;
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            current = id;
-            break;
-          }
+        const rect = document.getElementById(id)?.getBoundingClientRect();
+        if (rect && rect.top <= 100 && rect.bottom > 100) {
+          current = id;
+          break;
         }
       }
       setActiveSection(current);
     };
+    const handleScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [pathname]);
 
   const linkClass = (id: string) =>
     `${activeId === id ? 'text-accent' : 'text-body'} hover:text-accent transition-colors hover-underline`;

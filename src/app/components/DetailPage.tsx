@@ -169,7 +169,7 @@ export default async function DetailPage({ path, title, summary, highlights, sec
                 return skill ? (
                   <Link
                     key={tech}
-                    href={`/?skill=${skill}#skills`}
+                    href={`/work?skill=${skill}#skills`}
                     title={`See all ${label} work`}
                     className={`${pill} hover:bg-pill-hover`}
                   >

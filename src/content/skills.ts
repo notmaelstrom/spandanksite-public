@@ -32,7 +32,7 @@ export const ENTRY_SKILLS: Record<string, SkillId[]> = {
   '/projects/newsnetwork': ['software'],
 };
 
-// The skill each detail page Technologies Used pill links to (/?skill=<id>#skills). A pill only
+// The skill each detail page Technologies Used pill links to (/work?skill=<id>#skills). A pill only
 // links when its page is in that skill, so the filtered view always includes the page it came
 // from; pills missing here (e.g. Team Leadership) stay plain.
 export const TECH_SKILLS: Record<string, SkillId> = {

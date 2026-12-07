@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     return [
       // The RetroMP3 page used to live at /projects/mp3player.
       { source: "/projects/mp3player", destination: "/projects/retromp3", permanent: true },
+      // The skill filter moved from the home page to /work; keeps shared filtered links
+      // (/?skill=fpga#experience) working. The query string and #fragment carry over.
+      { source: "/", has: [{ type: "query", key: "skill" }], destination: "/work", permanent: true },
     ];
   },
 };
