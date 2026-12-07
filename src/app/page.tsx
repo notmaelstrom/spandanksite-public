@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { FilterItem, FilterStatus, SkillFilterBar, SkillFilterProvider } from './components/SkillFilter';
+import PcbBackground from './components/PcbBackground';
 import TypingText from './components/TypingText';
 
 const professions = ['an Electrical Engineering Student.', 'an Embedded & Hardware Builder.', 'a Robotics Engineer.', 'a Photographer.'];
@@ -91,8 +92,11 @@ function Tags({ items, className = 'text-base pt-4' }: { items: string[]; classN
 
 export default function Home() {
   return (
-    <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
-      <div className="max-w-4xl mx-auto">
+    <main className="relative min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
+      {/* Copper traces behind the hero, About and Skills, fading out before Experience; the
+          component sets its height. The content wrapper is `relative` so it paints above it. */}
+      <PcbBackground className="absolute inset-x-0 top-0 w-full h-[40rem] [mask-image:linear-gradient(to_bottom,black_calc(100%-220px),transparent)]" />
+      <div className="relative max-w-4xl mx-auto">
 
         {/* Hero Section */}
         {/* Narrow phones (< 380px) stack everything centered: a 112px headshot, then the name (one
@@ -116,12 +120,13 @@ export default function Home() {
               width={2088}
               height={2088}
               priority
+              data-pcb-keepout
               unoptimized // the owner wants the full-resolution crop served as-is on every screen
               className="block mx-auto mb-6 w-28 h-28 min-[380px]:mx-0 min-[380px]:mb-0 min-[380px]:w-full min-[380px]:h-auto min-[500px]:absolute min-[500px]:right-0 lg:right-16 min-[500px]:-top-[7px] md:-top-[9px] min-[500px]:h-[max(155px,calc(100%_+_59px))] md:h-[max(11rem,calc(100%_+_61px))] min-[500px]:w-auto aspect-square rounded-full object-cover border border-[var(--card-border)] shadow-[var(--card-shadow)]"
             />
-            <h1 className={`${heroNameSize} font-light justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[500px]:hidden" />Kottakota</h1>
+            <h1 data-pcb-keepout className={`${heroNameSize} font-light justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[500px]:hidden" />Kottakota</h1>
           </div>
-          <div className={`col-span-2 mt-6 min-[380px]:mt-0 text-lg md:text-xl text-secondary hover:text-accent transition-colors ${heroTextPad}`}>
+          <div data-pcb-keepout="box" className={`col-span-2 mt-6 min-[380px]:mt-0 text-lg md:text-xl text-secondary hover:text-accent transition-colors ${heroTextPad}`}>
             <p className="text-balance">
               I&apos;m <TypingText phrases={professions} />
             </p>
@@ -129,7 +134,7 @@ export default function Home() {
         </section>
 
         {/* About Section */}
-        <section id="about" className={sectionClass}>
+        <section id="about" data-pcb-keepout className={sectionClass}>
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>About</h2>
           <p className="text-body hover:text-body-hover leading-relaxed transition-colors">
             I&apos;m an Electrical Engineering student at University of California, San Diego (Class of 2027).
@@ -141,7 +146,7 @@ export default function Home() {
 
         <SkillFilterProvider>
         {/* Skills Section: filters both Experience and Projects */}
-        <section id="skills" className={sectionClass}>
+        <section id="skills" data-pcb-keepout className={sectionClass}>
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Skills</h2>
           <SkillFilterBar />
         </section>
