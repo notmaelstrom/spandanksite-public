@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CopyEmailCard from './components/CopyEmailCard';
 import Headshot from './components/Headshot';
 import PcbBackground from './components/PcbBackground';
 import TypingText from './components/TypingText';
@@ -12,12 +13,16 @@ const heroTextPad = 'min-[500px]:pr-52 lg:pr-64';
 const heroNameSize = 'text-4xl min-[380px]:text-[length:max(2.25rem,calc((100vw_-_239px)/4.45))] min-[380px]:leading-[1.1] min-[500px]:text-5xl md:text-6xl';
 const sectionClass = 'mb-12 hover:translate-y-[-5px] transition-transform scroll-mt-24';
 const contactIconClass = 'w-[18px] h-[18px] shrink-0';
+const contactBadge = 'w-9 h-9 rounded-full bg-pill text-pill-text group-hover:bg-accent group-hover:text-[var(--bg)] flex items-center justify-center shrink-0 transition-colors';
+const contactLabel = 'text-sm text-muted group-hover:text-body transition-colors';
+const contactHandle = 'text-base md:text-lg text-primary group-hover:text-accent transition-colors break-all sm:break-normal';
 
 const contactLinks = [
   {
     label: 'Email',
     handle: 'spandankottakota@gmail.com',
-    href: 'mailto:spandankottakota@gmail.com',
+    // Copied on click (CopyEmailCard) rather than a mailto: link.
+    href: null,
     external: false,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={contactIconClass} aria-hidden="true">
@@ -148,7 +153,17 @@ export default function Home() {
         <section id="contact" className="hover:translate-y-[-5px] transition-transform scroll-mt-24">
           <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Contact</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {contactLinks.map(item => (
+            {contactLinks.map(item => item.href === null ? (
+              <CopyEmailCard
+                key={item.label}
+                email={item.handle}
+                icon={item.icon}
+                className={`${cardClass} p-5`}
+                iconClass={contactBadge}
+                labelClass={contactLabel}
+                handleClass={contactHandle}
+              />
+            ) : (
               <a
                 key={item.label}
                 href={item.href}
@@ -157,10 +172,10 @@ export default function Home() {
               >
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <span className="flex items-center gap-3">
-                    <span className="w-9 h-9 rounded-full bg-pill text-pill-text group-hover:bg-accent group-hover:text-[var(--bg)] flex items-center justify-center shrink-0 transition-colors">
+                    <span className={contactBadge}>
                       {item.icon}
                     </span>
-                    <span className="text-sm text-muted group-hover:text-body transition-colors">
+                    <span className={contactLabel}>
                       {item.label}
                     </span>
                   </span>
@@ -171,7 +186,7 @@ export default function Home() {
                     →
                   </span>
                 </div>
-                <p className="text-base md:text-lg text-primary group-hover:text-accent transition-colors break-all sm:break-normal">
+                <p className={contactHandle}>
                   {item.handle}
                 </p>
               </a>
