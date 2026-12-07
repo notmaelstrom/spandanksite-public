@@ -481,17 +481,26 @@ export default function PcbBackground({ className = '' }: { className?: string }
       height = r.height;
       if (!width || !height) return;
       dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-      const css = getComputedStyle(document.documentElement);
-      // The board's own copper (--pcb), so it can differ from the text accent; falls back to the accent.
-      accent = css.getPropertyValue('--pcb').trim() || css.getPropertyValue('--accent').trim() || accent;
-      const light = document.documentElement.getAttribute('data-theme') === 'light';
       grid = gridFor(width);
       ({ traces, ends, labels } = generate(width, height, keepouts, grid));
       pulses = [];
       flashes = [];
-
-      // The static board, drawn once.
       sizeCanvas(baseCanvas, base);
+      sizeCanvas(fxCanvas, ctx);
+      drawn = null; // resizing cleared the moving layer
+      paintBoard();
+    };
+
+    // Draws the static board in the theme's colors, once per build and on each theme change. A theme
+    // change only repaints the traces it already has: no measuring, no re-routing, no canvas resize,
+    // so it fits inside the theme crossfade's single frame on a slow phone.
+    const paintBoard = () => {
+      if (!width || !height) return;
+      const css = getComputedStyle(document.documentElement);
+      // The board's own copper (--pcb), so it can differ from the text accent; falls back to the accent.
+      accent = css.getPropertyValue('--pcb').trim() || css.getPropertyValue('--accent').trim() || accent;
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      base.clearRect(0, 0, width, height);
       // Copper on cream needs more ink than on near-black to read as faintly.
       const alpha = light ? 0.3 : 0.16;
       base.strokeStyle = accent;
@@ -507,9 +516,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
         base.textAlign = l.align;
         base.fillText(l.text, l.x, l.y);
       }
-
-      sizeCanvas(fxCanvas, ctx);
-      drawn = null;
+      // The moving layer redraws in the new color on its next frame (and keeps running pulses).
       dirty = true;
       wake();
     };
@@ -733,7 +740,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
     });
     resizeObserver.observe(board);
     document.querySelectorAll('[data-pcb-keepout]').forEach((el) => resizeObserver.observe(el));
-    const themeObserver = new MutationObserver(() => ready && rebuild());
+    const themeObserver = new MutationObserver(() => ready && paintBoard());
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     if (reduceMotion) {

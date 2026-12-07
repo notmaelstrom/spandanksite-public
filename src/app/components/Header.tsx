@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
 import ScrollProgress from './ScrollProgress';
+import ThemeToggle from './ThemeToggle';
 
 // Items with a `section` link to that id on the home page and are highlighted while it's in view.
 const navItems = [
@@ -18,43 +18,11 @@ const navItems = [
 ];
 
 export default function Header() {
-  const [theme, setTheme] = useState('light');
   const [activeSection, setActiveSection] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   // Pages under a nav item (/recipes/vegetable-lasagna) highlight it too.
   const activeId = navItems.find(item => !item.section && (pathname === item.href || pathname.startsWith(`${item.href}/`)))?.id ?? activeSection;
-
-  // The inline script in layout.tsx may already have applied a saved theme.
-  useEffect(() => {
-    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    const root = document.documentElement;
-    // Swapping the theme with every element running its own color transition repaints the whole
-    // page (blurred cards included) for 300ms and the gradient headings snap anyway. Instead turn
-    // those transitions off and crossfade one snapshot of the page via the View Transitions API.
-    root.classList.add('theme-switching');
-    const apply = () => {
-      flushSync(() => setTheme(newTheme));
-      root.setAttribute('data-theme', newTheme);
-    };
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (typeof document.startViewTransition === 'function' && !reduceMotion) {
-      document.startViewTransition(apply).finished.finally(() => root.classList.remove('theme-switching'));
-    } else {
-      // No crossfade support: switch instantly rather than animate every element.
-      apply();
-      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
-    }
-    try {
-      localStorage.setItem('theme', newTheme);
-    } catch {
-      // Storage can be unavailable (private mode); the toggle still works for this visit.
-    }
-  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,13 +61,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={toggleTheme}
-            className="p-3 rounded-full backdrop-blur-md bg-pill hover:bg-pill-hover transition-colors"
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-          >
-            <span aria-hidden="true">{theme === 'dark' ? '🌙' : '🌞'}</span>
-          </button>
+          <ThemeToggle />
 
           <button
             onClick={() => setMenuOpen(open => !open)}

@@ -147,10 +147,97 @@ body {
   transition: none !important;
 }
 
+/* The crossfade is two snapshots on the compositor, so it stays smooth while the main thread is busy.
+   Only the new one fades in, over the old one held still: one layer blending normally, instead of
+   the default two fading against each other with plus-lighter in an isolated group, which is
+   more GPU work per frame on a phone. */
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.4s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: theme-fade-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Theme toggle (ThemeToggle.tsx): a schematic switch wired to an LED. Light mode = switch closed,
+   LED lit; dark mode = lever open, LED dark. Driven by data-theme so the first paint is right. */
+.theme-toggle {
+  /* Left out of the page snapshot during the theme crossfade: shown live on top (no fade of its
+     own), so the lever is seen moving rather than two levers fading through each other. */
+  view-transition-name: theme-toggle;
+}
+
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+
+::view-transition-new(theme-toggle) {
+  animation: none;
+}
+
+.theme-toggle__lever {
+  transform-box: view-box;
+  transform-origin: 8px 13px;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root[data-theme='dark'] .theme-toggle__lever {
+  transform: rotate(-30deg);
+}
+
+/* Lit in the brighter accent (decoration, like the cursor ring), with a small glow. */
+.theme-toggle__led {
+  fill: var(--accent-soft);
+  stroke: var(--accent-soft);
+  filter: drop-shadow(0 0 2.5px var(--accent-soft));
+}
+
+.theme-toggle__light {
+  stroke: var(--accent-soft);
+}
+
+:root[data-theme='dark'] .theme-toggle__led {
+  fill: none;
+  stroke: currentColor;
+  filter: none;
+}
+
+:root[data-theme='dark'] .theme-toggle__light {
+  opacity: 0;
+}
+
+/* After a flip to light (never on page load): the LED flickers on as the lever lands. */
+:root[data-theme='light'] .theme-toggle[data-flipped] :is(.theme-toggle__led, .theme-toggle__light) {
+  animation: led-on 420ms steps(1, end) both;
+}
+
+@keyframes led-on {
+  0%, 30% { opacity: 0.15; }
+  40% { opacity: 1; }
+  52% { opacity: 0.35; }
+  64%, 100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The theme switch turns transitions off page-wide; the lever keeps its swing. */
+  .theme-switching .theme-toggle__lever {
+    transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
 }
 
 .hover-underline {
