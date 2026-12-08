@@ -15,11 +15,11 @@ type RecipePageProps = {
   children?: React.ReactNode; // Extra panels shown between the steps and the notes.
 };
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 // The home page cards' frosted look, without their hover lift: these panels aren't links. Less
 // padding on phones so ingredient names and notes get the width.
 export const recipePanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4 sm:p-6 shadow-[var(--card-shadow)]';
-export const recipePanelHeading = `text-2xl font-light mb-4 sm:mb-6 ${headingGradient}`;
+export const recipePanelHeading = `text-3xl font-serif font-normal mb-4 sm:mb-6 ${headingGradient}`;
 
 export default async function RecipePage({ slug, recipe, schema, facts, batchNotes, children }: RecipePageProps) {
   const { images } = recipe;
@@ -43,7 +43,7 @@ export default async function RecipePage({ slug, recipe, schema, facts, batchNot
           </div>
 
           <header className="mb-8 sm:mb-12">
-            <h1 className={`text-4xl md:text-6xl font-light mb-5 sm:mb-8 ${headingGradient}`}>{recipe.title}</h1>
+            <h1 className={`text-4xl md:text-6xl font-serif font-normal mb-5 sm:mb-8 ${headingGradient}`}>{recipe.title}</h1>
             <p className="max-w-3xl text-body hover:text-body-hover sm:text-lg leading-relaxed transition-colors">{recipe.description}</p>
             <ul className="mt-6 sm:mt-8 flex flex-wrap gap-2 sm:gap-3">
               {facts.map(fact => (

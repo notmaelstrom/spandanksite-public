@@ -46,7 +46,7 @@ type DetailPageProps = {
 
 // Smaller on phones (like the skill pills) so a long Technologies list doesn't take a screen.
 const pill = 'px-3 py-1.5 text-sm sm:px-4 sm:py-2 sm:text-base rounded-full bg-pill text-pill-text transition-colors';
-const gradientText = 'inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const gradientText = 'inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 const headingGradient = `hover-underline ${gradientText}`;
 const highlightPanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-3.5 sm:p-4 md:p-5';
 
@@ -77,7 +77,7 @@ export default async function DetailPage({ path, title, summary, highlights, sec
           </Link>
         </div>
 
-        <h1 className={`text-4xl md:text-6xl font-light mb-8 sm:mb-12 ${headingGradient}`}>
+        <h1 className={`text-4xl md:text-6xl font-serif font-normal mb-8 sm:mb-12 ${headingGradient}`}>
           {title}
         </h1>
 
@@ -105,7 +105,7 @@ export default async function DetailPage({ path, title, summary, highlights, sec
               const isUpcoming = section.variant === 'upcoming';
               return (
                 <div key={section.heading}>
-                  <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{section.heading}</h2>
+                  <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{section.heading}</h2>
                   <ol
                     className={`relative border-l border-pill ml-1.5 pl-6 sm:pl-8 space-y-8 ${
                       isUpcoming ? 'border-dashed' : ''
@@ -140,26 +140,26 @@ export default async function DetailPage({ path, title, summary, highlights, sec
 
             {gallery && galleryPhotos && (
               <div>
-                <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{gallery.heading}</h2>
+                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{gallery.heading}</h2>
                 <DetailGallery photos={galleryPhotos} />
               </div>
             )}
 
             {video && (
               <div>
-                <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{video.heading}</h2>
+                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{video.heading}</h2>
                 <DemoVideo src={video.src} title={video.title} />
               </div>
             )}
 
             {(Array.isArray(slides) ? slides : slides ? [slides] : []).map(deckSection => (
               <div key={deckSection.heading}>
-                <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{deckSection.heading}</h2>
+                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{deckSection.heading}</h2>
                 <SlideDeck deck={deckSection.deck} title={deckSection.title} />
               </div>
             ))}
 
-            <h2 className={`text-2xl font-light mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>Technologies Used</h2>
+            <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>Technologies Used</h2>
             {technologies.some(tech => techSkill(path, tech)) && (
               <p className="-mt-3 mb-6 text-sm text-muted">Select one to see related experience and projects.</p>
             )}

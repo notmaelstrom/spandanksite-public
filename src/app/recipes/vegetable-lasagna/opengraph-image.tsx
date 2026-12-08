@@ -6,5 +6,5 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default function Image() {
-  return ogImage({ kicker: 'Recipe', title: 'Vegetable Lasagna' });
+  return ogImage({ kicker: 'Recipe', title: 'Vegetable Lasagna', image: { src: 'recipes/vegetable-lasagna/10-baked-top.jpg', crop: { left: 40, top: 130, width: 1120, height: 710 } } });
 }

@@ -8,7 +8,7 @@ import { SITE_URL } from '@/content/recipes';
 
 const professions = ['an Electrical Engineering Student.', 'an Embedded & Hardware Builder.', 'a Robotics Engineer.', 'a Photographer.'];
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 // Keeps the hero's name and tagline clear of the headshot pinned at the right (from 500px up).
 const heroTextPad = 'min-[500px]:pr-52 lg:pr-64';
 const heroNameSize = 'text-4xl min-[380px]:text-[length:max(2.25rem,calc((100vw_-_239px)/4.45))] min-[380px]:leading-[1.1] min-[500px]:text-5xl md:text-6xl';
@@ -129,7 +129,7 @@ export default function Home() {
         <section className="text-center min-[380px]:text-left min-[380px]:grid grid-cols-[minmax(0,155px)_auto] justify-between items-center gap-x-5 gap-y-6 min-[500px]:block mb-12 hover:translate-y-[-5px] transition-transform text-primary">
           <div className={`contents min-[500px]:block min-[500px]:relative min-[500px]:mb-6 ${heroTextPad}`}>
             <Headshot className="block mx-auto mb-6 w-28 h-28 min-[380px]:mx-0 min-[380px]:mb-0 min-[380px]:w-full min-[380px]:h-auto min-[500px]:absolute min-[500px]:right-0 lg:right-16 min-[500px]:-top-[7px] md:-top-[9px] min-[500px]:h-[max(155px,calc(100%_+_59px))] md:h-[max(11rem,calc(100%_+_61px))] min-[500px]:w-auto aspect-square rounded-full object-cover border border-[var(--card-border)] shadow-[var(--card-shadow)]" />
-            <h1 data-pcb-keepout className={`${heroNameSize} font-light justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[500px]:hidden" />Kottakota</h1>
+            <h1 data-pcb-keepout className={`${heroNameSize} font-serif font-normal justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[500px]:hidden" />Kottakota</h1>
           </div>
           <div data-pcb-keepout="box" className={`col-span-2 mt-6 min-[380px]:mt-0 text-lg md:text-xl text-secondary hover:text-accent transition-colors ${heroTextPad}`}>
             <p className="text-balance">
@@ -140,18 +140,20 @@ export default function Home() {
 
         {/* About Section */}
         <section id="about" data-pcb-keepout className={sectionClass}>
-          <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>About</h2>
+          <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>About</h2>
           <p className="text-body hover:text-body-hover leading-relaxed transition-colors">
-            I&apos;m an Electrical Engineering student at University of California, San Diego (Class of 2027).
-            My expertise spans embedded systems, digital design with Verilog on FPGAs and ASICs, PCB design in KiCad,
-            and programming in C, C++, and Python.
-            I&apos;m passionate about innovative problem-solving and applying engineering principles to real-world challenges.
+            I&apos;m an Electrical Engineering student at UC San Diego (Class of 2027), working where digital design
+            meets embedded systems. I&apos;m most drawn to hardware built for a specific job, like AI accelerators and
+            low-latency compute. I&apos;ve taped out a chip through TinyTapeout, designed an ESP32 MP3 player with a
+            custom KiCad PCB, and built an autonomous rover end to end for a General Atomics–sponsored capstone, from
+            the mechanical platform to the ROS 2 stack. Right now I&apos;m building a RISC-V SoC on an FPGA and
+            verifying it with UVM. Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
           </p>
         </section>
 
         {/* Experience: the pinned roles, the rest on /work */}
         <section id="experience" className={sectionClass}>
-          <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Experience</h2>
+          <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>Experience</h2>
           <div className="space-y-5 sm:space-y-12">
             {pinned(EXPERIENCE, PINNED.experience).map(entry => <WorkCard key={entry.path} entry={entry} />)}
           </div>
@@ -160,7 +162,7 @@ export default function Home() {
 
         {/* Projects: the pinned projects, the rest on /work */}
         <section id="projects" className={sectionClass}>
-          <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Projects</h2>
+          <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>Projects</h2>
           <div className="grid grid-cols-1 gap-5 sm:gap-8">
             {pinned(PROJECTS, PINNED.projects).map(entry => <WorkCard key={entry.path} entry={entry} />)}
           </div>
@@ -169,7 +171,7 @@ export default function Home() {
 
         {/* Contact Section */}
         <section id="contact" className="hover:translate-y-[-5px] transition-transform scroll-mt-24">
-          <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Contact</h2>
+          <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>Contact</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {contactLinks.map(item => item.href === null ? (
               <CopyEmailCard

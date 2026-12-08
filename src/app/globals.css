@@ -4,11 +4,16 @@
 
 /* Theme tokens. Text colors meet WCAG AA (4.5:1) on their theme's background. */
 :root {
-  --text-primary: rgba(255, 255, 255, 0.9);
-  --text-secondary: #9ca3af;
-  --text-body: #9ca3af;
-  --text-body-hover: #d1d5db;
-  --text-muted: #8b929e;
+  /* Warm greys (hue ~30°, like the copper accent and the pills) instead of Tailwind's cool,
+     blue-tinted ones, each at about the old contrast: primary 14.1:1, body 6.9:1, muted 5.7:1. */
+  --text-primary: #ece5de;
+  --text-secondary: #a9a199;
+  /* Where title gradients end: lighter than --text-secondary, since fading that far made the thin
+     serif strokes at the end of long titles look faint. */
+  --heading-end: #cdc5bd;
+  --text-body: #a9a199;
+  --text-body-hover: #d8d0c8;
+  --text-muted: #9a9189;
   /* Warm copper: a lighter, softer take on the light theme's terracotta, so it reads well on dark
      and fits the PCB background. 7.3:1 against --bg both ways (accent text, and --bg text on
      accent fills like the selected skill pill). */
@@ -24,7 +29,7 @@
   --card-border: rgba(255, 255, 255, 0.05);
   --card-border-hover: rgba(255, 255, 255, 0.1);
   --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  --header-border: rgba(31, 41, 55, 0.2);
+  --header-border: rgba(46, 38, 33, 0.2);
   /* Tinted like light mode's: with blur alone, "SK" and the buttons vanished over bright photos and slides. */
   --header-bg: rgba(25, 25, 25, 0.75);
   --selection: rgba(222, 150, 115, 0.3);
@@ -39,6 +44,7 @@
 :root[data-theme="light"] {
   --text-primary: #1a0a06;
   --text-secondary: #5c4640;
+  --heading-end: #5c4640;
   --text-body: #5c4640;
   --text-body-hover: #36221d;
   --text-muted: #6b5550;

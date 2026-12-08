@@ -8,14 +8,14 @@ export const metadata: Metadata = {
   description: 'Recipes Spandan Kottakota cooks, each with a step-by-step cooking mode.',
 };
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 
 export default function RecipesPage() {
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-6xl mx-auto">
         <header className="text-center mb-12 md:mb-16">
-          <h1 className={`text-5xl md:text-7xl font-light ${headingGradient}`}>Recipes</h1>
+          <h1 className={`text-5xl md:text-7xl font-serif font-normal ${headingGradient}`}>Recipes</h1>
           <p className="mt-6 text-lg text-body">Things I cook, each with a step-by-step cooking mode.</p>
           <div className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
         </header>

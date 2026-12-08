@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // Top tracks and artists are re-fetched from Spotify at most once an hour; Now Playing polls on its own.
 export const revalidate = 3600;
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 const unavailable = <p className="text-muted">Couldn&apos;t load this from Spotify right now.</p>;
 
 export default async function JukeboxPage() {
@@ -21,20 +21,20 @@ export default async function JukeboxPage() {
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-6xl mx-auto">
         <header className="text-center mb-12 md:mb-16">
-          <h1 className={`text-5xl md:text-7xl font-light ${headingGradient}`}>Jukebox</h1>
+          <h1 className={`text-5xl md:text-7xl font-serif font-normal ${headingGradient}`}>Jukebox</h1>
           <p className="mt-6 text-lg text-body">What I&apos;ve been listening to lately, straight from Spotify.</p>
           <div className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
         </header>
 
         <section className="mb-20 text-center sm:text-left">
-          <h2 className={`text-2xl font-light mb-8 ${headingGradient}`}>Now Playing</h2>
+          <h2 className={`text-3xl font-serif font-normal mb-8 ${headingGradient}`}>Now Playing</h2>
           <NowPlaying />
         </section>
 
         <section className="mb-20">
           {/* Centered on phones like Now Playing; the list below keeps its own alignment. */}
           <div className="text-center sm:text-left">
-            <h2 className={`text-2xl font-light mb-8 ${headingGradient}`}>My Top Tracks</h2>
+            <h2 className={`text-3xl font-serif font-normal mb-8 ${headingGradient}`}>My Top Tracks</h2>
           </div>
           {tracks?.length ? (
             // `group/track` rather than `group`: plain `.group` gets the frosted card styling in globals.css.
@@ -69,7 +69,7 @@ export default async function JukeboxPage() {
 
         <section>
           <div className="text-center sm:text-left">
-            <h2 className={`text-2xl font-light mb-8 ${headingGradient}`}>My Top Artists</h2>
+            <h2 className={`text-3xl font-serif font-normal mb-8 ${headingGradient}`}>My Top Artists</h2>
           </div>
           {artists?.length ? (
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-8">
