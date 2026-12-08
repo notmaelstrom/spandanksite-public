@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: 'All of Spandan Kottakota’s experience and projects, filterable by skill.',
 };
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 const sectionClass = 'mb-12 hover:translate-y-[-5px] transition-transform scroll-mt-24';
 
 // Every experience and project, with the skill filter. The home page shows the pinned ones and
@@ -21,7 +21,7 @@ export default function WorkPage() {
       <PcbBackground className="absolute inset-x-0 top-0 w-full h-[32rem] [mask-image:linear-gradient(to_bottom,black_calc(100%-220px),transparent)]" />
       <div className="relative max-w-4xl mx-auto">
         <header data-pcb-keepout className="text-center mb-12 md:mb-16">
-          <h1 className={`text-5xl md:text-7xl font-light ${headingGradient}`}>Experience &amp; Projects</h1>
+          <h1 className={`text-5xl md:text-7xl font-serif font-normal ${headingGradient}`}>Experience &amp; Projects</h1>
           {/* A keepout of its own: it has no text, so the title's keepout doesn't clear it. */}
           <div data-pcb-keepout="box" className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
         </header>
@@ -29,12 +29,12 @@ export default function WorkPage() {
         <SkillFilterProvider>
           {/* Skills: filters both Experience and Projects */}
           <section id="skills" data-pcb-keepout className={sectionClass}>
-            <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Skills</h2>
+            <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>Skills</h2>
             <SkillFilterBar />
           </section>
 
           <section id="experience" className={sectionClass}>
-            <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Experience</h2>
+            <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>Experience</h2>
             <FilterStatus section="experience" noun="roles" />
             <div className="space-y-5 sm:space-y-12">
               {EXPERIENCE.map(entry => (
@@ -46,7 +46,7 @@ export default function WorkPage() {
           </section>
 
           <section id="projects" className={sectionClass}>
-            <h2 className={`text-2xl font-light mb-6 ${headingGradient}`}>Projects</h2>
+            <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>Projects</h2>
             <FilterStatus section="projects" noun="projects" />
             <div className="grid grid-cols-1 gap-5 sm:gap-8">
               {PROJECTS.map(entry => (

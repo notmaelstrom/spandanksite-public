@@ -240,7 +240,7 @@ function FilterSheet({
       >
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-pill-hover" aria-hidden="true" />
         <div className="flex items-center justify-between px-6 pb-2 pt-3">
-          <h2 id={titleId} className="text-xl font-light text-primary">
+          <h2 id={titleId} className="text-xl font-serif font-normal text-primary">
             Filters
           </h2>
           {isActive(draft) && (

@@ -16,6 +16,7 @@ export default {
       colors: {
         primary: "var(--text-primary)",
         secondary: "var(--text-secondary)",
+        "heading-end": "var(--heading-end)",
         body: "var(--text-body)",
         "body-hover": "var(--text-body-hover)",
         muted: "var(--text-muted)",
@@ -26,6 +27,7 @@ export default {
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-newsreader)", "Georgia", "ui-serif", "serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
     },

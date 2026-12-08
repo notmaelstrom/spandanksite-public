@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import CustomCursor from "./components/CustomCursor";
@@ -9,6 +9,14 @@ import { SITE_URL } from "@/content/recipes";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+// Page and section titles use Newsreader (`font-serif`); body text stays Geist. Newsreader's
+// optical-size axis gives large titles finer, higher-contrast shapes automatically.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  axes: ["opsz"],
 });
 
 const geistMono = Geist_Mono({
@@ -51,7 +59,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${geistSans.variable} ${newsreader.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <Header />
         <CustomCursor />

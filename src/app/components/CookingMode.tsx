@@ -11,7 +11,7 @@ type Timer = { left: number; endsAt: number | null; done: boolean };
 type Timers = Record<number, Timer>; // Keyed by step index.
 
 const SWIPE_THRESHOLD = 50;
-const headingGradient = 'bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent';
+const headingGradient = 'bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 
 const secondsLeft = (timer: Timer, now: number) => (timer.endsAt === null ? timer.left : Math.max(0, (timer.endsAt - now) / 1000));
 
@@ -328,7 +328,7 @@ export default function CookingMode() {
       <div ref={bodyRef} className="flex-1 overflow-y-auto px-6 py-8 md:py-12">
         <div className="mx-auto max-w-3xl">
           <p className="mb-2 text-muted">{step ? `Step ${screen}` : 'Before you start'}</p>
-          <h2 id="cooking-title" className={`mb-6 inline-block text-4xl font-light md:text-5xl ${headingGradient}`}>
+          <h2 id="cooking-title" className={`mb-6 inline-block text-4xl font-serif font-normal md:text-5xl ${headingGradient}`}>
             {step ? step.title : 'Gather your ingredients'}
           </h2>
 

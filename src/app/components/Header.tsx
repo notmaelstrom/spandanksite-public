@@ -84,7 +84,7 @@ export default function Header() {
     // dark mode), so a bright photo or card behind it washed out the menu links.
     <header className={`fixed top-0 left-0 right-0 z-50 border-b border-[var(--header-border)] ${menuOpen ? 'bg-[var(--bg)] shadow-[var(--card-shadow)]' : 'backdrop-blur-md bg-[var(--header-bg)]'}`}>
       <div className="max-w-4xl mx-auto px-8 py-4 flex items-center justify-between">
-        <Link href="/" className="text-2xl font-light hover:text-accent transition-colors">SK</Link>
+        <Link href="/" className="text-2xl font-serif font-normal hover:text-accent transition-colors">SK</Link>
 
         <nav className="hidden md:flex space-x-6 lg:space-x-8" aria-label="Main">
           {navItems.map(item => (

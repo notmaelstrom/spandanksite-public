@@ -6,18 +6,21 @@ import sharp from 'sharp';
 /*
   Link preview images (Open Graph / Twitter cards), drawn at build time by each segment's
   opengraph-image.tsx. Dark theme: copper traces on the dark background, like the home page's PCB
-  board, with a copper kicker over the page title. Geist comes from src/app/fonts as static TTFs
-  (the image renderer can't read variable fonts or woff2).
+  board, with a copper kicker over the page title. The title is Newsreader, like the site's titles;
+  the rest is Geist. Both come from src/app/fonts as static TTFs (the image renderer can't read
+  variable fonts or woff2). Newsreader-72-400.ttf is the variable font fixed at weight 400 and its
+  largest optical size (72), the shapes the browser picks for big titles, subset to Latin.
 */
 
 export const ogSize = { width: 1200, height: 630 };
 
 const BG = '#191919';
 const COPPER = '#de9673';
-const TEXT = 'rgba(255, 255, 255, 0.9)';
-const MUTED = '#9ca3af';
+const TEXT = '#ece5de';
+const MUTED = '#a9a199';
 
-const font = (weight: number) => readFile(nodePath.join(process.cwd(), 'src/app/fonts', `Geist-${weight}.ttf`));
+const fontFile = (file: string) => readFile(nodePath.join(process.cwd(), 'src/app/fonts', file));
+const font = (weight: number) => fontFile(`Geist-${weight}.ttf`);
 
 // Faint traces routed at 0°/45° with a via at each end: along the right side, and only short stubs
 // at the left, top and bottom edges, so none run behind the text (which starts 110px in).
@@ -66,18 +69,40 @@ async function headshot() {
   return `data:image/jpeg;base64,${jpg.toString('base64')}`;
 }
 
+// A photo for the right side (recipes), cropped to `crop` (pixels in the original) and shown as a
+// rounded card. `src` is relative to public/.
+type OgPhoto = { src: string; crop?: { left: number; top: number; width: number; height: number } };
+
+const PHOTO_W = 520;
+const PHOTO_H = 330;
+
+async function cardPhoto({ src, crop }: OgPhoto) {
+  let img = sharp(nodePath.join(process.cwd(), 'public', src));
+  if (crop) img = img.extract(crop);
+  const jpg = await img.resize(PHOTO_W * 2, PHOTO_H * 2, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer();
+  return `data:image/jpeg;base64,${jpg.toString('base64')}`;
+}
+
 type OgOptions = {
   kicker: string; // Small copper line above the title, e.g. "Project" or "Experience".
   title: string;
   subtitle?: string;
   tags?: string[];
   photo?: boolean; // The headshot on the right (home page).
+  image?: OgPhoto; // A rounded photo card on the right (recipes).
 };
 
-export async function ogImage({ kicker, title, subtitle, tags, photo }: OgOptions) {
-  const [light, regular, photoSrc] = await Promise.all([font(300), font(400), photo ? headshot() : null]);
-  // Long titles step down so they stay within two or three lines.
-  const titleSize = photo ? 84 : title.length > 34 ? 68 : title.length > 20 ? 80 : 96;
+export async function ogImage({ kicker, title, subtitle, tags, photo, image }: OgOptions) {
+  const [light, regular, serif, photoSrc, imageSrc] = await Promise.all([
+    font(300),
+    font(400),
+    fontFile('Newsreader-72-400.ttf'),
+    photo ? headshot() : null,
+    image ? cardPhoto(image) : null,
+  ]);
+  // Long titles step down so they stay within two or three lines; next to a photo card the text
+  // column is narrow, so titles there are smaller.
+  const titleSize = image ? 76 : photo ? 84 : title.length > 34 ? 68 : title.length > 20 ? 80 : 96;
 
   return new ImageResponse(
     (
@@ -87,7 +112,7 @@ export async function ogImage({ kicker, title, subtitle, tags, photo }: OgOption
         <div style={{ display: 'flex', alignItems: 'center', width: '100%', padding: '0 110px 40px', gap: 56 }}>
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
             <div style={{ color: COPPER, fontSize: 28, fontWeight: 400, letterSpacing: 4, textTransform: 'uppercase' }}>{kicker}</div>
-            <div style={{ color: TEXT, fontSize: titleSize, fontWeight: 300, lineHeight: 1.08, marginTop: 20, letterSpacing: -1 }}>{title}</div>
+            <div style={{ color: TEXT, fontFamily: 'Newsreader', fontSize: titleSize, fontWeight: 400, lineHeight: 1.08, marginTop: 20, letterSpacing: -1 }}>{title}</div>
             {subtitle && <div style={{ color: MUTED, fontSize: 30, fontWeight: 300, marginTop: 20 }}>{subtitle}</div>}
             <div style={{ width: 120, height: 3, background: COPPER, marginTop: 32, borderRadius: 2 }} />
             {tags && (
@@ -100,6 +125,10 @@ export async function ogImage({ kicker, title, subtitle, tags, photo }: OgOption
               </div>
             )}
           </div>
+          {imageSrc && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageSrc} width={PHOTO_W} height={PHOTO_H} alt="" style={{ borderRadius: 20, border: `3px solid ${COPPER}`, objectFit: 'cover' }} />
+          )}
           {photoSrc && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={photoSrc} width={260} height={260} alt="" style={{ borderRadius: 999, border: `4px solid ${COPPER}` }} />
@@ -115,6 +144,7 @@ export async function ogImage({ kicker, title, subtitle, tags, photo }: OgOption
       fonts: [
         { name: 'Geist', data: light, weight: 300, style: 'normal' },
         { name: 'Geist', data: regular, weight: 400, style: 'normal' },
+        { name: 'Newsreader', data: serif, weight: 400, style: 'normal' },
       ],
     },
   );
