@@ -80,10 +80,12 @@ function playClick(closing: boolean) {
 
 // A short buzz on Android (and other browsers with the Vibration API). iPhones get theirs from the
 // switch overlay in the component instead (see `iosSwitch` below). Mouse devices are skipped.
+// 25–30 ms, not shorter: many Android vibration motors (most non-Pixel phones) skip pulses under
+// ~20 ms, so a 10 ms tick never registered.
 function playHaptic(closing: boolean) {
   try {
     if (!window.matchMedia('(pointer: coarse)').matches) return;
-    if (typeof navigator.vibrate === 'function') navigator.vibrate(closing ? 14 : 10);
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(closing ? 30 : 25);
   } catch {
     // No haptics: nothing to do.
   }
