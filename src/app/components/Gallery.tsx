@@ -83,7 +83,7 @@ function writeUrl(filters: Filters) {
   window.history.replaceState(null, '', url);
 }
 
-// Named Tailwind groups (group/grid, group/photo) because a bare `group` class picks up the
+// Named Tailwind group (group/photo) because a bare `group` class picks up the
 // frosted-card styles in globals.css.
 export default function Gallery({ photos }: GalleryProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -260,7 +260,7 @@ export default function Gallery({ photos }: GalleryProps) {
       <GalleryFilterBar groups={groups} filters={filters} total={photos.length} countMatching={countMatching} onChange={change} />
 
       {layouts.map(({ columns, className, cols }) => (
-        <div key={columns} className={`group/grid ${className} gap-2.5 sm:gap-4 md:gap-5`}>
+        <div key={columns} className={`gallery-grid ${className} gap-2.5 sm:gap-4 md:gap-5`}>
           {cols.map((indexes, c) => (
             <div key={c} className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-4 md:gap-5">
               {indexes.map(i => {
@@ -278,8 +278,8 @@ export default function Gallery({ photos }: GalleryProps) {
                     }}
                     // Contact-sheet hover: the photo under the mouse stays as it is while the rest
                     // soften (dimmer and less saturated), like frames on a sheet around the one
-                    // you're looking at. Mouse devices only (hoverOnlyWhenSupported).
-                    className="transition-[opacity,filter] duration-500 group-hover/grid:opacity-50 group-hover/grid:saturate-50 hover:!opacity-100 hover:!saturate-100"
+                    // you're looking at. The rule is `.gallery-grid` in globals.css.
+                    className="transition-[opacity,filter] duration-500"
                   >
                     <button
                       type="button"
