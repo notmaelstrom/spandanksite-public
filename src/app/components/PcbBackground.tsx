@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { isLowEndDevice } from './device';
 
 /*
   Faint copper traces behind the hero, drawn on a canvas. Traces are generated on a grid with
@@ -388,8 +389,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
     // Only a mouse gets the light; touch screens skip that work.
     const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     // Low-end devices: 1x pixels and fewer pulses at once, same look.
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    const lite = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+    const lite = isLowEndDevice();
     const maxPulses = lite ? 24 : 48;
     const maxWave = lite ? 60 : 400;
 
