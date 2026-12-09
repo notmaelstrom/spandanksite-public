@@ -21,8 +21,8 @@ export type Photo = {
   // How bright the photo is, in stops from middle grey, for the header's light meter (gallery
   // page only; other places that show photos, like detail pages, leave it out).
   ev?: number;
-  // The photo's dominant color (#rrggbb), for the color barcode and the lightbox's tinted backdrop
-  // (gallery page only, like `ev`).
+  // The photo's signature color (#rrggbb, see signatureColor), for the color barcode and the
+  // lightbox's tinted backdrop (gallery page only, like `ev`).
   color?: string;
 };
 
@@ -64,11 +64,46 @@ async function meterReading(image: Sharp): Promise<number> {
   return Number(Math.max(-2, Math.min(2, Math.round(ev * 3) / 3)).toFixed(2));
 }
 
-// The most common color, from sharp's histogram of a small copy. Truer to how a photo feels than the
-// average, which turns most photos into the same muddy brown.
-async function dominantColor(image: Sharp): Promise<string> {
-  const { dominant } = await image.clone().rotate().resize(48, 48, { fit: 'inside' }).stats();
-  return `#${[dominant.r, dominant.g, dominant.b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+// The photo's signature color: the most vivid color that covers a fair part of the frame, rather
+// than the most common one. The most common color (sharp's `dominant`, tried first) was gray or
+// near-black for most photos (overcast skies, concrete, night shadows), which made the color barcode
+// mostly gray; this picks the orange lights in a night shot or the blue in a hazy sky instead.
+// Pixels too dark, too bright or too gray to read as a color are skipped; the rest are bucketed
+// (8 levels per channel) and each bucket scores its pixels' saturation, so a big area of a moderate
+// color beats a few specks of a loud one. A photo with almost no color (under 3% of its pixels,
+// e.g. black and white) keeps its dominant color, so it still reads as gray.
+async function signatureColor(image: Sharp): Promise<string> {
+  const small = image.clone().rotate().resize(64, 64, { fit: 'inside' }).removeAlpha();
+  const { data, info } = await small.raw().toBuffer({ resolveWithObject: true });
+  const buckets = new Map<number, { score: number; r: number; g: number; b: number; n: number }>();
+  let colorful = 0;
+  for (let i = 0; i < data.length; i += info.channels) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const max = Math.max(r, g, b) / 255;
+    const min = Math.min(r, g, b) / 255;
+    const l = (max + min) / 2;
+    const s = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1));
+    if (l < 0.12 || l > 0.9 || s < 0.2) continue;
+    colorful++;
+    const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+    const bucket = buckets.get(key) ?? { score: 0, r: 0, g: 0, b: 0, n: 0 };
+    bucket.score += s;
+    bucket.r += r;
+    bucket.g += g;
+    bucket.b += b;
+    bucket.n++;
+    buckets.set(key, bucket);
+  }
+  const hex = (r: number, g: number, b: number) =>
+    `#${[r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  if (colorful < (info.width * info.height) * 0.03) {
+    const { dominant } = await small.stats();
+    return hex(dominant.r, dominant.g, dominant.b);
+  }
+  const best = [...buckets.values()].reduce((a, b) => (b.score > a.score ? b : a));
+  return hex(best.r / best.n, best.g / best.n, best.b / best.n);
 }
 
 const GALLERY_DIR = path.join(process.cwd(), 'public', 'gallery');
@@ -111,7 +146,7 @@ export async function getPhotos(): Promise<Photo[]> {
       const blur = await image.clone().rotate().resize(16, 16, { fit: 'inside' }).webp({ quality: 40 }).toBuffer();
       const entry = byFile.get(file);
       const ev = await meterReading(image);
-      const color = await dominantColor(image);
+      const color = await signatureColor(image);
 
       return {
         src: `/gallery/${encodeURIComponent(file)}`,
