@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import RecipePage, { recipePanel, recipePanelHeading } from '../../components/RecipePage';
 import recipe from '@/content/recipes/vegetable-lasagna.json';
 import schema from '@/content/recipes/vegetable-lasagna.schema.json';
+import nutrition from '@/content/recipes/vegetable-lasagna.nutrition.json';
 
 export const metadata: Metadata = {
   title: 'Vegetable Lasagna',
@@ -37,6 +38,7 @@ export default function VegetableLasagna() {
       slug="vegetable-lasagna"
       recipe={recipe}
       schema={schema}
+      nutrition={{ data: nutrition, servingSize: '1 piece (⅛ of the dish)' }}
       facts={['425°F oven', '9×13 dish', 'Serves 8', 'About 1 hr 20 min', 'Vegetarian']}
       batchNotes={{
         0.5: 'Half batch: use an 8×8 or 9×9 dish. Times stay the same.',

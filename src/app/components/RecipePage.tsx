@@ -3,7 +3,9 @@ import Link from 'next/link';
 import path from 'node:path';
 import sharp from 'sharp';
 import { recipeImage, SITE_URL, type Recipe } from '@/content/recipes';
+import { nutritionFacts, nutritionSchema, type NutritionData } from '@/content/nutrition';
 import CookingMode from './CookingMode';
+import NutritionFacts from './NutritionFacts';
 import { Ingredients, Method, RecipeProvider, StartCooking, type BatchNotes } from './Recipe';
 
 type RecipePageProps = {
@@ -13,6 +15,9 @@ type RecipePageProps = {
   facts: string[];
   batchNotes: BatchNotes;
   children?: React.ReactNode; // Extra panels shown between the steps and the notes.
+  // Per-serving Nutrition Facts, from src/content/recipes/<slug>.nutrition.json. Shown before the notes
+  // and added to the structured data.
+  nutrition?: { data: NutritionData; servingSize: string };
 };
 
 const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
@@ -21,12 +26,13 @@ const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-prim
 export const recipePanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4 sm:p-6 shadow-[var(--card-shadow)]';
 export const recipePanelHeading = `text-3xl font-serif font-normal mb-4 sm:mb-6 ${headingGradient}`;
 
-export default async function RecipePage({ slug, recipe, schema, facts, batchNotes, children }: RecipePageProps) {
+export default async function RecipePage({ slug, recipe, schema, facts, batchNotes, children, nutrition }: RecipePageProps) {
   const { images } = recipe;
+  const nutritionPerServing = nutrition && nutritionFacts(recipe, nutrition.data);
   // The ingredients photo is shown uncropped, so the page needs its real shape (read at build time).
   const { width = 4, height = 3 } = await sharp(path.join(process.cwd(), 'public', recipeImage(slug, images.ingredients))).metadata();
   // Structured data needs the photos' full public URLs; `<` is escaped so the JSON can't end the script tag.
-  const jsonLd = JSON.stringify(schema)
+  const jsonLd = JSON.stringify(nutritionPerServing ? { ...schema, nutrition: nutritionSchema(nutritionPerServing) } : schema)
     .replaceAll('"images/', `"${SITE_URL}${recipeImage(slug, '')}`)
     .replace(/</g, '\\u003c');
 
@@ -85,6 +91,13 @@ export default async function RecipePage({ slug, recipe, schema, facts, batchNot
               </div>
 
               {children}
+
+              {nutrition && nutritionPerServing && (
+                <div className={recipePanel}>
+                  <h2 className={recipePanelHeading}>Nutrition</h2>
+                  <NutritionFacts facts={nutritionPerServing} servingSize={nutrition.servingSize} />
+                </div>
+              )}
 
               <div className={recipePanel}>
                 <h2 className={recipePanelHeading}>Notes</h2>
