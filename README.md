@@ -31,7 +31,7 @@ What I'm listening to, live from Spotify:
 - **Top Tracks and Top Artists** from the last four weeks, refreshed hourly.
 
 ### Recipes
-Recipes I've made, with a batch-size switch that rescales every amount and a full-screen cooking mode that walks through the steps with built-in timers and keeps the screen awake.
+Recipes I've made, with a batch-size switch that rescales every amount and a full-screen cooking mode that walks through the steps with built-in timers and keeps the screen awake. Each one has an estimated Nutrition Facts label per serving.
 
 ### Design
 - Light and dark themes. The light theme borrows its cream-and-terracotta palette from the Bearded Theme Coffee Cream VS Code theme. On a first visit the site follows your device's light or dark setting; once you flip the switch yourself (a little schematic switch and LED, with a click), your choice is remembered.
