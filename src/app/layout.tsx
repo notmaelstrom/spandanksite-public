@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "./components/Header";
 import CustomCursor from "./components/CustomCursor";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL } from "@/content/recipes";
 import { THEME_COLORS } from "@/content/theme";
 
@@ -70,6 +71,7 @@ export default function RootLayout({
         <CustomCursor />
         {children}
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
