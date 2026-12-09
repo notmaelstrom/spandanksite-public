@@ -25,16 +25,16 @@ const outDir = path.join(publicDir, '_sized');
 const cacheDir = path.join(root, '.next/cache/sized-images');
 const PHOTO = /\.(jpe?g|png|webp|avif)$/i;
 const signature = await readFile(path.join(root, 'scripts/assets/signature.png'));
-// Part of every cache key: changing a width, quality, tag or the signature re-encodes everything.
-const settings = JSON.stringify([config.widths, config.signed, config.copyright, config.artist])
-  + createHash('sha1').update(signature).digest('hex');
+// Part of every cache key: changing a setting, the signature or this script re-encodes everything.
+const settings = JSON.stringify(config)
+  + createHash('sha1').update(signature).update(await readFile(new URL(import.meta.url))).digest('hex');
 const exif = { IFD0: { Copyright: config.copyright, Artist: config.artist } };
 
 // The signature for a photo of this size, as two RGBA layers: a soft dark shadow so it reads on
 // bright skies, and the white text at partial opacity over it. Sized to the photo's area, so it
 // looks the same on portrait and landscape photos; kept a little in from the corner.
 async function signatureLayers(width, height) {
-  const sigWidth = Math.round(Math.sqrt(width * height) * 0.12);
+  const sigWidth = Math.round(Math.sqrt(width * height) * config.signed.size);
   const { data: alpha, info } = await sharp(signature)
     .resize({ width: sigWidth })
     .extractChannel('alpha')
@@ -58,8 +58,8 @@ async function signatureLayers(width, height) {
   const left = width - info.width - margin;
   const top = height - info.height - margin;
   return [
-    { ...layer(blurred, 0, 0.6), left, top: top + Math.round(sigWidth / 200) },
-    { ...layer(alpha, 255, 0.85), left, top },
+    { ...layer(blurred, 0, config.signed.shadow), left, top: top + Math.round(sigWidth / 200) },
+    { ...layer(alpha, 255, config.signed.opacity), left, top },
   ];
 }
 
