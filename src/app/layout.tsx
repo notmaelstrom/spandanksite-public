@@ -5,6 +5,7 @@ import Header from "./components/Header";
 import CustomCursor from "./components/CustomCursor";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "@/content/recipes";
+import { THEME_COLORS } from "@/content/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,9 +45,13 @@ export const metadata: Metadata = {
   },
 };
 
-// Light is the default (set on <html> below); this applies a saved choice before first paint
-// so dark-mode visitors don't see a light flash.
-const themeScript = `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
+// Picks the theme before first paint so there's no flash: a choice the visitor made with the
+// toggle (saved in localStorage) wins; until they make one, follow the device's light/dark
+// setting. Light (set on <html> below) stays the fallback without JavaScript. It also adds the
+// theme-color tag (the browser bar's color on Android Chrome) for the theme it picked. The tag
+// is made here, not rendered by React: React re-renders a <meta> in <head> on hydration and left a
+// second, light-colored copy beside the one this script had changed to dark.
+const themeScript = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);var m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);m.setAttribute('content',t==='dark'?'${THEME_COLORS.dark}':'${THEME_COLORS.light}')}catch(e){}`;
 
 export default function RootLayout({
   children,
