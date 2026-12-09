@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { isPhotoMorphing } from './galleryImage';
 import { isThemeFading } from './ThemeToggle';
 
 const INTERACTIVE = 'a, button, [role="button"]';
@@ -66,7 +67,7 @@ export default function CustomCursor() {
     };
 
     const handleMouseLeave = () => {
-      if (isThemeFading()) return;
+      if (isThemeFading() || isPhotoMorphing()) return;
       hidden = true;
       cursor.classList.add('cursor--hidden');
     };
@@ -75,16 +76,19 @@ export default function CustomCursor() {
     const handleMouseOver = (e: MouseEvent) => {
       // The theme crossfade makes the pointer read as over <html> (see isThemeFading); keep the
       // hover ring as it was rather than dropping it mid-fade.
-      if (isThemeFading()) return;
+      if (isThemeFading() || isPhotoMorphing()) return;
       if (e.target instanceof HTMLIFrameElement) setInFrame(true);
       // Over a photo the ring becomes autofocus brackets that snap in, like a camera finding
       // focus. Each new photo snaps again: the two classes run the same animation under two names,
       // so swapping them restarts it without forcing a layout.
       const photo = (e.target as Element).closest?.(FOCUS) ?? null;
       if (photo !== focused) {
+        // `data-cursor-steady` (the lightbox's photo) keeps brackets that are already up instead
+        // of snapping again, so opening a photo carries the focus straight from its tile.
+        const steady = Boolean(focused && photo?.hasAttribute('data-cursor-steady'));
         focused = photo;
         cursor.classList.toggle('cursor--focus', Boolean(photo));
-        if (photo) {
+        if (photo && !steady) {
           snapA = !snapA;
           cursor.classList.toggle('cursor--snap-a', snapA);
           cursor.classList.toggle('cursor--snap-b', !snapA);

@@ -2,9 +2,12 @@
 
 import Image from 'next/image';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CAMERAS, SUBJECTS, isCamera, isSubject } from '@/content/gallery-filters';
 import type { Photo } from '../gallery/photos';
 import { GalleryFilterBar, KEYS, NONE, isActive, type Filters, type Group } from './GalleryFilters';
+import ColorBarcode from './ColorBarcode';
+import { THUMB_QUALITY, THUMB_SIZES, setPhotoMorphing } from './galleryImage';
 import Lightbox from './Lightbox';
 
 type GalleryProps = {
@@ -20,16 +23,13 @@ const LAYOUTS = [
   { columns: 3, className: 'hidden lg:flex' },
 ];
 
-// Same value in every layout so the first photo's preload is shared rather than fetched per layout.
-// `sizes` only picks which resolution to download; the layout sets the displayed size. On laptop and
-// desktop widths (3 columns, ~368px each) it asks for twice the column width, so a 1x screen gets
-// ~768px instead of ~384px and thumbnails stay sharp. Phones and tablets show two columns, so half
-// the width (phones download half-size thumbnails).
-const SIZES = '(min-width: 1280px) 736px, (min-width: 1024px) 66vw, 50vw';
+// THUMB_SIZES and THUMB_QUALITY (galleryImage.ts) are the same in every layout, so the first
+// photo's preload is shared rather than fetched per layout, and the lightbox can reuse the copy.
 
-// Above Next's default of 75: at thumbnail size AVIF's smoothing showed as softness and blocky
-// edges on laptop screens. Thumbnails are small, so the extra bytes are cheap.
-const QUALITY = 90;
+// The View Transition name the opened photo morphs under: the tile (or barcode bar) carries it in
+// the old state and the lightbox's photo frame in the new one, and the reverse on close.
+const MORPH = 'gallery-photo';
+const MORPH_WAIT_MS = 120; // cap on waiting for the lightbox's cached tile copy to decode
 
 // Masonry that keeps data order reading left to right, top to bottom: each photo goes into the
 // currently shortest column. (CSS columns would fill top to bottom, putting the newest photos
@@ -189,8 +189,74 @@ export default function Gallery({ photos }: GalleryProps) {
 
   const countMatching = (next: Filters) => photos.filter(photo => matches(photo, next)).length;
 
+  // The on-screen tile for a photo, if it's in view (tiles scrolled off can't be morphed to).
+  const tileFor = (photo: Photo) => {
+    for (const [, entry] of onScreen()) {
+      if (entry.photo !== photo) continue;
+      const button = entry.el.querySelector('button');
+      const r = button?.getBoundingClientRect();
+      if (button && r && r.bottom > 0 && r.top < window.innerHeight) return button;
+    }
+    return null;
+  };
+
+  const canMorph = () => typeof document.startViewTransition === 'function' && !reducedMotion();
+
+  // Opening grows the photo out of what was clicked (a tile or a barcode bar) into the lightbox.
+  // The new state is captured as soon as the lightbox's copy of the tile (already in the browser's
+  // cache) has decoded, capped at MORPH_WAIT_MS, so it never morphs from a blur. Waiting for the
+  // full-size photo instead (tried first, 250ms) left a visible pause between click and motion;
+  // it fills in over the tile copy when it arrives.
+  const open = (index: number, from: HTMLElement | null) => {
+    if (!from || !canMorph()) {
+      setOpenIndex(index);
+      return;
+    }
+    from.style.viewTransitionName = MORPH;
+    setPhotoMorphing(true);
+    const transition = document.startViewTransition(async () => {
+      from.style.viewTransitionName = '';
+      flushSync(() => setOpenIndex(index));
+      const thumb = document.querySelector<HTMLImageElement>('[data-lightbox-thumb]');
+      if (thumb && !thumb.complete) {
+        await Promise.race([thumb.decode().catch(() => {}), new Promise(r => setTimeout(r, MORPH_WAIT_MS))]);
+      }
+    });
+    transition.finished.finally(() => setPhotoMorphing(false));
+  };
+
+  // Closing shrinks it back into its tile when that tile is on screen (after stepping through
+  // photos it may not be), else the lightbox just fades.
+  const close = () => {
+    const photo = openIndex === null ? null : visible[openIndex];
+    if (!photo || !canMorph()) {
+      setOpenIndex(null);
+      return;
+    }
+    let target: HTMLElement | null = null;
+    setPhotoMorphing(true);
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setOpenIndex(null));
+      target = tileFor(photo);
+      if (target) target.style.viewTransitionName = MORPH;
+    });
+    transition.finished.finally(() => {
+      if (target) target.style.viewTransitionName = '';
+      setPhotoMorphing(false);
+    });
+  };
+
   return (
     <>
+      <ColorBarcode
+        photos={photos}
+        isShown={photo => matches(photo, shown)}
+        onOpen={(photo, bar) => {
+          const index = visible.indexOf(photo);
+          if (index >= 0) open(index, tileFor(photo) ?? bar);
+        }}
+      />
+
       <GalleryFilterBar groups={groups} filters={filters} total={photos.length} countMatching={countMatching} onChange={change} />
 
       {layouts.map(({ columns, className, cols }) => (
@@ -210,13 +276,16 @@ export default function Gallery({ photos }: GalleryProps) {
                         figures.delete(key);
                       };
                     }}
-                    className="transition-opacity duration-500 group-hover/grid:opacity-60 hover:!opacity-100"
+                    // Contact-sheet hover: the photo under the mouse stays as it is while the rest
+                    // soften (dimmer and less saturated), like frames on a sheet around the one
+                    // you're looking at. Mouse devices only (hoverOnlyWhenSupported).
+                    className="transition-[opacity,filter] duration-500 group-hover/grid:opacity-50 group-hover/grid:saturate-50 hover:!opacity-100 hover:!saturate-100"
                   >
                     <button
                       type="button"
                       data-cursor="focus"
                       data-ev={photo.ev}
-                      onClick={() => setOpenIndex(i)}
+                      onClick={e => open(i, e.currentTarget)}
                       className="group/photo relative block w-full overflow-hidden rounded-lg sm:rounded-xl bg-pill shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)]"
                       aria-label={`Open photo: ${photo.alt}`}
                     >
@@ -225,8 +294,8 @@ export default function Gallery({ photos }: GalleryProps) {
                         alt={photo.alt}
                         width={photo.width}
                         height={photo.height}
-                        sizes={SIZES}
-                        quality={QUALITY}
+                        sizes={THUMB_SIZES}
+                        quality={THUMB_QUALITY}
                         placeholder="blur"
                         blurDataURL={photo.blurDataURL}
                         preload={i === 0}
@@ -253,7 +322,8 @@ export default function Gallery({ photos }: GalleryProps) {
           photos={visible}
           index={openIndex}
           onIndexChange={setOpenIndex}
-          onClose={() => setOpenIndex(null)}
+          onClose={close}
+          morphName={MORPH}
         />
       )}
     </>

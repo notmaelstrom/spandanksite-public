@@ -21,6 +21,9 @@ export type Photo = {
   // How bright the photo is, in stops from middle grey, for the header's light meter (gallery
   // page only; other places that show photos, like detail pages, leave it out).
   ev?: number;
+  // The photo's dominant color (#rrggbb), for the color barcode and the lightbox's tinted backdrop
+  // (gallery page only, like `ev`).
+  color?: string;
 };
 
 type CaptionEntry = {
@@ -59,6 +62,13 @@ async function meterReading(image: Sharp): Promise<number> {
   }
   const ev = Math.log2(Math.max(sum / data.length, 1e-4) / 0.18);
   return Number(Math.max(-2, Math.min(2, Math.round(ev * 3) / 3)).toFixed(2));
+}
+
+// The most common color, from sharp's histogram of a small copy. Truer to how a photo feels than the
+// average, which turns most photos into the same muddy brown.
+async function dominantColor(image: Sharp): Promise<string> {
+  const { dominant } = await image.clone().rotate().resize(48, 48, { fit: 'inside' }).stats();
+  return `#${[dominant.r, dominant.g, dominant.b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
 const GALLERY_DIR = path.join(process.cwd(), 'public', 'gallery');
@@ -101,6 +111,7 @@ export async function getPhotos(): Promise<Photo[]> {
       const blur = await image.clone().rotate().resize(16, 16, { fit: 'inside' }).webp({ quality: 40 }).toBuffer();
       const entry = byFile.get(file);
       const ev = await meterReading(image);
+      const color = await dominantColor(image);
 
       return {
         src: `/gallery/${encodeURIComponent(file)}`,
@@ -113,6 +124,7 @@ export async function getPhotos(): Promise<Photo[]> {
         year: entry?.date?.slice(0, 4),
         subjects: entry?.subjects ?? [],
         ev,
+        color,
       };
     }),
   );

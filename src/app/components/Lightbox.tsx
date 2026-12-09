@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Photo } from '../gallery/photos';
+import { THUMB_QUALITY, THUMB_SIZES } from './galleryImage';
 
 // Full-screen photos: above Next's default of 75 so detail holds up on large screens.
 const LIGHTBOX_QUALITY = 85;
@@ -13,6 +14,8 @@ type LightboxProps = {
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
+  // View Transition name for the photo frame, so it can grow out of its tile (Gallery.tsx).
+  morphName?: string;
 };
 
 const SWIPE_THRESHOLD = 50;
@@ -22,10 +25,13 @@ const controlClass = 'rounded-full p-3 bg-white/10 hover:bg-white/20 text-white 
 // custom cursor, which would leave mouse users with no visible cursor (html has cursor: none).
 // It's portaled to <body> because the fade-in animation leaves a transform on <section>, and a
 // transformed ancestor would make `position: fixed` relative to the section instead of the viewport.
-export default function Lightbox({ photos, index, onIndexChange, onClose }: LightboxProps) {
+export default function Lightbox({ photos, index, onIndexChange, onClose, morphName }: LightboxProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  // The photo it opened on: only that one gets the tile's cached copy underneath (see below), so
+  // stepping through photos doesn't download thumbnail-size copies the grid never showed.
+  const [openedOn] = useState(() => photos[index]?.src);
 
   const count = photos.length;
   const photo = photos[index];
@@ -103,7 +109,11 @@ export default function Lightbox({ photos, index, onIndexChange, onClose }: Ligh
       role="dialog"
       aria-modal="true"
       aria-label="Photo viewer"
-      className="fixed inset-0 z-[100] flex flex-col bg-black/90 backdrop-blur-sm touch-pinch-zoom"
+      // The backdrop takes on the photo's own color: its dominant color (photos.ts) mixed into the
+      // near-black, so night shots sit on deep blue-black and sunsets on dark amber. It eases
+      // between photos as you step through.
+      style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, rgb(0 0 0 / 0.92))` : undefined }}
+      className="fixed inset-0 z-[100] flex flex-col bg-black/90 backdrop-blur-sm touch-pinch-zoom transition-[background-color] duration-500"
       onClick={closeOnBackdrop}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
@@ -119,22 +129,56 @@ export default function Lightbox({ photos, index, onIndexChange, onClose }: Ligh
         </button>
       </div>
 
-      <div className="relative flex-1 min-h-0 mx-4 sm:mx-20" onClick={closeOnBackdrop}>
-        <Image
+      {/* A size container, so the frame inside can be exactly the photo's displayed size (the
+          largest box of its shape that fits). Clicks around the frame close the viewer; the frame
+          itself is the photo, which keeps the focus-bracket cursor and grows out of its tile. */}
+      <div className="relative flex-1 min-h-0 mx-4 sm:mx-20 flex items-center justify-center [container-type:size]" onClick={closeOnBackdrop}>
+        <div
           key={photo.src}
-          src={photo.src}
-          alt={photo.alt}
-          fill
-          sizes="100vw"
-          quality={LIGHTBOX_QUALITY}
-          placeholder="blur"
-          blurDataURL={photo.blurDataURL}
-          className="object-contain"
-          preload
-        />
+          data-cursor="focus"
+          data-cursor-steady
+          className="relative"
+          style={{
+            width: `min(100cqw, calc(100cqh * ${photo.width / photo.height}))`,
+            height: `min(100cqh, calc(100cqw * ${photo.height / photo.width}))`,
+            viewTransitionName: morphName,
+          }}
+        >
+          {/* The copy the grid already downloaded (same src, sizes and quality), shown at once
+              from cache under the full-size photo, so opening never starts from a blur. */}
+          {photo.src === openedOn && (
+            <Image src={photo.src} alt="" fill sizes={THUMB_SIZES} quality={THUMB_QUALITY} placeholder="blur" blurDataURL={photo.blurDataURL} className="object-cover" aria-hidden="true" data-lightbox-thumb />
+          )}
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            sizes="100vw"
+            quality={LIGHTBOX_QUALITY}
+            placeholder={photo.src === openedOn ? 'empty' : 'blur'}
+            blurDataURL={photo.blurDataURL}
+            className="object-cover"
+            preload
+          />
+        </div>
       </div>
 
       <p className="min-h-[3.5rem] p-4 text-center text-white/80">{photo.caption}</p>
+
+      {/* Keyboard hints for mouse users; touch devices swipe and tap instead. */}
+      <div className="pointer-events-none absolute bottom-5 right-5 hidden items-center gap-3 font-mono text-[11px] text-white/45 [@media(hover:hover)_and_(pointer:fine)]:flex" aria-hidden="true">
+        {count > 1 && (
+          <span className="flex items-center gap-1.5">
+            <kbd className="lightbox-kbd">←</kbd>
+            <kbd className="lightbox-kbd">→</kbd>
+            browse
+          </span>
+        )}
+        <span className="flex items-center gap-1.5">
+          <kbd className="lightbox-kbd">esc</kbd>
+          close
+        </span>
+      </div>
 
       {count > 1 && (
         <>
