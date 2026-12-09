@@ -2,7 +2,9 @@
 // optimizer (the Hobby plan's 5,000 transformations a month ran out in Dec 2026, and every new
 // photo, width or gallery change used more). For each photo under the folders listed in
 // src/content/image-sizes.json it writes public/_sized/<folder>/<name>.<width>.webp at each listed
-// width (never wider than the photo itself). `sizedLoader` (src/app/components/sizedImage.ts) points
+// width (never wider than the photo itself). In the `signed` folders (the gallery) the grid only
+// gets the widths up to `gridMax`, and the full-screen viewer gets its own copies at `signed.widths`,
+// <name>.<width>.signed.webp, carrying the signature described below. `sizedLoader` (src/app/components/sizedImage.ts) points
 // next/image at them.
 //
 // Runs before `next dev` and `next build` (predev/prebuild), so the files are never committed:
@@ -73,10 +75,11 @@ async function photosIn(dir) {
   return files.flat();
 }
 
-// public/gallery/husky.jpg at 640 -> public/_sized/gallery/husky.640.webp. Must match sizedLoader.
-const outPath = (file, width) => {
+// public/gallery/husky.jpg at 640 -> public/_sized/gallery/husky.640.webp, or husky.1920.signed.webp
+// for a signed copy. Must match the loaders in src/app/components/sizedImage.ts.
+const outPath = (file, width, signed = false) => {
   const rel = path.relative(publicDir, file).replace(/\.[^.]+$/, '');
-  return path.join(outDir, `${rel}.${width}.webp`);
+  return path.join(outDir, `${rel}.${width}${signed ? '.signed' : ''}.webp`);
 };
 
 const exists = file => stat(file).then(() => true, () => false);
@@ -103,25 +106,33 @@ async function size(file) {
   const hash = createHash('sha1').update(input).update(settings).digest('hex').slice(0, 16);
   const folder = path.relative(publicDir, file).split(path.sep)[0];
   const signs = config.signed.dirs.includes(folder);
+  // What this photo needs: every width, or for a signed folder the grid's widths plus signed copies.
+  const quality = width => config.widths.find(w => w.width === width)?.quality ?? 85;
+  const jobs = signs
+    ? [
+        ...config.widths.filter(w => w.width <= config.signed.gridMax).map(({ width }) => ({ width, signed: false })),
+        ...config.signed.widths.map(width => ({ width, signed: true })),
+      ]
+    : config.widths.map(({ width }) => ({ width, signed: false }));
   let image;
-  for (const { width, quality } of config.widths) {
-    const target = outPath(file, width);
-    const cached = path.join(cacheDir, `${hash}.${width}.webp`);
+  for (const { width, signed } of jobs) {
+    const target = outPath(file, width, signed);
+    const cached = path.join(cacheDir, `${hash}.${width}${signed ? '.signed' : ''}.webp`);
     wanted.add(target);
     cacheUsed.add(cached);
     await mkdir(path.dirname(target), { recursive: true });
     if (!(await exists(cached))) {
       image ??= sharp(input).rotate(); // .rotate() applies the EXIF orientation before it's dropped
       const resized = image.clone().resize({ width, withoutEnlargement: true });
-      if (signs && width >= config.signed.minWidth) {
+      if (signed) {
         const { data, info } = await resized.raw().toBuffer({ resolveWithObject: true });
         await sharp(data, { raw: info })
           .composite(await signatureLayers(info.width, info.height))
-          .webp({ quality })
+          .webp({ quality: quality(width) })
           .withExif(exif)
           .toFile(cached);
       } else {
-        await resized.webp({ quality }).withExif(exif).toFile(cached);
+        await resized.webp({ quality: quality(width) }).withExif(exif).toFile(cached);
       }
       encoded++;
     } else {
