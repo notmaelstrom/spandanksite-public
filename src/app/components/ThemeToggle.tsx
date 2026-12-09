@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { setThemeColor } from '@/content/theme';
 
 /*
   The theme button, drawn as a tiny schematic: a switch (SPST) wired to an LED. Light mode closes
@@ -101,6 +102,22 @@ export default function ThemeToggle() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read after hydration, which renders 'light' like the server
     setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
     setTouch(window.matchMedia('(pointer: coarse)').matches);
+    // Until the visitor picks a theme themselves, keep following the device if it switches
+    // (e.g. automatic dark mode at sunset). Silent: no click, haptic or crossfade.
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const follow = () => {
+      try {
+        if (localStorage.getItem('theme')) return;
+      } catch {
+        // No storage: there's no saved choice to respect, so follow the device.
+      }
+      const next = scheme.matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      setThemeColor(next);
+      setTheme(next);
+    };
+    scheme.addEventListener('change', follow);
+    return () => scheme.removeEventListener('change', follow);
   }, []);
 
   const toggleTheme = () => {
@@ -120,6 +137,7 @@ export default function ThemeToggle() {
     const apply = () => {
       root.classList.add('theme-switching');
       root.setAttribute('data-theme', newTheme);
+      setThemeColor(newTheme);
       flushSync(() => setTheme(newTheme));
     };
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
