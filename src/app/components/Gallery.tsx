@@ -215,6 +215,7 @@ export default function Gallery({ photos }: GalleryProps) {
                     <button
                       type="button"
                       data-cursor="focus"
+                      data-ev={photo.ev}
                       onClick={() => setOpenIndex(i)}
                       className="group/photo relative block w-full overflow-hidden rounded-lg sm:rounded-xl bg-pill shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)]"
                       aria-label={`Open photo: ${photo.alt}`}

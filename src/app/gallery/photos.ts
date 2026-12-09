@@ -3,7 +3,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import exifReader from 'exif-reader';
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 import captions from '@/content/gallery.json';
 import { cameraOf, type CameraId, type SubjectId } from '@/content/gallery-filters';
 
@@ -18,6 +18,9 @@ export type Photo = {
   camera?: CameraId;
   year?: string;
   subjects?: SubjectId[];
+  // How bright the photo is, in stops from middle grey, for the header's light meter (gallery
+  // page only; other places that show photos, like detail pages, leave it out).
+  ev?: number;
 };
 
 type CaptionEntry = {
@@ -42,6 +45,20 @@ function cameraFromExif(exif: Buffer | undefined): CameraId | undefined {
   } catch {
     return undefined;
   }
+}
+
+// A rough average meter reading: the photo's mean brightness in linear light against 18% middle
+// grey, in stops, rounded to thirds like a camera's scale and clamped to its ±2 range. Read from a
+// 32px greyscale copy, so it costs about as much as the blur placeholder.
+async function meterReading(image: Sharp): Promise<number> {
+  const { data } = await image.clone().rotate().resize(32, 32, { fit: 'inside' }).greyscale().raw().toBuffer({ resolveWithObject: true });
+  let sum = 0;
+  for (const v of data) {
+    const c = v / 255;
+    sum += c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }
+  const ev = Math.log2(Math.max(sum / data.length, 1e-4) / 0.18);
+  return Number(Math.max(-2, Math.min(2, Math.round(ev * 3) / 3)).toFixed(2));
 }
 
 const GALLERY_DIR = path.join(process.cwd(), 'public', 'gallery');
@@ -83,6 +100,7 @@ export async function getPhotos(): Promise<Photo[]> {
       const { width, height } = metadata.autoOrient;
       const blur = await image.clone().rotate().resize(16, 16, { fit: 'inside' }).webp({ quality: 40 }).toBuffer();
       const entry = byFile.get(file);
+      const ev = await meterReading(image);
 
       return {
         src: `/gallery/${encodeURIComponent(file)}`,
@@ -94,6 +112,7 @@ export async function getPhotos(): Promise<Photo[]> {
         camera: entry?.camera ?? cameraFromExif(metadata.exif),
         year: entry?.date?.slice(0, 4),
         subjects: entry?.subjects ?? [],
+        ev,
       };
     }),
   );
