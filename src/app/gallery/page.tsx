@@ -34,7 +34,9 @@ export default async function GalleryPage() {
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-6xl mx-auto">
-        <header className="text-center mb-7 md:mb-8">
+        {/* mb-4: with the caption's line box that leaves 20px down to the film strip, the same as from
+            the meter down to the caption, so the three are evenly spaced. */}
+        <header className="text-center mb-4">
           <h1 className={`text-5xl md:text-7xl font-serif font-normal ${headingGradient}`}>Gallery</h1>
           <LightMeter />
           {photos.length > 0 && (

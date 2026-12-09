@@ -9,6 +9,7 @@ import { GalleryFilterBar, KEYS, NONE, isActive, type Filters, type Group } from
 import ColorBarcode from './ColorBarcode';
 import { THUMB_QUALITY, THUMB_SIZES, setPhotoMorphing } from './galleryImage';
 import Lightbox from './Lightbox';
+import { setMeterRest } from './LightMeter';
 
 type GalleryProps = {
   photos: Photo[];
@@ -125,6 +126,14 @@ export default function Gallery({ photos }: GalleryProps) {
   }, [years]);
 
   useEffect(() => () => clearTimeout(pending.current), []);
+
+  // The light meter reads the filtered set: it rests on the average reading of the photos shown
+  // (in stops, rounded to thirds like the scale), or 0 with no filter.
+  useEffect(() => {
+    const evs = visible.flatMap(photo => (photo.ev === undefined ? [] : [photo.ev]));
+    const average = isActive(shown) && evs.length ? evs.reduce((a, b) => a + b, 0) / evs.length : 0;
+    setMeterRest(Math.max(-2, Math.min(2, Math.round(average * 3) / 3)));
+  }, [visible, shown]);
 
   // Only the layout on screen (the other is display: none) is measured or animated.
   const onScreen = () => [...figures].filter(([, { el }]) => el.getClientRects().length > 0);

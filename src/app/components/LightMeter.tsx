@@ -6,7 +6,8 @@ import { useEffect, useRef } from 'react';
   The gallery title's underline, drawn as a camera's exposure scale (-2 … 0 … +2 in third stops).
   It meters the photos: hovering one swings the marker to that photo's reading (`data-ev`, worked
   out at build time in gallery/photos.ts), so night shots read under and bright skies over; off the
-  photos it settles back to 0. On load it wakes up like a needle meter: it swings up from -2,
+  photos it settles back to its rest reading: 0, or with a gallery filter on, the average of the
+  photos that filter leaves (setMeterRest). On load it wakes up like a needle meter: it swings up from -2,
   overshoots, and wobbles back and forth a few times, each swing smaller, before settling on 0
   (a CSS animation, `.is-waking`, so it runs before JavaScript loads and not at all with reduced
   motion).
@@ -15,6 +16,14 @@ import { useEffect, useRef } from 'react';
   changes, and the marker moves by a transitioned transform (compositor only). No loops, no layout
   reads. Touch devices just see the settle on load.
 */
+
+// The reading the marker rests on off the photos: 0 normally, or the average of the photos a
+// gallery filter leaves (Gallery.tsx calls this when the filters change), so choosing Night
+// swings it well under and Sky over. A window event keeps the two components decoupled.
+const REST_EVENT = 'light-meter-rest';
+export function setMeterRest(ev: number) {
+  window.dispatchEvent(new CustomEvent<number>(REST_EVENT, { detail: ev }));
+}
 
 const SETTLE_MS = 350; // wait before returning to 0, so crossing the gap between photos doesn't flick it back
 
@@ -28,6 +37,8 @@ export default function LightMeter() {
     const el = scale.current;
     if (!el) return;
     let reading = 0;
+    let rest = 0;
+    let onPhoto = false;
     let settle: ReturnType<typeof setTimeout> | undefined;
     const set = (ev: number) => {
       if (ev === reading) return;
@@ -42,23 +53,31 @@ export default function LightMeter() {
 
     const onOver = (e: MouseEvent) => {
       const photo = (e.target as Element).closest?.('[data-ev]');
+      onPhoto = Boolean(photo);
       if (photo) {
         clearTimeout(settle);
         settle = undefined;
         set(Number((photo as HTMLElement).dataset.ev) || 0);
-      } else if (reading !== 0 && settle === undefined) {
+      } else if (reading !== rest && settle === undefined) {
         settle = setTimeout(() => {
           settle = undefined;
-          set(0);
+          set(rest);
         }, SETTLE_MS);
       }
     };
     document.addEventListener('mouseover', onOver);
 
+    const onRest = (e: Event) => {
+      rest = (e as CustomEvent<number>).detail;
+      if (!onPhoto) set(rest);
+    };
+    window.addEventListener(REST_EVENT, onRest);
+
     return () => {
       track?.removeEventListener('animationend', awake);
       clearTimeout(settle);
       document.removeEventListener('mouseover', onOver);
+      window.removeEventListener(REST_EVENT, onRest);
     };
   }, []);
 

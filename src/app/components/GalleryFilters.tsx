@@ -27,12 +27,21 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 // fills with the accent. Options that would leave no photos are dimmed and disabled. Smaller on
 // tablets (13px text, tighter padding and gaps) so Subject, the longest group, fits on one line at
 // 768px; full size from xl.
-const pillBase = 'shrink-0 rounded-full transition-colors whitespace-nowrap';
+//
+// Camera touches on top of that (globals.css, `.filter-pill`): the selected pill gets the autofocus
+// brackets the cursor shows over photos, snapping in when chosen ("focus locked" on that choice);
+// counts read like a camera's frame counter, `[32]`; group labels use the film caption's copper
+// monospace capitals; and years are printed like the date stamp old film cameras burned into the
+// corner of a photo, `'24`.
+const pillBase = 'filter-pill relative shrink-0 rounded-full transition-colors whitespace-nowrap';
 const pillSize = 'px-2.5 py-1.5 text-[13px] lg:px-3 lg:text-sm xl:px-4 xl:py-2 xl:text-base';
 const pillIdle = 'bg-pill text-pill-text hover:bg-pill-hover';
 const pillActive = 'bg-accent text-[var(--bg)]';
 const pillEmpty = 'bg-pill text-pill-text opacity-40';
-const groupLabel = 'shrink-0 text-xs uppercase tracking-[0.15em] lg:tracking-[0.2em] text-muted';
+const groupLabel = 'filter-label shrink-0';
+
+// Years as a film camera's date stamp ('24); everything else as written.
+const shortLabel = (key: FilterKey, label: string) => (key === 'year' ? `'${label.slice(-2)}` : label);
 
 type BarProps = {
   groups: Group[];
@@ -66,12 +75,11 @@ function Pills({
         disabled={empty}
         // Choosing the selected option again clears that filter.
         onClick={() => onChange({ ...filters, [key]: active ? null : id })}
-        className={`${pillBase} ${pillSize} ${active ? pillActive : empty ? pillEmpty : pillIdle}`}
+        aria-label={`${label}, ${count} photos`}
+        className={`${pillBase} ${pillSize} ${active ? `${pillActive} is-locked` : empty ? pillEmpty : pillIdle}`}
       >
-        {label}{' '}
-        <span className={active ? '' : 'text-muted'} aria-label={`, ${count} photos`}>
-          {count}
-        </span>
+        <span className={key === 'year' ? 'filter-pill__stamp' : undefined}>{shortLabel(key, label)}</span>{' '}
+        <span className={`filter-pill__count${active ? '' : ' text-muted'}`}>[{count}]</span>
       </button>
     );
   });
@@ -98,13 +106,15 @@ function Status({ filters, total, countMatching, onChange }: Omit<BarProps, 'gro
 function Rows(props: BarProps) {
   const { groups, filters, countMatching, onChange } = props;
   return (
-    <div className="hidden md:block space-y-3 xl:space-y-4">
+    <div className="hidden md:block space-y-1.5 xl:space-y-2.5">
       {groups.map(group => (
         <div
           key={group.key}
           role="group"
           aria-label={group.label}
-          className="flex flex-nowrap items-center justify-[safe_center] gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-2 xl:gap-3"
+          // py-1.5 px-1.5: room for the selected pill's brackets, which sit outside it and would
+          // otherwise be clipped by the scroll box.
+          className="flex flex-nowrap items-center justify-[safe_center] gap-1.5 overflow-x-auto px-1.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-2 xl:gap-3"
         >
           <span className={`${groupLabel} mr-1`}>{group.label}</span>
           <Pills group={group} filters={filters} countMatching={countMatching} onChange={onChange} />
@@ -124,7 +134,7 @@ function PhoneBar(props: BarProps) {
   const [draft, setDraft] = useState(filters);
   const chosen = groups.flatMap(group => {
     const option = group.options.find(o => o.id === filters[group.key]);
-    return option ? [{ key: group.key, label: option.label }] : [];
+    return option ? [{ key: group.key, label: shortLabel(group.key, option.label), full: option.label }] : [];
   });
 
   const openSheet = () => {
@@ -151,12 +161,12 @@ function PhoneBar(props: BarProps) {
           Filters
           {chosen.length > 0 && <span className="text-muted">{chosen.length}</span>}
         </button>
-        {chosen.map(({ key, label }) => (
+        {chosen.map(({ key, label, full }) => (
           <button
             key={key}
             type="button"
             onClick={() => onChange({ ...filters, [key]: null })}
-            aria-label={`Remove filter ${label}`}
+            aria-label={`Remove filter ${full}`}
             className={chipClass}
           >
             {label}
@@ -253,7 +263,7 @@ function FilterSheet({
           {groups.map(group => (
             <div key={group.key} role="group" aria-label={group.label}>
               <p className={`${groupLabel} mb-2.5`}>{group.label}</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5 p-1">
                 <Pills group={group} filters={draft} countMatching={countMatching} onChange={onDraft} />
               </div>
             </div>
