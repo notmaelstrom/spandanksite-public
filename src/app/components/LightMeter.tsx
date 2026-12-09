@@ -6,8 +6,7 @@ import { useEffect, useRef } from 'react';
   The gallery title's underline, drawn as a camera's exposure scale (-2 … 0 … +2 in third stops).
   It meters the photos: hovering one swings the marker to that photo's reading (`data-ev`, worked
   out at build time in gallery/photos.ts), so night shots read under and bright skies over; off the
-  photos it settles back to 0. On load it sweeps up from -2, in time with the title's focus pull,
-  like a meter waking up.
+  photos it settles back to 0. On load it sweeps up from -2, like a meter waking up.
 
   Cheap: one delegated mouseover listener that writes a custom property only when the reading
   changes, and the marker moves by a transitioned transform (compositor only). No loops, no layout
