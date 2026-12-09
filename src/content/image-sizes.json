@@ -26,7 +26,12 @@
     "dirs": [
       "gallery"
     ],
-    "minWidth": 1920,
+    "gridMax": 1280,
+    "widths": [
+      1280,
+      1920,
+      2500
+    ],
     "size": 0.15,
     "opacity": 0.85,
     "shadow": 0.6

@@ -146,14 +146,14 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
           {/* The copy the grid already downloaded (same src and sizes), shown at once
               from cache under the full-size photo, so opening never starts from a blur. */}
           {photo.src === openedOn && (
-            <Image src={photo.src} alt="" fill sizes={THUMB_SIZES} thumb placeholder="blur" blurDataURL={photo.blurDataURL} className="object-cover" aria-hidden="true" data-lightbox-thumb />
+            <Image src={photo.src} alt="" fill sizes={THUMB_SIZES} variant="thumb" placeholder="blur" blurDataURL={photo.blurDataURL} className="object-cover" aria-hidden="true" data-lightbox-thumb />
           )}
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
             sizes="100vw"
-           
+            variant="full"
             placeholder={photo.src === openedOn ? 'empty' : 'blur'}
             blurDataURL={photo.blurDataURL}
             className="object-cover"
@@ -207,7 +207,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
       {/* Preload the neighbors so arrow keys and swipes feel instant. */}
       <div className="hidden" aria-hidden="true">
         {neighbors.map(neighbor => (
-          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" preload />
+          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" variant="full" preload />
         ))}
       </div>
     </div>,
