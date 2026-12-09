@@ -146,7 +146,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
           {/* The copy the grid already downloaded (same src and sizes), shown at once
               from cache under the full-size photo, so opening never starts from a blur. */}
           {photo.src === openedOn && (
-            <Image src={photo.src} alt="" fill sizes={THUMB_SIZES} placeholder="blur" blurDataURL={photo.blurDataURL} className="object-cover" aria-hidden="true" data-lightbox-thumb />
+            <Image src={photo.src} alt="" fill sizes={THUMB_SIZES} thumb placeholder="blur" blurDataURL={photo.blurDataURL} className="object-cover" aria-hidden="true" data-lightbox-thumb />
           )}
           <Image
             src={photo.src}

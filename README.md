@@ -23,7 +23,7 @@ My photography in a masonry grid, newest first, with the page themed around a ca
 - **Filters:** by subject, camera and year, styled like camera readouts (focus brackets on the selected choice, frame-counter counts, years as a film camera's date stamp). On phones they live in a bottom sheet.
 - **Viewing:** over a photo the cursor becomes autofocus brackets. Opening one grows it out of its spot in the grid into a full-screen viewer tinted with the photo's own color, and closing shrinks it back.
 
-Before a photo is committed, a script strips its location, timestamps and other private metadata and resizes it. Only the camera and lens info is kept. Each build then makes the sizes the site serves (640 to 2500 px WebP), so phones get small files and photos never go through Vercel's image optimizer and its monthly limit.
+Before a photo is committed, a script strips its location, timestamps and other private metadata and resizes it. Only the camera and lens info is kept. Each build then makes the sizes the site serves (640 to 2500 px WebP), so phones get small files and photos never go through Vercel's image optimizer and its monthly limit. The full-screen versions carry a small "© Spandan Kottakota" in the corner and a copyright tag, while the grid stays clean.
 
 ### Jukebox
 What I'm listening to, live from Spotify:

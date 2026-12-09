@@ -24,8 +24,44 @@ const publicDir = path.join(root, 'public');
 const outDir = path.join(publicDir, '_sized');
 const cacheDir = path.join(root, '.next/cache/sized-images');
 const PHOTO = /\.(jpe?g|png|webp|avif)$/i;
-// Part of every cache key: changing a width or quality re-encodes everything.
-const settings = JSON.stringify(config.widths);
+const signature = await readFile(path.join(root, 'scripts/assets/signature.png'));
+// Part of every cache key: changing a width, quality, tag or the signature re-encodes everything.
+const settings = JSON.stringify([config.widths, config.signed, config.copyright, config.artist])
+  + createHash('sha1').update(signature).digest('hex');
+const exif = { IFD0: { Copyright: config.copyright, Artist: config.artist } };
+
+// The signature for a photo of this size, as two RGBA layers: a soft dark shadow so it reads on
+// bright skies, and the white text at partial opacity over it. Sized to the photo's area, so it
+// looks the same on portrait and landscape photos; kept a little in from the corner.
+async function signatureLayers(width, height) {
+  const sigWidth = Math.round(Math.sqrt(width * height) * 0.12);
+  const { data: alpha, info } = await sharp(signature)
+    .resize({ width: sigWidth })
+    .extractChannel('alpha')
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const blurred = await sharp(alpha, { raw: { width: info.width, height: info.height, channels: 1 } })
+    .blur(Math.max(1, sigWidth / 120))
+    .extractChannel(0)
+    .raw()
+    .toBuffer();
+  const pixels = info.width * info.height;
+  const layer = (source, value, opacity) => {
+    const rgba = Buffer.alloc(pixels * 4);
+    for (let i = 0; i < pixels; i++) {
+      rgba.fill(value, i * 4, i * 4 + 3);
+      rgba[i * 4 + 3] = Math.round(source[i] * opacity);
+    }
+    return { input: rgba, raw: { width: info.width, height: info.height, channels: 4 } };
+  };
+  const margin = Math.round(Math.min(width, height) * 0.025);
+  const left = width - info.width - margin;
+  const top = height - info.height - margin;
+  return [
+    { ...layer(blurred, 0, 0.45), left, top: top + Math.round(sigWidth / 200) },
+    { ...layer(alpha, 255, 0.7), left, top },
+  ];
+}
 
 async function photosIn(dir) {
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
@@ -65,6 +101,8 @@ const started = Date.now();
 async function size(file) {
   const input = await readFile(file);
   const hash = createHash('sha1').update(input).update(settings).digest('hex').slice(0, 16);
+  const folder = path.relative(publicDir, file).split(path.sep)[0];
+  const signs = config.signed.dirs.includes(folder);
   let image;
   for (const { width, quality } of config.widths) {
     const target = outPath(file, width);
@@ -74,7 +112,17 @@ async function size(file) {
     await mkdir(path.dirname(target), { recursive: true });
     if (!(await exists(cached))) {
       image ??= sharp(input).rotate(); // .rotate() applies the EXIF orientation before it's dropped
-      await image.clone().resize({ width, withoutEnlargement: true }).webp({ quality }).toFile(cached);
+      const resized = image.clone().resize({ width, withoutEnlargement: true });
+      if (signs && width >= config.signed.minWidth) {
+        const { data, info } = await resized.raw().toBuffer({ resolveWithObject: true });
+        await sharp(data, { raw: info })
+          .composite(await signatureLayers(info.width, info.height))
+          .webp({ quality })
+          .withExif(exif)
+          .toFile(cached);
+      } else {
+        await resized.webp({ quality }).withExif(exif).toFile(cached);
+      }
       encoded++;
     } else {
       reused++;

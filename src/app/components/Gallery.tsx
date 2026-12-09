@@ -344,6 +344,7 @@ export default function Gallery({ photos }: GalleryProps) {
                         width={photo.width}
                         height={photo.height}
                         sizes={THUMB_SIZES}
+                        thumb
                         placeholder="blur"
                         blurDataURL={photo.blurDataURL}
                         preload={i === 0}
