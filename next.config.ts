@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
     // agent-rules block, pointing agents to Next's bundled docs, is kept.)
     agentUpgrade: false,
   },
+  // Pages that read photos at build time (the gallery, recipe and detail pages, through sharp and
+  // fs) made file tracing copy all of public/ into every server function. Functions never read them
+  // at request time (public/ is served from the CDN, and every page is prerendered), and with the
+  // photo sizes added one function passed Vercel's 250 MB limit. The build's cache stays out too.
+  outputFileTracingExcludes: {
+    "*": ["public/**/*", ".next/cache/**/*"],
+  },
   images: {
     // The site's own photos don't use the image optimizer: scripts/sized-images.mjs makes their
     // sizes at build time and SizedImage serves them (Vercel's Hobby plan includes 5,000
