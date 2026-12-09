@@ -2,37 +2,50 @@
 
 My personal website: **[spandan.kottakota.com](https://spandan.kottakota.com)**
 
-I'm Spandan Kottakota, an Electrical Engineering student at UC San Diego (Class of 2027). I work on embedded systems, digital design (Verilog, FPGAs, ASICs) and PCB design. This site collects my experience, projects, photography and what I'm listening to.
+I'm Spandan Kottakota, an Electrical Engineering student at UC San Diego (Class of 2027). I work on embedded systems, digital design (Verilog, FPGAs, ASICs) and PCB design. This site collects my experience, projects, photography, recipes and what I'm listening to.
 
 ## What's on the site
 
 ### Home
-A single page with an About section, my Experience, my Projects and contact links. Each experience and project card opens its own page with more detail and the technologies used.
+An About section, a few pinned Experience and Projects cards, and contact links, over a faint copper circuit board whose traces light up near the mouse and carry the occasional pulse. Clicking my headshot three times sets off an easter egg.
+
+### Experience & Projects
+Every card on one page, with a Skills filter (RTL design, FPGAs, embedded systems and so on) that narrows both lists and keeps the choice in the link, so a filtered view can be shared. Each card opens its own page with more detail, the technologies used and, for some, the slides or demo video.
 
 - **Experience:** Engineering Team Lead on a General Atomics–sponsored capstone building an autonomous magnetic-mapping rover (ongoing); undergraduate research on a Lorenz Attractor FPGA/VGA design and a 4-bit stochastic multiplier ASIC; Spartan Racing Formula SAE; a programming internship at CallHealth.
-- **Projects:** RetroMP3 (ESP32 MP3 player), AirAmp (Bluetooth speaker amplifier), To-Go Bot (autonomous delivery robot navigation) and News Network (Android news app).
+- **Projects:** RetroMP3 (ESP32 MP3 player), a RISC-V SoC on an FPGA verified with UVM (ongoing), a Room-Aware Music Controller (TinyML on an ESP32-S3), AirAmp (Bluetooth speaker amplifier), a multi-rail buck power supply for Texas Instruments, To-Go Bot (autonomous delivery robot navigation) and News Network (Android news app).
 
 ### Gallery
-My photography in a masonry grid, newest first, with a full-screen viewer. Before a photo is committed, a script strips its location, timestamps and other private metadata and resizes it. Only the camera and lens info is kept.
+My photography in a masonry grid, newest first, with the page themed around a camera:
+
+- **Light meter:** the line under the title is an exposure scale that wakes up with a little needle dance, then meters whatever photo you hover (night shots read under, bright skies over) and the average of whatever you've filtered to.
+- **Film strip:** a caption with the frame count, years and cameras, and a strip of film with one colored frame per photo, in each photo's signature color. Click a frame to open that photo.
+- **Filters:** by subject, camera and year, styled like camera readouts (focus brackets on the selected choice, frame-counter counts, years as a film camera's date stamp). On phones they live in a bottom sheet.
+- **Viewing:** over a photo the cursor becomes autofocus brackets. Opening one grows it out of its spot in the grid into a full-screen viewer tinted with the photo's own color, and closing shrinks it back.
+
+Before a photo is committed, a script strips its location, timestamps and other private metadata and resizes it. Only the camera and lens info is kept.
 
 ### Jukebox
 What I'm listening to, live from Spotify:
 - **Now Playing:** a record with the album art that spins while I'm listening and shows the last played song when I'm not.
 - **Top Tracks and Top Artists** from the last four weeks, refreshed hourly.
 
+### Recipes
+Recipes I've made, with a batch-size switch that rescales every amount and a full-screen cooking mode that walks through the steps with built-in timers and keeps the screen awake.
+
 ### Design
-- Light and dark themes. The light theme is the default and borrows its cream-and-terracotta palette from the Bearded Theme Coffee Cream VS Code theme. Your choice is remembered.
+- Light and dark themes. The light theme borrows its cream-and-terracotta palette from the Bearded Theme Coffee Cream VS Code theme. On a first visit the site follows your device's light or dark setting; once you flip the switch yourself (a little schematic switch and LED, with a click), your choice is remembered.
 - A custom cursor on mouse devices.
-- Works at phone widths, keeps text contrast at WCAG AA, and respects reduced-motion settings.
+- Works at phone widths, keeps text contrast at WCAG AA, respects reduced-motion settings, and keeps its animations light enough for slow machines.
+- Link previews with their own images for every page.
 
 ## Planned
 
-- Filtering the gallery by camera
-- Upgrading to Next.js 16
+- Showing each photo's camera settings (shutter speed, aperture, ISO, lens) in the gallery viewer
 
 ## Built with
 
-Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS, deployed on Vercel. Photos are processed with `sharp`, and the Jukebox uses the Spotify Web API.
+Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS, deployed on Vercel. Photos are processed with `sharp`, and the Jukebox uses the Spotify Web API.
 
 ## Running locally
 
@@ -41,4 +54,4 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-The Jukebox needs Spotify credentials in `.env.local` (run `npm run spotify-auth -- <client id> <client secret>` once). Without them it shows a fallback message and the rest of the site works normally. See [CLAUDE.md](CLAUDE.md) for the full development notes.
+The Jukebox needs Spotify credentials in `.env.local` (run `npm run spotify-auth -- <client id> <client secret>` once). Without them it shows a fallback message and the rest of the site works normally. See [AGENTS.md](AGENTS.md) (or [CLAUDE.md](CLAUDE.md)) for the full development notes.
