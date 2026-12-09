@@ -58,8 +58,8 @@ async function signatureLayers(width, height) {
   const left = width - info.width - margin;
   const top = height - info.height - margin;
   return [
-    { ...layer(blurred, 0, 0.45), left, top: top + Math.round(sigWidth / 200) },
-    { ...layer(alpha, 255, 0.7), left, top },
+    { ...layer(blurred, 0, 0.6), left, top: top + Math.round(sigWidth / 200) },
+    { ...layer(alpha, 255, 0.85), left, top },
   ];
 }
 
