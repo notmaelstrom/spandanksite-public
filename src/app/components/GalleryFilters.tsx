@@ -105,8 +105,10 @@ function Status({ filters, total, countMatching, onChange }: Omit<BarProps, 'gro
 // doesn't at the left edge, so its overflow scrolls instead of being cut off on both sides.
 function Rows(props: BarProps) {
   const { groups, filters, countMatching, onChange } = props;
+  // The rows' own py-1.5 (room for the brackets) adds 12px between them, so with no space-y the
+  // gap is the original 12px, and with xl:space-y-1 the original 16px.
   return (
-    <div className="hidden md:block space-y-1.5 xl:space-y-2.5">
+    <div className="hidden md:block xl:space-y-1">
       {groups.map(group => (
         <div
           key={group.key}
@@ -120,7 +122,11 @@ function Rows(props: BarProps) {
           <Pills group={group} filters={filters} countMatching={countMatching} onChange={onChange} />
         </div>
       ))}
-      <Status {...props} />
+      {/* pt-1.5: with the last row's bottom padding (and xl's space-y-1), the original 12px
+          (16px at xl) above it. Padding, not margin: space-y's own margin would override mt-*. */}
+      <div className="pt-1.5">
+        <Status {...props} />
+      </div>
     </div>
   );
 }

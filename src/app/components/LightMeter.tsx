@@ -46,10 +46,15 @@ export default function LightMeter() {
       el.style.setProperty('--ev', String(ev));
     };
 
-    // Once the wake-up dance ends, hand the marker to --ev and its transition.
+    // Once the wake-up dance ends, hand the marker to --ev and its transition. The dance is CSS, so
+    // on a slow load it can finish before this runs; listening for animationend then would wait
+    // forever and leave the marker pinned at 0 by the animation's fill. Asking the animation itself
+    // covers both cases (and reduced motion, where there's no animation at all).
     const track = el.querySelector('.light-meter__track');
     const awake = () => el.classList.remove('is-waking');
-    track?.addEventListener('animationend', awake, { once: true });
+    const dance = track?.getAnimations().find(a => (a as CSSAnimation).animationName === 'meter-wake');
+    if (!dance || dance.playState === 'finished') awake();
+    else dance.finished.then(awake, awake);
 
     const onOver = (e: MouseEvent) => {
       const photo = (e.target as Element).closest?.('[data-ev]');
@@ -74,7 +79,6 @@ export default function LightMeter() {
     window.addEventListener(REST_EVENT, onRest);
 
     return () => {
-      track?.removeEventListener('animationend', awake);
       clearTimeout(settle);
       document.removeEventListener('mouseover', onOver);
       window.removeEventListener(REST_EVENT, onRest);

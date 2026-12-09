@@ -8,6 +8,7 @@ import type { Photo } from '../gallery/photos';
 import { GalleryFilterBar, KEYS, NONE, isActive, type Filters, type Group } from './GalleryFilters';
 import ColorBarcode from './ColorBarcode';
 import { THUMB_QUALITY, THUMB_SIZES, setPhotoMorphing } from './galleryImage';
+import { isLowEndDevice } from './device';
 import Lightbox from './Lightbox';
 import { setMeterRest } from './LightMeter';
 
@@ -126,6 +127,14 @@ export default function Gallery({ photos }: GalleryProps) {
   }, [years]);
 
   useEffect(() => () => clearTimeout(pending.current), []);
+
+  // Low-end devices get the contact-sheet hover without the desaturation (globals.css): a filter on
+  // every photo is the heaviest effect on the page, while the dimming alone is nearly free.
+  useEffect(() => {
+    if (!isLowEndDevice()) return;
+    document.documentElement.classList.add('low-end-device');
+    return () => document.documentElement.classList.remove('low-end-device');
+  }, []);
 
   // The light meter reads the filtered set: it rests on the average reading of the photos shown
   // (in stops, rounded to thirds like the scale), or 0 with no filter.

@@ -109,11 +109,13 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
       role="dialog"
       aria-modal="true"
       aria-label="Photo viewer"
-      // The backdrop takes on the photo's own color: its dominant color (photos.ts) mixed into the
-      // near-black, so night shots sit on deep blue-black and sunsets on dark amber. It eases
-      // between photos as you step through.
+      // The backdrop takes on the photo's own color: its signature color (photos.ts) mixed into the
+      // near-black, so night shots sit on the warm glow of their lights and sunsets on dark amber.
+      // It eases between photos as you step through. No backdrop blur: behind a 92% backdrop it
+      // couldn't be seen, but it was a full-screen filter the GPU redrew every frame of the
+      // grow-out and the color fade.
       style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, rgb(0 0 0 / 0.92))` : undefined }}
-      className="fixed inset-0 z-[100] flex flex-col bg-black/90 backdrop-blur-sm touch-pinch-zoom transition-[background-color] duration-500"
+      className="fixed inset-0 z-[100] flex flex-col bg-black/90 touch-pinch-zoom transition-[background-color] duration-500"
       onClick={closeOnBackdrop}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}

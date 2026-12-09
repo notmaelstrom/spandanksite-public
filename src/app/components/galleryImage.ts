@@ -15,12 +15,15 @@ export const THUMB_QUALITY = 90;
 // Set while a photo grows out of its tile into the lightbox (or shrinks back). The View Transition
 // overlay takes the pointer's hit tests meanwhile, so CustomCursor ignores leave/over events then,
 // as it does during the theme crossfade.
-let morphing = false;
-export const isPhotoMorphing = () => morphing;
+// A count rather than a flag: a second morph can start before the first finishes (Escape while a
+// photo is still growing open), and the first one's cleanup mustn't clear the flag the second set.
+let morphs = 0;
+export const isPhotoMorphing = () => morphs > 0;
 // Also flags <html> so the theme toggle's own transition layer (globals.css) is switched off for the
 // photo morph: that layer exists so the lever shows live during the theme crossfade, but here it drew
-// the toggle on top of the opening lightbox.
+// the toggle on top of the opening lightbox. Call with true when a morph starts and false when it
+// ends, once each.
 export const setPhotoMorphing = (value: boolean) => {
-  morphing = value;
-  document.documentElement.classList.toggle('photo-morphing', value);
+  morphs = Math.max(0, morphs + (value ? 1 : -1));
+  document.documentElement.classList.toggle('photo-morphing', morphs > 0);
 };

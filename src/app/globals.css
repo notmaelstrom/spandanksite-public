@@ -617,6 +617,11 @@ section:nth-child(6) { animation-delay: 1.1s; }
     opacity: 0.5;
     filter: saturate(0.5);
   }
+
+  /* Low-end devices (Gallery.tsx): dim only. */
+  .low-end-device .gallery-grid:has(figure:hover) figure:not(:hover) {
+    filter: none;
+  }
 }
 
 /* Gallery filters (GalleryFilters.tsx), camera touches on the shared pill design. */
