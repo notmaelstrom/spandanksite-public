@@ -4,6 +4,8 @@
 // map of exact URLs):
 //   NEXT_FONT_GOOGLE_MOCKED_RESPONSES="$PWD/scripts/mock-google-fonts.cjs" npx next build --webpack
 // For checking a build compiles and prerenders; text metrics differ slightly from the real fonts.
+// next/font loads this file with require(), so it has to be CommonJS.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const path = require('node:path');
 
 const FILE = path.join(__dirname, '..', 'src', 'app', 'fonts', 'Geist-400.ttf');
