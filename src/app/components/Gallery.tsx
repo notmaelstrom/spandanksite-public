@@ -56,6 +56,9 @@ function distribute(photos: Photo[], columns: number) {
 const LEAVE_MS = 160;
 const MOVE_MS = 420;
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const ROW_WAVE = 0.35; // ms of rise-in delay per px a new photo sits below the first one
+const MAX_WAVE_MS = 360;
+const DECODE_WAIT_MS = 100; // cap on holding the filter animation for on-screen photos to decode
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const matches = (photo: Photo, filters: Filters) =>
@@ -177,30 +180,58 @@ export default function Gallery({ photos }: GalleryProps) {
     pending.current = setTimeout(() => apply(next), LEAVE_MS);
   };
 
+  // Runs once per applied filter. All reads come first (one layout), then all the animations.
+  // Two things keep a row from arriving in pieces:
+  // - New photos rise in by height on screen (ROW_WAVE ms per px below the first), a top-to-bottom
+  //   wave in which photos at the same height start together. They used to stagger by list order,
+  //   45ms apart, so a row of three came in one at a time.
+  // - Changing the filter remounts most tiles (photos change columns), and a remounted <img> can
+  //   paint a frame or two after the rest even from cache. So every animation is held on its first
+  //   frame (paused) until the on-screen photos have decoded, at most DECODE_WAIT_MS, and then they
+  //   all start together.
   useLayoutEffect(() => {
     const rects = before.current;
     if (!rects) return;
     before.current = null;
-    let entering = 0;
-    for (const [key, { el }] of onScreen()) {
-      const was = rects.get(key);
+    const vh = window.innerHeight;
+    const items = onScreen().map(([key, { el }]) => ({ el, now: el.getBoundingClientRect(), was: rects.get(key) }));
+    const enteringTops = items.filter(i => !i.was && i.now.top < vh).map(i => i.now.top);
+    const firstTop = enteringTops.length ? Math.min(...enteringTops) : 0;
+
+    const animations: Animation[] = [];
+    for (const { el, now, was } of items) {
       if (was) {
-        const now = el.getBoundingClientRect();
         const dx = was.left - now.left;
         const dy = was.top - now.top;
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-          el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: EASE });
+          animations.push(el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: EASE }));
         }
       } else {
-        // Newly shown photos rise in one after another (capped, so a long list doesn't trail on).
-        el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], {
-          duration: MOVE_MS,
-          delay: 90 + Math.min(entering++, 12) * 45,
-          easing: EASE,
-          fill: 'backwards',
-        });
+        const below = Math.max(0, Math.min(now.top, vh) - firstTop);
+        animations.push(
+          el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], {
+            duration: MOVE_MS,
+            delay: 90 + Math.min(below * ROW_WAVE, MAX_WAVE_MS),
+            easing: EASE,
+            fill: 'backwards',
+          }),
+        );
       }
     }
+
+    const images = items
+      .filter(({ now }) => now.bottom > 0 && now.top < vh)
+      .flatMap(({ el }) => el.querySelector('img') ?? []);
+    if (!animations.length || !images.length) return;
+    animations.forEach(animation => animation.pause());
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      animations.forEach(animation => animation.play());
+    };
+    Promise.all(images.map(image => image.decode().catch(() => {}))).then(start);
+    setTimeout(start, DECODE_WAIT_MS);
     // onScreen reads the figures map, which is stable; this runs once per applied filter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown]);
