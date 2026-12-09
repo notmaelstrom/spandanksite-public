@@ -3,14 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/sized-images.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "prepare": "git config core.hooksPath .githooks || true",
     "photos": "node scripts/process-photos.mjs",
+    "sizes": "node scripts/sized-images.mjs",
     "spotify-auth": "node scripts/spotify-auth.mjs",
-    "prebuild": "node scripts/process-photos.mjs --check && eslint .",
+    "prebuild": "node scripts/process-photos.mjs --check && eslint . && node scripts/sized-images.mjs",
     "slides": "node scripts/fetch-slides.mjs"
   },
   "dependencies": {

@@ -1,0 +1,9 @@
+{
+  "dirs": ["gallery", "recipes", "projects"],
+  "widths": [
+    { "width": 640, "quality": 90 },
+    { "width": 1280, "quality": 90 },
+    { "width": 1920, "quality": 85 },
+    { "width": 2500, "quality": 85 }
+  ]
+}

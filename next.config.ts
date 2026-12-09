@@ -8,18 +8,23 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
   },
   images: {
-    // Vercel's Hobby plan includes 5,000 image transformations a month, and every cache miss or
-    // expired entry costs one. WebP only: AVIF alongside it doubled the transformations for every
-    // image and width.
+    // The site's own photos don't use the image optimizer: scripts/sized-images.mjs makes their
+    // sizes at build time and SizedImage serves them (Vercel's Hobby plan includes 5,000
+    // transformations a month, and the gallery used them up in Dec 2026). Only Spotify's album art
+    // and artist photos still go through it, so these settings are for those.
+    // WebP only: AVIF alongside it doubled the transformations for every image and width.
     formats: ["image/webp"],
-    // Keep optimized images for 31 days. Files in public/ are served with max-age=0, so the cache
-    // fell back to Next 15's 60-second minimum and each photo was re-made a minute after its last
-    // view. A changed photo gets a new cache entry anyway (local images are keyed by content hash).
+    // Keep optimized images for 31 days rather than refetching and re-making them.
     minimumCacheTTL: 2678400,
-    // 75 is the default; 90 is the gallery grid, 85 the lightbox. Next 16 rejects qualities not listed here.
-    qualities: [75, 85, 90],
     // Album art and artist photos on the jukebox page.
     remotePatterns: [{ protocol: "https", hostname: "i.scdn.co" }],
+  },
+  async headers() {
+    return [
+      // Photo sizes made at build time. Files in public/ are otherwise served with max-age=0, which
+      // makes browsers recheck every photo on each visit. A day, since a replaced photo keeps its name.
+      { source: "/_sized/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    ];
   },
   async redirects() {
     return [

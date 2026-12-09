@@ -1,5 +1,5 @@
 // Shared by the gallery grid and the lightbox, so the lightbox can show the exact copy the grid
-// already downloaded (same src, sizes and quality pick the same file from the browser's cache)
+// already downloaded (the same src and sizes pick the same file from the browser's cache)
 // while the full-size photo loads.
 
 // `sizes` only picks which resolution to download; the layout sets the displayed size. On laptop and
@@ -7,10 +7,6 @@
 // ~768px instead of ~384px and thumbnails stay sharp. Phones and tablets show two columns, so half
 // the width (phones download half-size thumbnails).
 export const THUMB_SIZES = '(min-width: 1280px) 736px, (min-width: 1024px) 66vw, 50vw';
-
-// Above Next's default of 75: at thumbnail size AVIF's smoothing showed as softness and blocky
-// edges on laptop screens. Thumbnails are small, so the extra bytes are cheap.
-export const THUMB_QUALITY = 90;
 
 // Set while a photo grows out of its tile into the lightbox (or shrinks back). The View Transition
 // overlay takes the pointer's hit tests meanwhile, so CustomCursor ignores leave/over events then,

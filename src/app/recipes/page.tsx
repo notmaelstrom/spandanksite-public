@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '../components/SizedImage';
 import Link from 'next/link';
 import { recipeImage, RECIPES } from '@/content/recipes';
 

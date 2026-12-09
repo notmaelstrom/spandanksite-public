@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from './SizedImage';
 import { createContext, Fragment, useCallback, useContext, useMemo, useState } from 'react';
 import { formatAmount, recipeImage, stepParts, type Ingredient, type Recipe } from '@/content/recipes';
 

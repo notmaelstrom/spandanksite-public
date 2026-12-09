@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from './SizedImage';
 import Link from 'next/link';
 import path from 'node:path';
 import sharp from 'sharp';

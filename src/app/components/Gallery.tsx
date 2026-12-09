@@ -1,13 +1,13 @@
 'use client';
 
-import Image from 'next/image';
+import Image from './SizedImage';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CAMERAS, SUBJECTS, isCamera, isSubject } from '@/content/gallery-filters';
 import type { Photo } from '../gallery/photos';
 import { GalleryFilterBar, KEYS, NONE, isActive, type Filters, type Group } from './GalleryFilters';
 import ColorBarcode from './ColorBarcode';
-import { THUMB_QUALITY, THUMB_SIZES, setPhotoMorphing } from './galleryImage';
+import { THUMB_SIZES, setPhotoMorphing } from './galleryImage';
 import { isLowEndDevice } from './device';
 import Lightbox from './Lightbox';
 import { setMeterRest } from './LightMeter';
@@ -25,7 +25,7 @@ const LAYOUTS = [
   { columns: 3, className: 'hidden lg:flex' },
 ];
 
-// THUMB_SIZES and THUMB_QUALITY (galleryImage.ts) are the same in every layout, so the first
+// THUMB_SIZES (galleryImage.ts) is the same in every layout, so the first
 // photo's preload is shared rather than fetched per layout, and the lightbox can reuse the copy.
 
 // The View Transition name the opened photo morphs under: the tile (or barcode bar) carries it in
@@ -344,7 +344,6 @@ export default function Gallery({ photos }: GalleryProps) {
                         width={photo.width}
                         height={photo.height}
                         sizes={THUMB_SIZES}
-                        quality={THUMB_QUALITY}
                         placeholder="blur"
                         blurDataURL={photo.blurDataURL}
                         preload={i === 0}
