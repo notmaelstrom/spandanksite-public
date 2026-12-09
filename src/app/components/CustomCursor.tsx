@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { isThemeFading } from './ThemeToggle';
 
 const INTERACTIVE = 'a, button, [role="button"]';
+// Elements that turn the ring into autofocus brackets (the gallery's photos).
+const FOCUS = '[data-cursor="focus"]';
 const SIZE = 30; // the ring's box at its largest (20px scaled 1.5x on links), for the iframe check
 
 /*
@@ -35,12 +37,19 @@ export default function CustomCursor() {
     const ring = document.createElement('div');
     ring.className = 'cursor__ring';
     cursor.appendChild(ring);
+    // Autofocus brackets, shown over photos (see FOCUS). Always in the DOM, so showing them is a
+    // class change, not an insert.
+    const brackets = document.createElement('div');
+    brackets.className = 'cursor__focus';
+    cursor.appendChild(brackets);
     document.body.appendChild(cursor);
     document.documentElement.classList.add('has-custom-cursor');
 
     let hidden = true;
     let inFrame = false;
     let onLink = false;
+    let focused: Element | null = null;
+    let snapA = false;
     const setInFrame = (value: boolean) => {
       if (value === inFrame) return;
       inFrame = value;
@@ -68,6 +77,19 @@ export default function CustomCursor() {
       // hover ring as it was rather than dropping it mid-fade.
       if (isThemeFading()) return;
       if (e.target instanceof HTMLIFrameElement) setInFrame(true);
+      // Over a photo the ring becomes autofocus brackets that snap in, like a camera finding
+      // focus. Each new photo snaps again: the two classes run the same animation under two names,
+      // so swapping them restarts it without forcing a layout.
+      const photo = (e.target as Element).closest?.(FOCUS) ?? null;
+      if (photo !== focused) {
+        focused = photo;
+        cursor.classList.toggle('cursor--focus', Boolean(photo));
+        if (photo) {
+          snapA = !snapA;
+          cursor.classList.toggle('cursor--snap-a', snapA);
+          cursor.classList.toggle('cursor--snap-b', !snapA);
+        }
+      }
       const isInteractive = Boolean((e.target as Element).closest?.(INTERACTIVE));
       if (isInteractive === onLink) return;
       onLink = isInteractive;
