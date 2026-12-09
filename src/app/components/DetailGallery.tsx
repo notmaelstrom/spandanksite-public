@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from './SizedImage';
 import { useState } from 'react';
 import type { Photo } from '../gallery/photos';
 import Lightbox from './Lightbox';

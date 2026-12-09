@@ -1,6 +1,9 @@
 # Node modules
 node_modules/
 
+# Photo sizes made by scripts/sized-images.mjs before dev and build
+/public/_sized/
+
 # Next.js build output
 .next/
 out/

@@ -1,13 +1,10 @@
 'use client';
 
-import Image from 'next/image';
+import Image from './SizedImage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Photo } from '../gallery/photos';
-import { THUMB_QUALITY, THUMB_SIZES } from './galleryImage';
-
-// Full-screen photos: above Next's default of 75 so detail holds up on large screens.
-const LIGHTBOX_QUALITY = 85;
+import { THUMB_SIZES } from './galleryImage';
 
 type LightboxProps = {
   photos: Photo[];
@@ -146,17 +143,17 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
             viewTransitionName: morphName,
           }}
         >
-          {/* The copy the grid already downloaded (same src, sizes and quality), shown at once
+          {/* The copy the grid already downloaded (same src and sizes), shown at once
               from cache under the full-size photo, so opening never starts from a blur. */}
           {photo.src === openedOn && (
-            <Image src={photo.src} alt="" fill sizes={THUMB_SIZES} quality={THUMB_QUALITY} placeholder="blur" blurDataURL={photo.blurDataURL} className="object-cover" aria-hidden="true" data-lightbox-thumb />
+            <Image src={photo.src} alt="" fill sizes={THUMB_SIZES} thumb placeholder="blur" blurDataURL={photo.blurDataURL} className="object-cover" aria-hidden="true" data-lightbox-thumb />
           )}
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
             sizes="100vw"
-            quality={LIGHTBOX_QUALITY}
+           
             placeholder={photo.src === openedOn ? 'empty' : 'blur'}
             blurDataURL={photo.blurDataURL}
             className="object-cover"
@@ -210,7 +207,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
       {/* Preload the neighbors so arrow keys and swipes feel instant. */}
       <div className="hidden" aria-hidden="true">
         {neighbors.map(neighbor => (
-          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" quality={LIGHTBOX_QUALITY} preload />
+          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" preload />
         ))}
       </div>
     </div>,
