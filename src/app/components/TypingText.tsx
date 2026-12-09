@@ -48,7 +48,10 @@ export default function TypingText({ phrases }: TypingTextProps) {
     let current = 0;
 
     function tick() {
-      current = isDeleting ? current - 1 : current + 1;
+      // Clamped: a one-off phrase can arrive in the pause after a phrase is fully deleted, which
+      // flips back to deleting with nothing left. Unclamped, the count went negative, never hit 0
+      // again and the tagline stayed blank for good; clamped, that tick just switches phrases.
+      current = isDeleting ? Math.max(0, current - 1) : Math.min(target.length, current + 1);
       setState({ text: target, length: current });
 
       let delta = isDeleting ? (extra ? 20 : 35) : 65;
