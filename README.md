@@ -13,7 +13,7 @@ An About section, a few pinned Experience and Projects cards, and contact links,
 Every card on one page, with a Skills filter (RTL design, FPGAs, embedded systems and so on) that narrows both lists and keeps the choice in the link, so a filtered view can be shared. Each card opens its own page with more detail, the technologies used and, for some, the slides or demo video.
 
 - **Experience:** Engineering Team Lead on a General Atomics–sponsored capstone building an autonomous magnetic-mapping rover (ongoing); undergraduate research on a Lorenz Attractor FPGA/VGA design and a 4-bit stochastic multiplier ASIC; Spartan Racing Formula SAE; a programming internship at CallHealth.
-- **Projects:** RetroMP3 (ESP32 MP3 player), a RISC-V SoC on an FPGA verified with UVM (ongoing), a Room-Aware Music Controller (TinyML on an ESP32-S3), AirAmp (Bluetooth speaker amplifier), a multi-rail buck power supply for Texas Instruments, To-Go Bot (autonomous delivery robot navigation) and News Network (Android news app).
+- **Projects:** RetroMP3 (ESP32 MP3 player), a RISC-V SoC on an FPGA (in progress, UVM verification planned), a Room-Aware Music Controller (TinyML on an ESP32-S3), AirAmp (Bluetooth speaker amplifier), a multi-rail buck power supply for Texas Instruments, To-Go Bot (autonomous delivery robot navigation) and News Network (Android news app).
 
 ### Gallery
 My photography in a masonry grid, newest first, with the page themed around a camera:

@@ -122,17 +122,17 @@ export const EXPERIENCE: WorkEntry[] = [
         </div>
         <ul className={cardList}>
           <li className={desktopOnly}>
-            Created a program with Dr. David Parent to introduce <strong>ASIC</strong> design to prospective
-            students with minimal experience.
+            Helped Dr. Parent build a program that introduces <strong>ASIC</strong> design to students with minimal
+            hardware experience.
           </li>
           <li>
-            Designed a 4-bit Stochastic Multiplier with <strong>Wokwi</strong> and <strong>Verilog</strong> and fabricated the schematic with TinyTapeout.
+            Designed a 4-bit stochastic multiplier in <strong>Verilog</strong> and <strong>Wokwi</strong> and taped it out through TinyTapeout.
           </li>
           <li className={desktopOnly}>
-            Verified the ASIC design using a <strong>Mixed-Signal Oscilloscope</strong>, ensuring expected I/O logic and timing behavior.
+            Tested the fabricated chip on a <strong>mixed-signal oscilloscope</strong>: 2-bit multiplication worked on silicon, and I traced the 4-bit failures to a flaw in the conversion logic, which shaped how I approach verification before tapeout.
           </li>
           <li>
-            Achieved a design <strong>3.25 times</strong> as efficient as typical 4-bit multipliers (<strong>225% improvement</strong>) in terms of gate count.
+            Reduced gate count by <strong>3.25×</strong> compared with a conventional 4-bit multiplier.
           </li>
         </ul>
         <Tags items={['Verilog', 'ASIC Design', 'Tapeout', 'Silicon Validation', 'Digital Design']} phone={['Verilog', 'ASIC Design', 'Tapeout', 'Silicon Validation']} />
@@ -222,7 +222,7 @@ export const PROJECTS: WorkEntry[] = [
           <h3 className={cardTitle}>RISC-V SoC</h3>
           <span className={cardDate}>Ongoing</span>
         </div>
-        <p className={cardText}>Designing a 32-bit RISC-V (RV32I) SoC on a Spartan-7 FPGA with a multi-cycle core, Wishbone bus, UART, GPIO, and a VGA text display, verified with UVM testbenches and SystemVerilog Assertions.</p>
+        <p className={cardText}>Designing a 32-bit RISC-V (RV32I) SoC for a Spartan-7 FPGA; the planned design has a multi-cycle core, Wishbone bus, UART, GPIO, and a VGA text display. Verification planned with UVM testbenches and SystemVerilog Assertions.</p>
         <Tags items={['SystemVerilog', 'RTL Design', 'UVM', 'Design Verification', 'RISC-V', 'FPGA Development']} phone={['SystemVerilog', 'RTL Design', 'UVM', 'RISC-V']} className="text-sm" />
       </>
     ),
