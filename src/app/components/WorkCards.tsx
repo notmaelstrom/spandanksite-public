@@ -129,7 +129,7 @@ export const EXPERIENCE: WorkEntry[] = [
             Designed a 4-bit stochastic multiplier in <strong>Verilog</strong> and <strong>Wokwi</strong> and taped it out through TinyTapeout.
           </li>
           <li className={desktopOnly}>
-            Tested the fabricated chip on a <strong>mixed-signal oscilloscope</strong> and traced its failure to a design flaw, which shaped how I approach verification before tapeout.
+            Tested the fabricated chip on a <strong>mixed-signal oscilloscope</strong>: 2-bit multiplication worked on silicon, and I traced the 4-bit failures to a flaw in the conversion logic, which shaped how I approach verification before tapeout.
           </li>
           <li>
             Reduced gate count by <strong>3.25×</strong> compared with a conventional 4-bit multiplier.

@@ -30,7 +30,7 @@ export default function EngrSuccess() {
             },
             {
               title: 'Silicon Testing & Failure Analysis',
-              text: 'Tested the fabricated chip on a mixed-signal oscilloscope and traced its failure to a design flaw, which shaped how I approach verification before tapeout',
+              text: 'Tested the fabricated chip on a mixed-signal oscilloscope: 2-bit multiplication worked on silicon, and I traced the 4-bit failures to a flaw in the conversion logic, which shaped how I approach verification before tapeout',
             },
             {
               title: 'ASIC Outreach Program',

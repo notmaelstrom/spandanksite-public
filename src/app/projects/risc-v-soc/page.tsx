@@ -44,13 +44,13 @@ export default function RiscVSoC() {
               text: 'Verification planned with UVM testbenches (constrained-random tests, functional coverage, scoreboards) and SystemVerilog Assertions (SVA)',
             },
             {
-              title: 'Bare-Metal C & Timing',
-              text: 'Bare-metal C programs built with the RISC-V GCC toolchain, with timing closure in Vivado',
+              title: 'Bare-Metal C',
+              text: 'Planned support for running bare-metal C programs compiled with the RISC-V GCC toolchain',
             },
           ],
         },
       ]}
-      technologies={['SystemVerilog', 'RTL Design', 'UVM', 'SVA', 'Design Verification', 'Functional Coverage', 'RISC-V', 'RV32I', 'Wishbone', 'FPGA Development', 'Vivado', 'Timing Closure', 'C']}
+      technologies={['SystemVerilog', 'RTL Design', 'UVM', 'SVA', 'Design Verification', 'RISC-V', 'RV32I', 'Wishbone', 'FPGA Development', 'Vivado', 'C']}
       back={{ href: '/#projects', label: 'Back to projects' }}
     />
   );
