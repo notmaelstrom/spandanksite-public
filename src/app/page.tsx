@@ -146,8 +146,8 @@ export default function Home() {
             meets embedded systems. I&apos;m most drawn to hardware built for a specific job, like AI accelerators and
             low-latency compute. I&apos;ve taped out a chip through TinyTapeout, designed an ESP32 MP3 player with a
             custom KiCad PCB, and built an autonomous rover end to end for a General Atomics–sponsored capstone, from
-            the mechanical platform to the ROS 2 stack. Right now I&apos;m building a RISC-V SoC on an FPGA and
-            verifying it with UVM. Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
+            the mechanical platform to the ROS 2 stack. Right now I&apos;m building a RISC-V SoC on an FPGA,
+            with UVM verification planned. Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
           </p>
         </section>
 

@@ -14,32 +14,27 @@ export default function EngrSuccess() {
       title="4-Bit Stochastic Multiplier ASIC"
       summary="Designed an ASIC that performs 4-bit stochastic multiplication using Wokwi and Verilog. The project involved creating a detailed schematic, simulating the design, and getting it fabricated by TinyTapeout. The design works by first converting 2 4-bit binary inputs into stochastic bit streams using a pseudo-random bitstream (PRBS) and then using an AND gate to perform the multiplication. The ASIC was tested and demonstrated accurate multiplication of stochastic bit streams when using 2-bit inputs, showcasing the potential of stochastic computing in low-power applications. For 4-bit inputs, however, the design ran into issues with the conversion logic and was not able to produce accurate results."
       highlights={[
-        { value: '3.25×', label: 'gate-count efficiency' },
-        { value: '225%', label: 'efficiency improvement' },
+        { value: '3.25×', label: 'fewer gates than a conventional 4-bit multiplier' },
       ]}
       sections={[
         {
           heading: 'Key Achievements',
           items: [
             {
-              title: 'Circuit Design & Simulation',
-              text: 'Used Wokwi to design and simulate a 4-bit stochastic multiplier circuit',
+              title: 'Design & Tapeout',
+              text: 'Designed a 4-bit stochastic multiplier in Verilog and Wokwi and taped it out through TinyTapeout',
             },
             {
-              title: 'TinyTapeout Fabrication',
-              text: 'Fabricated the schematic through TinyTapeout',
+              title: 'Gate-Count Reduction',
+              text: 'Reduced gate count by 3.25× compared with a conventional 4-bit multiplier',
             },
             {
-              title: 'Oscilloscope Verification',
-              text: 'Verified the ASIC design using a Mixed-Signal Oscilloscope, ensuring expected I/O logic and timing behavior',
-            },
-            {
-              title: 'Gate-Count Efficiency',
-              text: 'Achieved a design 3.25 times as efficient as typical 4-bit multipliers (225% improvement) in terms of gate count',
+              title: 'Silicon Testing & Failure Analysis',
+              text: 'Tested the fabricated chip on a mixed-signal oscilloscope and traced its failure to a design flaw, which shaped how I approach verification before tapeout',
             },
             {
               title: 'ASIC Outreach Program',
-              text: 'Created a program with Dr. David Parent to introduce ASIC design to prospective students with minimal experience',
+              text: 'Helped Dr. Parent build a program that introduces ASIC design to students with minimal hardware experience',
             },
           ],
         },
