@@ -37,7 +37,7 @@ export default function AirAmp() {
         },
       ]}
       technologies={['Analog Circuit Design', 'Audio Amplifiers', 'LM386', 'ESP32', 'Bluetooth', 'PCB Design', 'KiCad', 'Soldering', 'Oscilloscope', 'Function Generator', '3D Printing']}
-      back={{ href: '/#projects', label: 'Back to projects' }}
+      back={{ href: '/work#projects', label: 'Back to projects' }}
     />
   );
 }

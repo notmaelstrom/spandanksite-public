@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import ResumeViewer from '../components/ResumeViewer';
 
 export const metadata: Metadata = {
@@ -14,9 +14,10 @@ export default function ResumePage() {
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
-          <Link href="/" className="text-muted hover:text-accent transition-colors hover-underline">
-            ← Back to home
-          </Link>
+          <BackLink
+            fallback={{ href: '/', label: 'Back to home' }}
+            fromWork={{ href: '/work#experience', label: 'Back to experience' }}
+          />
         </div>
 
         <header className="text-center mb-10 md:mb-12">

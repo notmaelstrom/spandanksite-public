@@ -39,7 +39,7 @@ export default function ToGoBot() {
       ]}
       slides={{ heading: 'Final Presentation', title: 'To-Go Bot final presentation slides', deck: finalSlides }}
       technologies={['Robotics', 'Autonomous Navigation', 'Embedded Systems', 'Raspberry Pi', 'Python', 'GPS/IMU', 'Sensor Integration', 'I2C', 'SPI', 'GPIO', 'Circuit Analysis', 'Power Analysis']}
-      back={{ href: '/#projects', label: 'Back to projects' }}
+      back={{ href: '/work#projects', label: 'Back to projects' }}
     />
   );
 }

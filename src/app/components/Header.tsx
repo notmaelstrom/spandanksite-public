@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { recordLinkOrigin } from './BackLink';
 import ScrollProgress from './ScrollProgress';
 import ThemeToggle from './ThemeToggle';
 
@@ -29,6 +30,14 @@ export default function Header() {
   const pathname = usePathname();
   // Pages under a nav item (/recipes/vegetable-lasagna) highlight it too.
   const activeId = navItems.find(item => !item.section && (pathname === item.href || pathname.startsWith(`${item.href}/`)))?.id ?? activeSection;
+
+  // Track the page a visitor clicked from so BackLink on /resume and detail pages can return them
+  // to /work (with any active skill filter) or home as appropriate.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => recordLinkOrigin(e.target);
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
 
   // Highlights the section under a line 100px below the top of the window. Measured against the
   // window (offsetTop is relative to the positioned content wrapper, which put it off by the page's
