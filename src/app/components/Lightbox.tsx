@@ -18,6 +18,14 @@ type LightboxProps = {
 const SWIPE_THRESHOLD = 50;
 const controlClass = 'rounded-full p-3 bg-white/10 hover:bg-white/20 text-white transition-colors';
 
+// Match the photo's displayed box in the viewer so portrait shots on landscape screens download
+// 1280 or 1920 instead of 2500. When the viewport is wider than the photo, the viewer's vertical
+// chrome (~10%) caps height and therefore width (~90vh * aspect); otherwise width caps at 100vw.
+function fullSizes(photo: Photo) {
+  const vh = Math.round((photo.width / photo.height) * 900) / 10;
+  return `(min-aspect-ratio: ${photo.width}/${photo.height}) ${vh}vh, 100vw`;
+}
+
 // A fixed overlay rather than <dialog>: <dialog> renders in the browser's top layer, above the
 // custom cursor, which would leave mouse users with no visible cursor (html has cursor: none).
 // It's portaled to <body> because the fade-in animation leaves a transform on <section>, and a
@@ -152,7 +160,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
             src={photo.src}
             alt={photo.alt}
             fill
-            sizes="100vw"
+            sizes={fullSizes(photo)}
             variant="full"
             placeholder={photo.src === openedOn ? 'empty' : 'blur'}
             blurDataURL={photo.blurDataURL}
@@ -207,7 +215,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
       {/* Preload the neighbors so arrow keys and swipes feel instant. */}
       <div className="hidden" aria-hidden="true">
         {neighbors.map(neighbor => (
-          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes="100vw" variant="full" preload />
+          <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes={fullSizes(neighbor)} variant="full" preload />
         ))}
       </div>
     </div>,

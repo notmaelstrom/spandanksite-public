@@ -20,6 +20,14 @@ export type Artist = {
 
 export type NowPlaying = Track & { isPlaying: boolean };
 
+export type TimeRange = 'short_term' | 'medium_term' | 'long_term';
+export const TIME_RANGES: TimeRange[] = ['short_term', 'medium_term', 'long_term'];
+
+export type TopListsByRange = {
+  tracks: Record<TimeRange, Track[] | null>;
+  artists: Record<TimeRange, Artist[] | null>;
+};
+
 type SpotifyImage = { url: string; width: number | null };
 type SpotifyTrack = {
   id: string;
@@ -76,8 +84,8 @@ async function getAccessToken() {
 }
 
 // `revalidate` is in seconds; 0 means always fetch fresh.
-async function spotifyGet<T>(path: string, revalidate: number): Promise<T | null> {
-  const token = await getAccessToken();
+async function spotifyGet<T>(path: string, revalidate: number, preloadedToken?: string): Promise<T | null> {
+  const token = preloadedToken ?? (await getAccessToken());
   if (!token) return null;
 
   const res = await fetch(`${API}${path}`, {
@@ -93,13 +101,13 @@ async function spotifyGet<T>(path: string, revalidate: number): Promise<T | null
   return (await res.json()) as T;
 }
 
-export async function getTopTracks(limit = 10): Promise<Track[] | null> {
-  const data = await spotifyGet<{ items: SpotifyTrack[] }>(`/me/top/tracks?time_range=short_term&limit=${limit}`, 3600);
+export async function getTopTracks(timeRange: TimeRange = 'short_term', limit = 10, token?: string): Promise<Track[] | null> {
+  const data = await spotifyGet<{ items: SpotifyTrack[] }>(`/me/top/tracks?time_range=${timeRange}&limit=${limit}`, 3600, token);
   return data ? data.items.map(toTrack) : null;
 }
 
-export async function getTopArtists(limit = 10): Promise<Artist[] | null> {
-  const data = await spotifyGet<{ items: SpotifyArtist[] }>(`/me/top/artists?time_range=short_term&limit=${limit}`, 3600);
+export async function getTopArtists(timeRange: TimeRange = 'short_term', limit = 10, token?: string): Promise<Artist[] | null> {
+  const data = await spotifyGet<{ items: SpotifyArtist[] }>(`/me/top/artists?time_range=${timeRange}&limit=${limit}`, 3600, token);
   return data
     ? data.items.map(artist => ({
         id: artist.id,
@@ -109,6 +117,32 @@ export async function getTopArtists(limit = 10): Promise<Artist[] | null> {
         followers: artist.followers?.total ?? null,
       }))
     : null;
+}
+
+// Fetch all three Spotify time ranges in parallel using a single token refresh so switching
+// ranges on /jukebox is instant with zero client round-trips.
+export async function getAllTopLists(limit = 10): Promise<TopListsByRange> {
+  const token = await getAccessToken();
+  if (!token) {
+    return {
+      tracks: { short_term: null, medium_term: null, long_term: null },
+      artists: { short_term: null, medium_term: null, long_term: null },
+    };
+  }
+
+  const [shortTracks, mediumTracks, longTracks, shortArtists, mediumArtists, longArtists] = await Promise.all([
+    getTopTracks('short_term', limit, token),
+    getTopTracks('medium_term', limit, token),
+    getTopTracks('long_term', limit, token),
+    getTopArtists('short_term', limit, token),
+    getTopArtists('medium_term', limit, token),
+    getTopArtists('long_term', limit, token),
+  ]);
+
+  return {
+    tracks: { short_term: shortTracks, medium_term: mediumTracks, long_term: longTracks },
+    artists: { short_term: shortArtists, medium_term: mediumArtists, long_term: longArtists },
+  };
 }
 
 // The current track, or the most recently played one when nothing is playing.

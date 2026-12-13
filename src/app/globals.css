@@ -425,6 +425,63 @@ section:nth-child(6) { animation-delay: 1.1s; }
     repeating-radial-gradient(circle, #c4a589 0 2px, #b3937a 2px 3px);
 }
 
+/* Subtle 4-bar hi-fi VU meter beside Now Playing: rests low and muted when idle, dances in
+   accent copper with pure scaleY transforms while Spotify reports an active track. */
+@keyframes vu-bar-1 {
+  0%, 100% { transform: scaleY(0.28); }
+  40% { transform: scaleY(0.95); }
+  70% { transform: scaleY(0.45); }
+}
+@keyframes vu-bar-2 {
+  0%, 100% { transform: scaleY(0.75); }
+  35% { transform: scaleY(0.32); }
+  65% { transform: scaleY(1); }
+}
+@keyframes vu-bar-3 {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(0.88); }
+  80% { transform: scaleY(0.25); }
+}
+@keyframes vu-bar-4 {
+  0%, 100% { transform: scaleY(0.62); }
+  30% { transform: scaleY(0.92); }
+  75% { transform: scaleY(0.3); }
+}
+
+.vu-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.vu-meter span {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--text-muted);
+  opacity: 0.4;
+  transform-origin: bottom;
+  transform: scaleY(0.22);
+}
+
+.vu-meter--live span {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.vu-meter--live span:nth-child(1) { animation: vu-bar-1 0.85s ease-in-out infinite; }
+.vu-meter--live span:nth-child(2) { animation: vu-bar-2 0.68s ease-in-out infinite; }
+.vu-meter--live span:nth-child(3) { animation: vu-bar-3 1.02s ease-in-out infinite; }
+.vu-meter--live span:nth-child(4) { animation: vu-bar-4 0.76s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vu-meter--live span:nth-child(1) { transform: scaleY(0.48); }
+  .vu-meter--live span:nth-child(2) { transform: scaleY(0.9); }
+  .vu-meter--live span:nth-child(3) { transform: scaleY(0.62); }
+  .vu-meter--live span:nth-child(4) { transform: scaleY(0.76); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
