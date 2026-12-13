@@ -12,6 +12,7 @@ const destinations = [
   { href: '/', label: 'Home' },
   { href: '/work', label: 'Experience' },
   { href: '/work#projects', label: 'Projects' },
+  { href: '/resume', label: 'Resume' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/jukebox', label: 'Jukebox' },
   { href: '/recipes', label: 'Recipes' },
