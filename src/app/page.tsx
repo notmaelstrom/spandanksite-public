@@ -45,8 +45,8 @@ const contactLinks = [
   },
   {
     label: 'GitHub',
-    handle: '/TrueDefault',
-    href: 'https://github.com/TrueDefault',
+    handle: '/notmaelstrom',
+    href: 'https://github.com/notmaelstrom',
     external: true,
     icon: (
       <svg viewBox="0 0 24 24" fill="currentColor" className={contactIconClass} aria-hidden="true">
