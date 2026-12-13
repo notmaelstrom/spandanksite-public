@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '/',
     '/work',
+    '/resume',
     ...Object.keys(ENTRY_SKILLS),
     '/gallery',
     '/jukebox',
