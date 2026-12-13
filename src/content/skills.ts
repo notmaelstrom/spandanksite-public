@@ -45,7 +45,7 @@ export const TECH_SKILLS: Record<string, SkillId> = {
       .map(tech => [tech, 'verification']),
   ),
   ...Object.fromEntries(['FPGA Development', 'FPGA Design', 'Vivado', 'Timing Closure'].map(tech => [tech, 'fpga'])),
-  ...Object.fromEntries(['ASIC Design', 'Tapeout', 'TinyTapeout'].map(tech => [tech, 'asic'])),
+  ...Object.fromEntries(['ASIC Design', 'Sky130', 'Tapeout', 'TinyTapeout'].map(tech => [tech, 'asic'])),
   ...Object.fromEntries(
     ['Embedded Systems', 'Firmware Development', 'ESP32', 'XIAO ESP32-S3', 'ESP-IDF', 'Arduino C', 'C', 'C++', 'FreeRTOS', 'TinyML', 'Edge AI',
       'Digital Signal Processing', 'PDM Microphone', 'USB Serial', 'Bluetooth', 'I2S', 'I2C', 'SPI', 'GPIO',

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import finalSlides from '@/content/slides/magnav-final.json';
 import midtermSlides from '@/content/slides/magnav-midterm.json';
+import { MagNavDiagram } from '../../components/ArchitectureDiagrams';
 import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
@@ -98,6 +99,11 @@ export default function GeneralAtomics() {
           ],
         },
       ]}
+      diagram={{
+        heading: 'System Architecture',
+        caption: 'High-level sensor, compute, power, and drivetrain architecture of the autonomous magnetic mapping rover.',
+        content: <MagNavDiagram />,
+      }}
       slides={[
         { heading: 'Final Presentation', title: 'MagNAV final presentation slides', deck: finalSlides },
         { heading: 'Midterm Review', title: 'MagNAV midterm review slides', deck: midtermSlides },

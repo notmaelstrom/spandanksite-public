@@ -19,7 +19,7 @@ const tag = 'hover:text-accent transition-colors';
 
 // Shown on the home page, in this order; the rest are on /work. The owner picked these.
 export const PINNED = {
-  experience: ['/experience/general-atomics', '/experience/ee-research'],
+  experience: ['/experience/general-atomics', '/experience/project-engineering-success'],
   projects: ['/projects/retromp3', '/projects/risc-v-soc', '/projects/room-aware-music-controller'],
 };
 
@@ -46,11 +46,12 @@ export function Tags({ items, phone, className = 'text-sm sm:text-base pt-3 sm:p
   );
 }
 
-export type WorkEntry = { path: string; padding: string; body: ReactNode };
+export type WorkEntry = { path: string; title: string; padding: string; body: ReactNode };
 
 export const EXPERIENCE: WorkEntry[] = [
   {
     path: '/experience/general-atomics',
+    title: 'Autonomous Magnetic Mapping Rover',
     padding: 'p-4',
     body: (
       <>
@@ -79,6 +80,7 @@ export const EXPERIENCE: WorkEntry[] = [
   },
   {
     path: '/experience/ee-research',
+    title: 'Lorenz Attractor VGA Display',
     padding: 'p-4',
     body: (
       <>
@@ -109,6 +111,7 @@ export const EXPERIENCE: WorkEntry[] = [
   },
   {
     path: '/experience/project-engineering-success',
+    title: '4-Bit Stochastic Multiplier ASIC',
     padding: 'p-4',
     body: (
       <>
@@ -141,6 +144,7 @@ export const EXPERIENCE: WorkEntry[] = [
   },
   {
     path: '/experience/callhealth',
+    title: 'Programming Intern at CallHealth',
     padding: 'p-4',
     body: (
       <>
@@ -170,6 +174,7 @@ export const EXPERIENCE: WorkEntry[] = [
   },
   {
     path: '/experience/spartan-racing',
+    title: 'Spartan Racing Formula SAE',
     padding: 'p-4',
     body: (
       <>
@@ -201,6 +206,7 @@ export const EXPERIENCE: WorkEntry[] = [
 export const PROJECTS: WorkEntry[] = [
   {
     path: '/projects/retromp3',
+    title: 'RetroMP3',
     padding: 'p-4 sm:p-6',
     body: (
       <>
@@ -215,6 +221,7 @@ export const PROJECTS: WorkEntry[] = [
   },
   {
     path: '/projects/risc-v-soc',
+    title: 'RISC-V SoC',
     padding: 'p-4 sm:p-6',
     body: (
       <>
@@ -229,6 +236,7 @@ export const PROJECTS: WorkEntry[] = [
   },
   {
     path: '/projects/room-aware-music-controller',
+    title: 'Room-Aware Music Controller',
     padding: 'p-4 sm:p-6',
     body: (
       <>
@@ -243,6 +251,7 @@ export const PROJECTS: WorkEntry[] = [
   },
   {
     path: '/projects/airamp',
+    title: 'AirAmp',
     padding: 'p-4 sm:p-6',
     body: (
       <>
@@ -257,6 +266,7 @@ export const PROJECTS: WorkEntry[] = [
   },
   {
     path: '/projects/buck-power-supply',
+    title: 'Multi-Rail Buck Power Supply',
     padding: 'p-4 sm:p-6',
     body: (
       <>
@@ -271,6 +281,7 @@ export const PROJECTS: WorkEntry[] = [
   },
   {
     path: '/projects/togobot',
+    title: 'To-Go Bot',
     padding: 'p-4 sm:p-6',
     body: (
       <>
@@ -285,6 +296,7 @@ export const PROJECTS: WorkEntry[] = [
   },
   {
     path: '/projects/newsnetwork',
+    title: 'News Network',
     padding: 'p-4 sm:p-6',
     body: (
       <>

@@ -50,8 +50,28 @@ export default function EEResearch() {
           ],
         },
       ]}
+      gallery={{
+        heading: 'FPGA VGA Output',
+        items: [
+          {
+            src: '/experience/ee-research/vga-butterfly-full.jpg',
+            alt: 'Lorenz attractor X-Z butterfly projection rendered over VGA from the Arty S7-50 FPGA',
+            caption: 'X–Z butterfly projection rendered in real time over VGA on a monitor',
+          },
+          {
+            src: '/experience/ee-research/vga-butterfly-trace.jpg',
+            alt: 'Lorenz attractor X-Z trajectory mid-trace on the VGA display',
+            caption: 'Mid-trace hardware capture showing the attractor orbits filling in',
+          },
+          {
+            src: '/experience/ee-research/vga-xy-projection.jpg',
+            alt: 'Lorenz attractor X-Y projection plotted over VGA from Verilog RTL on FPGA',
+            caption: 'X–Y plane projection computed directly on the Arty S7-50 FPGA',
+          },
+        ],
+      }}
       technologies={['Verilog', 'RTL Design', 'Digital Design', 'FPGA Development', 'FPGA Design', 'ASIC Design', 'Hardware Design', 'VGA', 'Hardware Validation', 'Verification Engineering']}
-      back={{ href: '/#experience', label: 'Back to experience' }}
+      back={{ href: '/work#experience', label: 'Back to experience' }}
     />
   );
 }

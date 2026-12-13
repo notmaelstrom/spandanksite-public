@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { RiscVDiagram } from '../../components/ArchitectureDiagrams';
 import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
@@ -50,6 +51,11 @@ export default function RiscVSoC() {
           ],
         },
       ]}
+      diagram={{
+        heading: 'System Architecture',
+        caption: 'Planned RV32I SoC block diagram targeting the Arty S7-50 Spartan-7 FPGA.',
+        content: <RiscVDiagram />,
+      }}
       technologies={['SystemVerilog', 'RTL Design', 'UVM', 'SVA', 'Design Verification', 'RISC-V', 'RV32I', 'Wishbone', 'FPGA Development', 'Vivado', 'C']}
       back={{ href: '/#projects', label: 'Back to projects' }}
     />

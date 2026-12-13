@@ -12,21 +12,33 @@ export default function EngrSuccess() {
     <DetailPage
       path="/experience/project-engineering-success"
       title="4-Bit Stochastic Multiplier ASIC"
-      summary="Designed an ASIC that performs 4-bit stochastic multiplication using Wokwi and Verilog. The project involved creating a detailed schematic, simulating the design, and getting it fabricated by TinyTapeout. The design works by first converting 2 4-bit binary inputs into stochastic bit streams using a pseudo-random bitstream (PRBS) and then using an AND gate to perform the multiplication. The ASIC was tested and demonstrated accurate multiplication of stochastic bit streams when using 2-bit inputs, showcasing the potential of stochastic computing in low-power applications. For 4-bit inputs, however, the design ran into issues with the conversion logic and was not able to produce accurate results."
+      summary="A compact 4-bit stochastic multiplier ASIC designed in Wokwi and Verilog and fabricated on SkyWater 130 nm silicon through Tiny Tapeout 6 (#173). It converts binary inputs into pseudo-random bitstreams (PRBS) so multiplication reduces to a single AND gate, cutting gate count by 3.25×."
+      links={[
+        { label: 'Tiny Tapeout 6 (#173)', href: 'https://tinytapeout.com/chips/tt06/tt_um_wokwi_394898807123828737' },
+        {
+          label: '3D Silicon Viewer',
+          href: 'https://gds-viewer.tinytapeout.com/?model=https%3A%2F%2Fshuttle-assets.tinytapeout.com%2Ftt06%2Ftt_um_wokwi_394898807123828737%2Ftt_um_wokwi_394898807123828737.oas&pdk=sky130A',
+        },
+        { label: 'Wokwi Schematic', href: 'https://wokwi.com/projects/394898807123828737' },
+        { label: 'GitHub Repo', href: 'https://github.com/davidparent/tt06-wokwi-stochastic-multiplier-spandan-davidparent' },
+      ]}
       highlights={[
-        { value: '3.25×', label: 'fewer gates than a conventional 4-bit multiplier' },
+        { value: '3.25×', label: 'fewer gates than conventional' },
+        { value: '130 nm', label: 'Sky130 silicon (TT06 #173)' },
+        { value: '63', label: 'synthesized standard cells' },
+        { value: '554 µm²', label: 'active cell area (1×1 tile)' },
       ]}
       sections={[
         {
           heading: 'Key Achievements',
           items: [
             {
-              title: 'Design & Tapeout',
-              text: 'Designed a 4-bit stochastic multiplier in Verilog and Wokwi and taped it out through TinyTapeout',
+              title: 'Architecture & Tapeout',
+              text: 'Designed a 4-bit stochastic multiplier in Verilog and Wokwi — converting two 4-bit binary inputs into PRBS stochastic bitstreams multiplied by a single AND gate, with an input Schmitt-trigger stochastic resonator — and taped it out on Tiny Tapeout 6 (#173)',
             },
             {
-              title: 'Gate-Count Reduction',
-              text: 'Reduced gate count by 3.25× compared with a conventional 4-bit multiplier',
+              title: 'Sky130 Synthesis & Area',
+              text: 'Synthesized to 63 SkyWater 130 nm standard cells occupying 554.3 µm² inside a 1×1 tile (167 × 108 µm), reducing gate count by 3.25× compared with a conventional 4-bit multiplier',
             },
             {
               title: 'Silicon Testing & Failure Analysis',
@@ -39,8 +51,8 @@ export default function EngrSuccess() {
           ],
         },
       ]}
-      technologies={['Verilog', 'ASIC Design', 'Digital Design', 'Tapeout', 'TinyTapeout', 'Wokwi', 'Silicon Validation', 'Mixed-Signal Oscilloscope', 'Curriculum Development']}
-      back={{ href: '/work#experience', label: 'Back to experience' }}
+      technologies={['Verilog', 'ASIC Design', 'Sky130', 'Digital Design', 'Tapeout', 'TinyTapeout', 'Wokwi', 'Silicon Validation', 'Mixed-Signal Oscilloscope', 'Curriculum Development']}
+      back={{ href: '/#experience', label: 'Back to experience' }}
     />
   );
 }

@@ -25,9 +25,12 @@ type StoredOrigin = {
 
 const STORAGE_KEY = 'back-origin';
 
+const isDetail = (path: string) => path.startsWith('/experience/') || path.startsWith('/projects/');
+
 // Record the page a visitor is leaving when they click an internal link, before Next.js updates
 // window.location. Kept in sessionStorage keyed to the target path so URLs stay clean (no
-// ?from=work clutter) and a page refresh still remembers where they came from.
+// ?from=work clutter) and a page refresh still remembers where they came from. Stepping between
+// detail pages via Prev/Next carries forward the original / or /work origin.
 export function recordLinkOrigin(target: EventTarget | null) {
   if (!(target instanceof Element)) return;
   const anchor = target.closest('a[href]');
@@ -37,7 +40,19 @@ export function recordLinkOrigin(target: EventTarget | null) {
   const fromPath = window.location.pathname;
   if (to === fromPath) return;
   try {
-    const data: StoredOrigin = { to, fromPath, fromSearch: window.location.search };
+    let originPath = fromPath;
+    let originSearch = window.location.search;
+    if (isDetail(fromPath) && isDetail(to)) {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const prev = JSON.parse(raw) as Partial<StoredOrigin>;
+        if (prev.to === fromPath && prev.fromPath) {
+          originPath = prev.fromPath;
+          originSearch = prev.fromSearch ?? '';
+        }
+      }
+    }
+    const data: StoredOrigin = { to, fromPath: originPath, fromSearch: originSearch };
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     // Ignore storage errors (private browsing / disabled storage).

@@ -8,10 +8,41 @@ import { SITE_URL } from '@/content/recipes';
 
 const professions = ['an Electrical Engineering Student.', 'an Embedded & Hardware Builder.', 'a Robotics Engineer.', 'a Photographer.'];
 
+const COURSEWORK = [
+  'Digital IC Design',
+  'Digital Design II',
+  'Active Circuit Design',
+  'Signals and Systems',
+  'Circuit Analysis',
+  'Data Structures and Algorithms',
+  'Assembly',
+  'Linear Algebra',
+  'Physics (Electricity and Magnetism)',
+];
+
+// Six core courses stay visible below sm; Circuit Analysis joins only in the narrow 472–524px band
+// where three pills fit on row 1 (preventing an orphan "Assembly" on row 3), then hides again from
+// 525px to sm so the six pack into two clean rows of three. All nine stay in HTML and show from sm up.
+const PHONE_COURSEWORK = new Set([
+  'Digital IC Design',
+  'Digital Design II',
+  'Active Circuit Design',
+  'Signals and Systems',
+  'Data Structures and Algorithms',
+  'Assembly',
+]);
+
+function courseworkVisibility(course: string) {
+  if (PHONE_COURSEWORK.has(course)) return '';
+  if (course === 'Circuit Analysis') return ' max-[471px]:hidden min-[525px]:max-sm:hidden';
+  return ' max-sm:hidden';
+}
+
 const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
-// Keeps the hero's name and tagline clear of the headshot pinned at the right (from 500px up).
-const heroTextPad = 'min-[500px]:pr-52 lg:pr-64';
-const heroNameSize = 'text-4xl min-[380px]:text-[length:max(2.25rem,calc((100vw_-_239px)/4.45))] min-[380px]:leading-[1.1] min-[500px]:text-5xl md:text-6xl';
+// Keeps the hero's name and tagline clear of the headshot pinned at the right (from 670px up,
+// once the tagline has enough room beside the photo to stay on a single line).
+const heroTextPad = 'min-[670px]:pr-52 lg:pr-64';
+const heroNameSize = 'text-4xl min-[380px]:text-[length:clamp(2.25rem,calc((100vw_-_239px)/4.45),3.5rem)] min-[380px]:leading-[1.1] min-[670px]:text-5xl md:text-6xl';
 const sectionClass = 'mb-12 hover:translate-y-[-5px] transition-transform scroll-mt-24';
 const contactIconClass = 'w-[18px] h-[18px] shrink-0';
 const contactBadge = 'w-9 h-9 rounded-full bg-pill text-pill-text group-hover:bg-accent group-hover:text-[var(--bg)] flex items-center justify-center shrink-0 transition-colors';
@@ -115,21 +146,20 @@ export default function Home() {
         {/* Hero Section */}
         {/* Narrow phones (< 380px) stack everything centered: a 112px headshot, then the name (one
             line where it fits, else two), then the tagline.
-            Phones (380-499px): a grid with the name always on two lines and the headshot beside it,
-            together spanning the full width and the name centered vertically on the photo. The photo
-            fills the free width up to 155px (its size at 500px); past that the name grows instead:
-            its widest line ("Kottakota") is about 4.3x the font size, so the font is the width left
-            after the padding (64px), gap (20px) and photo (155px), / 4.45, but at least 2.25rem.
-            From 500px up the headshot is pinned at the right of the name's wrapper, and the padding
+            380-669px: a grid with the headshot on the left, the two-line name beside it, and the
+            typing tagline spanning full width below so it stays on one line whenever possible.
+            The photo fills the free width up to 155px; past that the name grows up to 3.5rem.
+            From 670px up (once the longest typing phrase fits on one line beside the 208px photo
+            gutter), the headshot is pinned at the right of the name's wrapper, and the padding
             on the wrapper and tagline keeps text clear of it. Its height follows the name only (so
             the typing tagline wrapping can't resize it): the name, plus the 0.15em the name's glyph
             box rises above its line box (the top offset), plus mb-6, plus one tagline line.
             It never drops below its two-line-name size (155px under md, 11rem from md), so with the
             name on one line it overhangs toward the About heading instead of shrinking. */}
-        <section className="text-center min-[380px]:text-left min-[380px]:grid grid-cols-[minmax(0,155px)_auto] justify-between items-center gap-x-5 gap-y-6 min-[500px]:block mb-12 hover:translate-y-[-5px] transition-transform text-primary">
-          <div className={`contents min-[500px]:block min-[500px]:relative min-[500px]:mb-6 ${heroTextPad}`}>
-            <Headshot className="block mx-auto mb-6 w-28 h-28 min-[380px]:mx-0 min-[380px]:mb-0 min-[380px]:w-full min-[380px]:h-auto min-[500px]:absolute min-[500px]:right-0 lg:right-16 min-[500px]:-top-[7px] md:-top-[9px] min-[500px]:h-[max(155px,calc(100%_+_59px))] md:h-[max(11rem,calc(100%_+_61px))] min-[500px]:w-auto aspect-square rounded-full object-cover border border-[var(--card-border)] shadow-[var(--card-shadow)]" />
-            <h1 data-pcb-keepout className={`${heroNameSize} font-serif font-normal justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[500px]:hidden" />Kottakota</h1>
+        <section className="text-center min-[380px]:text-left min-[380px]:grid grid-cols-[minmax(0,155px)_auto] justify-start items-center gap-x-5 min-[500px]:gap-x-7 gap-y-6 min-[670px]:block mb-12 hover:translate-y-[-5px] transition-transform text-primary">
+          <div className={`contents min-[670px]:block min-[670px]:relative min-[670px]:mb-6 ${heroTextPad}`}>
+            <Headshot className="block mx-auto mb-6 w-28 h-28 min-[380px]:mx-0 min-[380px]:mb-0 min-[380px]:w-full min-[380px]:h-auto min-[670px]:absolute min-[670px]:right-0 lg:right-16 min-[670px]:-top-[7px] md:-top-[9px] min-[670px]:h-[max(155px,calc(100%_+_59px))] md:h-[max(11rem,calc(100%_+_61px))] min-[670px]:w-auto aspect-square rounded-full object-cover border border-[var(--card-border)] shadow-[var(--card-shadow)]" />
+            <h1 data-pcb-keepout className={`${heroNameSize} font-serif font-normal justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[670px]:hidden" />Kottakota</h1>
           </div>
           <div data-pcb-keepout="box" className={`col-span-2 mt-6 min-[380px]:mt-0 text-lg md:text-xl text-secondary hover:text-accent transition-colors ${heroTextPad}`}>
             <p className="text-balance">
@@ -149,6 +179,43 @@ export default function Home() {
             the mechanical platform to the ROS 2 stack. Right now I&apos;m building a RISC-V SoC on an FPGA,
             with UVM verification planned. Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
           </p>
+        </section>
+
+        {/* Education & Coursework */}
+        <section className={sectionClass}>
+          <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>Education</h2>
+          <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-4 sm:p-6">
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:items-baseline sm:gap-4">
+              <h3 className="text-lg sm:text-xl text-primary">University of California, San Diego</h3>
+              <span className="text-sm sm:text-base text-muted sm:shrink-0">Class of 2027</span>
+            </div>
+            <p className="text-[13px] sm:text-base text-body mt-0.5 sm:mt-1">
+              B.S. Electrical Engineering · San Diego, CA
+            </p>
+            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-[var(--card-border)]">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:items-baseline sm:gap-4">
+                <h3 className="text-lg sm:text-xl text-primary">San Jose State University</h3>
+                <span className="text-sm sm:text-base text-muted sm:shrink-0">2023 – 2025</span>
+              </div>
+              <p className="text-[13px] sm:text-base text-body mt-0.5 sm:mt-1">
+                Computer Engineering · Transferred to UCSD
+                <span className="max-sm:hidden"> · San Jose, CA</span>
+              </p>
+            </div>
+            <div className="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-[var(--card-border)]">
+              <p className="text-xs font-mono uppercase tracking-wider text-muted mb-2">Relevant Coursework</p>
+              <ul className="flex flex-wrap gap-1.5 sm:gap-2">
+                {COURSEWORK.map(course => (
+                  <li
+                    key={course}
+                    className={`px-2.5 py-1 sm:px-3 sm:py-1 rounded-full bg-pill text-pill-text text-xs sm:text-sm${courseworkVisibility(course)}`}
+                  >
+                    {course}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
 
         {/* Experience: the pinned roles, the rest on /work */}
