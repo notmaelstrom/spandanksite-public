@@ -263,7 +263,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
         }`}
       >
         <div
-          className={`relative ${zoom > 1 ? 'touch-auto' : 'w-full touch-pan-y'} ${deck.paper ? 'bg-white slide-paper' : ''}`}
+          className={`relative ${zoom > 1 ? 'touch-auto' : 'w-full touch-pan-y'} ${deck.paper ? 'bg-white slide-paper' : 'slide-surface'}`}
           // In fullscreen (at 1x), fit the whole slide above the bar; when zoomed on a paper doc,
           // scale the vector SVG width so native 2D scroll/pan stays razor sharp.
           style={{
