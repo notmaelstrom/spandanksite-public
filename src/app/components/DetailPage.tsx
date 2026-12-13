@@ -3,6 +3,7 @@ import Link from 'next/link';
 import sharp from 'sharp';
 import { SKILLS, techSkill } from '@/content/skills';
 import type { Photo } from '../gallery/photos';
+import BackLink from './BackLink';
 import DemoVideo from './DemoVideo';
 import DetailGallery from './DetailGallery';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
@@ -68,13 +69,14 @@ export default async function DetailPage({ path, title, summary, highlights, sec
         }),
       )
     : null;
+  const section = path.startsWith('/experience/') ? 'experience' : 'projects';
+  const fromWork = { href: `/work#${section}`, label: back.label };
+  const fromHome = { href: `/#${section}`, label: back.label };
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6 sm:mb-8">
-          <Link href={back.href} className="text-muted hover:text-accent transition-colors hover-underline">
-            ← {back.label}
-          </Link>
+          <BackLink fallback={back} fromWork={fromWork} fromHome={fromHome} />
         </div>
 
         <h1 className={`text-4xl md:text-6xl font-serif font-normal mb-8 sm:mb-12 ${headingGradient}`}>

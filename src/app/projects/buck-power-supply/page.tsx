@@ -57,7 +57,7 @@ export default function BuckPowerSupply() {
       ]}
       slides={{ heading: 'Final Presentation', title: 'TI buck power design presentation slides', deck: tiBuckPower }}
       technologies={['Power Electronics', 'Power Supply Design', 'Power Tree Design', 'DC-DC Converters', 'Buck Converter', 'Circuit Simulation', 'PSpice for TI', 'TI WEBENCH', 'Transient Analysis', 'Power Analysis', 'Component Selection', 'BOM Optimization']}
-      back={{ href: '/#projects', label: 'Back to projects' }}
+      back={{ href: '/work#projects', label: 'Back to projects' }}
     />
   );
 }

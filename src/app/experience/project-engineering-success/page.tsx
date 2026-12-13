@@ -40,7 +40,7 @@ export default function EngrSuccess() {
         },
       ]}
       technologies={['Verilog', 'ASIC Design', 'Digital Design', 'Tapeout', 'TinyTapeout', 'Wokwi', 'Silicon Validation', 'Mixed-Signal Oscilloscope', 'Curriculum Development']}
-      back={{ href: '/#experience', label: 'Back to experience' }}
+      back={{ href: '/work#experience', label: 'Back to experience' }}
     />
   );
 }

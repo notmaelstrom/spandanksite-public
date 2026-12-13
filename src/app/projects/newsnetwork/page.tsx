@@ -104,7 +104,7 @@ export default function NewsNetwork() {
         'News API',
         'UI/UX Design',
       ]}
-      back={{ href: '/#projects', label: 'Back to projects' }}
+      back={{ href: '/work#projects', label: 'Back to projects' }}
     />
   );
 }
