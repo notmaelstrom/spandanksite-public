@@ -25,6 +25,11 @@ let audio: AudioContext | null = null;
 let fading = false;
 export const isThemeFading = () => fading;
 
+const TOGGLE_EVENT = 'toggle-theme';
+export function triggerThemeToggle() {
+  window.dispatchEvent(new CustomEvent(TOGGLE_EVENT));
+}
+
 // A toggle-switch click built only from short bursts of filtered noise, never a pitched tone (a
 // tone lasting long enough to have a pitch reads as a beep or a "note", not a switch; the owner
 // tried a bass "thock", a ringing metal aircraft toggle and a sine thunk, and found each off).
@@ -96,6 +101,7 @@ export default function ThemeToggle() {
   const [theme, setTheme] = useState('light');
   const [touch, setTouch] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const toggleRef = useRef<() => void>(() => {});
 
   // The inline script in layout.tsx may already have applied a saved theme.
   useEffect(() => {
@@ -117,7 +123,12 @@ export default function ThemeToggle() {
       setTheme(next);
     };
     scheme.addEventListener('change', follow);
-    return () => scheme.removeEventListener('change', follow);
+    const onToggle = () => toggleRef.current();
+    window.addEventListener(TOGGLE_EVENT, onToggle);
+    return () => {
+      scheme.removeEventListener('change', follow);
+      window.removeEventListener(TOGGLE_EVENT, onToggle);
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -158,6 +169,10 @@ export default function ThemeToggle() {
       // Storage can be unavailable (private mode); the toggle still works for this visit.
     }
   };
+
+  useEffect(() => {
+    toggleRef.current = toggleTheme;
+  });
 
   return (
     <span className="relative inline-flex">

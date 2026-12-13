@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
+import CommandPalette from "./components/CommandPalette";
 import CustomCursor from "./components/CustomCursor";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -68,6 +69,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${newsreader.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <Header />
+        <CommandPalette />
         <CustomCursor />
         {children}
         <Analytics />
