@@ -26,6 +26,18 @@ function Turntable({ image, playing }: { image: string | null; playing: boolean 
         <span className="absolute -left-1 -top-1 h-3.5 w-3.5 rounded-sm bg-primary" />
         <span className="absolute -bottom-1 -left-[3px] h-3 w-3 rounded-full bg-primary" />
       </div>
+      {/* Hi-fi plinth speed silkscreen + power/strobe LED (lit only while spinning). */}
+      <span
+        className="pointer-events-none absolute bottom-2 left-2.5 flex items-center gap-1.5 font-mono text-[10px] leading-none tracking-[0.06em] text-muted"
+        aria-hidden="true"
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full transition-colors ${
+            playing ? 'bg-accent shadow-[0_0_6px_var(--accent-soft)]' : 'bg-muted opacity-40'
+          }`}
+        />
+        33⅓
+      </span>
     </div>
   );
 }
@@ -88,7 +100,20 @@ export default function NowPlaying() {
     >
       <Turntable image={track.image} playing={track.isPlaying} />
       <div className="min-w-0">
-        <p className="text-sm text-muted mb-1">{track.isPlaying ? 'Listening now' : 'Last played'}</p>
+        <p className="inline-flex items-center gap-2.5 text-sm text-muted mb-1">
+          <span className={`vu-meter ${track.isPlaying ? 'vu-meter--live' : ''}`} aria-hidden="true">
+            <span /><span /><span /><span />
+          </span>
+          <span>
+            {track.isPlaying ? (
+              <>
+                Listening now <span className="font-mono text-xs text-accent">· 33⅓ RPM</span>
+              </>
+            ) : (
+              'Last played'
+            )}
+          </span>
+        </p>
         <p className="text-xl text-primary hover:text-accent transition-colors">{track.title}</p>
         <p className="text-body">{track.artists}</p>
       </div>

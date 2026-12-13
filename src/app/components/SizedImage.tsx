@@ -1,10 +1,10 @@
 'use client';
 
 import Image, { type ImageProps } from 'next/image';
-import { fullLoader, sizedLoader, thumbLoader } from './sizedImage';
+import { fullLoader, sizedLoader, thumbLoader } from './sizedImageLoader';
 
 // next/image for photos under public/gallery, public/recipes and public/projects, served from the
-// sizes made at build time (see sizedImage.ts). A client component because a loader is a function,
+// sizes made at build time (see sizedImageLoader.ts). A client component because a loader is a function,
 // which a server component can't pass to next/image. Width and quality come from the files, so
 // there's no `quality` prop to pass. `variant` picks the gallery's files: `thumb` for grid tiles
 // (unsigned), `full` for the full-screen viewer (signed).
