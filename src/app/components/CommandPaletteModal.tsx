@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SKILLS } from '@/content/skills';
+import { isLowEndDevice } from './device';
 import { triggerThemeToggle } from './ThemeToggle';
 
 type CommandGroup = 'Pages' | 'Experience' | 'Projects' | 'Skills' | 'Recipes' | 'Actions';
@@ -237,6 +238,7 @@ const DEFAULT_GROUPS: GroupSection[] = (() => {
 const DEFAULT_FLAT: IndexedItem[] = DEFAULT_GROUPS.flatMap(g => g.entries.map(e => e.item));
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+const LOW_END = typeof navigator !== 'undefined' && isLowEndDevice();
 
 function scoreItem(item: IndexedItem, terms: string[]): number {
   let score = 0;
@@ -374,7 +376,9 @@ export default function CommandPaletteModal({ onClose }: { onClose: () => void }
       onMouseDown={e => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[12vh] sm:pt-[15vh] bg-[rgba(15,14,13,0.58)]"
+      className={`fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[12vh] sm:pt-[15vh] ${
+        LOW_END ? 'bg-[rgba(10,9,8,0.78)]' : 'bg-[rgba(10,9,8,0.72)] backdrop-blur-sm'
+      }`}
     >
       <div className="w-full max-w-xl rounded-xl border border-[var(--card-border)] bg-[var(--bg)] shadow-[var(--card-shadow)] overflow-hidden">
         {/* Search input */}
