@@ -1,4 +1,5 @@
 import nodePath from 'node:path';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import sharp from 'sharp';
 import { SKILLS, techSkill } from '@/content/skills';
@@ -7,6 +8,7 @@ import BackLink from './BackLink';
 import DemoVideo from './DemoVideo';
 import DetailGallery from './DetailGallery';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
+import { EXPERIENCE, PROJECTS } from './WorkCards';
 
 type Item = string | { title: string; text: string };
 
@@ -32,12 +34,25 @@ type SlideDeckSection = {
   deck: SlideDeckData;
 };
 
+type ExternalLink = {
+  label: string;
+  href: string;
+};
+
+type DiagramSection = {
+  heading: string;
+  caption?: string;
+  content: ReactNode;
+};
+
 type DetailPageProps = {
   path: string; // This page's own path, e.g. '/projects/airamp' — its key in ENTRY_SKILLS.
   title: string;
   summary: string;
+  links?: ExternalLink[];
   highlights?: Highlight[];
   sections: Section[];
+  diagram?: DiagramSection;
   technologies: string[];
   back: { href: string; label: string };
   gallery?: GallerySection;
@@ -51,7 +66,7 @@ const gradientText = 'inline-block bg-gradient-to-r from-primary to-heading-end 
 const headingGradient = `hover-underline ${gradientText}`;
 const highlightPanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-3.5 sm:p-4 md:p-5';
 
-export default async function DetailPage({ path, title, summary, highlights, sections, technologies, back, gallery, slides, video }: DetailPageProps) {
+export default async function DetailPage({ path, title, summary, links, highlights, sections, diagram, technologies, back, gallery, slides, video }: DetailPageProps) {
   const galleryPhotos: Photo[] | null = gallery
     ? await Promise.all(
         gallery.items.map(async item => {
@@ -72,6 +87,10 @@ export default async function DetailPage({ path, title, summary, highlights, sec
   const section = path.startsWith('/experience/') ? 'experience' : 'projects';
   const fromWork = { href: `/work#${section}`, label: back.label };
   const fromHome = { href: `/#${section}`, label: back.label };
+  const siblings = section === 'experience' ? EXPERIENCE : PROJECTS;
+  const siblingIndex = siblings.findIndex(entry => entry.path === path);
+  const prevEntry = siblingIndex > 0 ? siblings[siblingIndex - 1] : null;
+  const nextEntry = siblingIndex >= 0 && siblingIndex < siblings.length - 1 ? siblings[siblingIndex + 1] : null;
   return (
     <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
@@ -88,6 +107,28 @@ export default async function DetailPage({ path, title, summary, highlights, sec
             <p className="text-body hover:text-body-hover sm:text-lg leading-relaxed transition-colors">
               {summary}
             </p>
+
+            {links && links.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-3">
+                {links.map(link => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/ext inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pill text-pill-text border border-accent hover:bg-pill-hover text-sm sm:text-base transition-colors"
+                  >
+                    {link.label}
+                    <span
+                      aria-hidden="true"
+                      className="text-accent group-hover/ext:translate-x-0.5 group-hover/ext:-translate-y-0.5 motion-reduce:group-hover/ext:translate-x-0 motion-reduce:group-hover/ext:translate-y-0 transition-transform"
+                    >
+                      ↗
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
 
             {highlights && highlights.length > 0 && (
               <dl className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-8 sm:mt-10">
@@ -140,6 +181,18 @@ export default async function DetailPage({ path, title, summary, highlights, sec
               );
             })}
 
+            {diagram && (
+              <div>
+                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{diagram.heading}</h2>
+                <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-4 sm:p-6">
+                  {diagram.content}
+                  {diagram.caption && (
+                    <p className="mt-4 text-xs sm:text-sm text-muted">{diagram.caption}</p>
+                  )}
+                </div>
+              </div>
+            )}
+
             {gallery && galleryPhotos && (
               <div>
                 <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{gallery.heading}</h2>
@@ -184,6 +237,35 @@ export default async function DetailPage({ path, title, summary, highlights, sec
                 );
               })}
             </div>
+            {(prevEntry || nextEntry) && (
+              <nav
+                aria-label={section === 'experience' ? 'More experience' : 'More projects'}
+                className={`mt-14 pt-8 border-t border-[var(--card-border)] grid grid-cols-1 gap-4 ${
+                  prevEntry && nextEntry ? 'sm:grid-cols-2' : ''
+                }`}
+              >
+                {prevEntry && (
+                  <Link href={prevEntry.path} className="group rounded-lg p-4 sm:p-5 flex flex-col gap-1">
+                    <span className="text-xs font-mono uppercase tracking-wider text-muted group-hover:text-accent transition-colors">
+                      ← Previous
+                    </span>
+                    <span className="text-base sm:text-lg text-primary group-hover:text-accent transition-colors">
+                      {prevEntry.title}
+                    </span>
+                  </Link>
+                )}
+                {nextEntry && (
+                  <Link href={nextEntry.path} className="group rounded-lg p-4 sm:p-5 flex flex-col gap-1 sm:items-end sm:text-right">
+                    <span className="text-xs font-mono uppercase tracking-wider text-muted group-hover:text-accent transition-colors">
+                      Next →
+                    </span>
+                    <span className="text-base sm:text-lg text-primary group-hover:text-accent transition-colors">
+                      {nextEntry.title}
+                    </span>
+                  </Link>
+                )}
+              </nav>
+            )}
           </div>
         </div>
       </div>

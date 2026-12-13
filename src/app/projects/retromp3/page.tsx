@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { RetroMp3Diagram } from '../../components/ArchitectureDiagrams';
 import DetailPage from '../../components/DetailPage';
 
 export const metadata: Metadata = {
@@ -50,6 +51,11 @@ export default function RetroMP3() {
           ],
         },
       ]}
+      diagram={{
+        heading: 'System Architecture',
+        caption: 'ESP32 audio player hardware architecture spanning SPI storage, I2C OLED menu, Bluetooth TX, and wired VS1053B/I2S playback.',
+        content: <RetroMp3Diagram />,
+      }}
       technologies={['Embedded Systems', 'Firmware Development', 'ESP32', 'Arduino C', 'C++', 'ESP-IDF', 'Bluetooth', 'I2S', 'SPI', 'PCB Design', 'KiCad']}
       back={{ href: '/#projects', label: 'Back to projects' }}
     />
