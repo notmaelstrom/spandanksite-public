@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { recordLinkOrigin } from './BackLink';
+import { CommandPaletteButton } from './CommandPalette';
 import ScrollProgress from './ScrollProgress';
 import ThemeToggle from './ThemeToggle';
 
@@ -95,13 +96,14 @@ export default function Header() {
       <div className="max-w-4xl mx-auto px-8 py-4 flex items-center justify-between">
         <Link href="/" className="text-2xl font-serif font-normal hover:text-accent transition-colors">SK</Link>
 
-        <nav className="hidden md:flex space-x-6 lg:space-x-8" aria-label="Main">
+        <nav className="hidden md:flex space-x-4 lg:space-x-7" aria-label="Main">
           {navItems.map(item => (
             <Link key={item.id} href={hrefFor(item)} className={linkClass(item.id)} aria-current={pathname === item.href ? 'page' : undefined}>{item.label}</Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          <CommandPaletteButton />
           <ThemeToggle />
 
           <button
