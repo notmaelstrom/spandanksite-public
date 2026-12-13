@@ -74,9 +74,15 @@
   background: var(--selection);
 }
 
-/* White paper in light mode; calm mid-gray paper in dark mode so black text and figures stay readable. */
+/* White paper in light mode; warm dimmed paper in dark mode matching the warm palette while keeping figures true to color. */
 :root:not([data-theme="light"]) .slide-paper {
-  filter: brightness(0.68) contrast(1.08);
+  filter: brightness(0.80) sepia(0.08) contrast(1.06);
+}
+
+/* Lighter warm dim for presentation decks in dark mode so bright slides lose their glare while
+   photos and embedded videos stay vibrant and color-matched to their surrounding slide. */
+:root:not([data-theme="light"]) .slide-surface {
+  filter: brightness(0.86) sepia(0.05) contrast(1.03);
 }
 
 html {
