@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { setThemeColor } from '@/content/theme';
+import { isIOS } from './device';
 
 /*
   The theme button, drawn as a tiny schematic: a switch (SPST) wired to an LED. Light mode closes
@@ -152,7 +153,9 @@ export default function ThemeToggle() {
       flushSync(() => setTheme(newTheme));
     };
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (typeof document.startViewTransition === 'function' && !reduceMotion) {
+    // On iOS the switch is instant: during a View Transition iOS 26 Safari can't draw the page
+    // under its toolbars, so they went solid for the fade and then see-through again (isIOS).
+    if (typeof document.startViewTransition === 'function' && !reduceMotion && !isIOS()) {
       fading = true;
       document.startViewTransition(apply).finished.finally(() => {
         fading = false;

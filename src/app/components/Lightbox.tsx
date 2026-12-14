@@ -122,6 +122,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
         grow-out and the color fade. Keep it semi-transparent (alpha < 1) for the reason above. */}
     <div
       aria-hidden="true"
+      data-lightbox-fade
       style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, rgb(0 0 0 / 0.92))` : undefined }}
       className="fixed inset-0 z-[100] bg-black/90 transition-[background-color] duration-500"
     />
@@ -136,7 +137,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
       onPointerUp={handlePointerUp}
       onPointerCancel={() => { swipeStart.current = null; }}
     >
-      <div className="flex items-center justify-between p-4 text-white/80">
+      <div data-lightbox-fade className="flex items-center justify-between p-4 text-white/80">
         <span aria-hidden="true">{index + 1} / {count}</span>
         <span className="sr-only" aria-live="polite">Photo {index + 1} of {count}: {photo.alt}</span>
         <button ref={closeRef} type="button" onClick={onClose} className={controlClass} aria-label="Close photo viewer">
@@ -152,6 +153,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
       <div className="relative flex-1 min-h-0 mx-4 sm:mx-20 flex items-center justify-center [container-type:size]" onClick={closeOnBackdrop}>
         <div
           key={photo.src}
+          data-lightbox-frame
           data-cursor="focus"
           data-cursor-steady
           className="relative"
@@ -180,10 +182,10 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
         </div>
       </div>
 
-      <p className="min-h-[3.5rem] p-4 text-center text-white/80">{photo.caption}</p>
+      <p data-lightbox-fade className="min-h-[3.5rem] p-4 text-center text-white/80">{photo.caption}</p>
 
       {/* Keyboard hints for mouse users; touch devices swipe and tap instead. */}
-      <div className="pointer-events-none absolute bottom-5 right-5 hidden items-center gap-3 font-mono text-[11px] text-white/45 [@media(hover:hover)_and_(pointer:fine)]:flex" aria-hidden="true">
+      <div data-lightbox-fade className="pointer-events-none absolute bottom-5 right-5 hidden items-center gap-3 font-mono text-[11px] text-white/45 [@media(hover:hover)_and_(pointer:fine)]:flex" aria-hidden="true">
         {count > 1 && (
           <span className="flex items-center gap-1.5">
             <kbd className="lightbox-kbd">←</kbd>
@@ -201,6 +203,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
         <>
           <button
             type="button"
+            data-lightbox-fade
             onClick={() => show(index - 1)}
             className={`${controlClass} absolute left-2 sm:left-4 top-1/2 -translate-y-1/2`}
             aria-label="Previous photo"
@@ -211,6 +214,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
           </button>
           <button
             type="button"
+            data-lightbox-fade
             onClick={() => show(index + 1)}
             className={`${controlClass} absolute right-2 sm:right-4 top-1/2 -translate-y-1/2`}
             aria-label="Next photo"

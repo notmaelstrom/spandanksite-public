@@ -8,7 +8,7 @@ import type { Photo } from '../gallery/photos';
 import { GalleryFilterBar, KEYS, NONE, isActive, type Filters, type Group } from './GalleryFilters';
 import ColorBarcode from './ColorBarcode';
 import { THUMB_SIZES, setPhotoMorphing } from './galleryImage';
-import { isLowEndDevice } from './device';
+import { isIOS, isLowEndDevice } from './device';
 import Lightbox from './Lightbox';
 import { setMeterRest } from './LightMeter';
 
@@ -60,6 +60,32 @@ const ROW_WAVE = 0.35; // ms of rise-in delay per px a new photo sits below the 
 const MAX_WAVE_MS = 360;
 const DECODE_WAIT_MS = 100; // cap on holding the filter animation for on-screen photos to decode
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The grow-out without View Transitions, for iOS (see isIOS in device.ts): the lightbox's photo
+// frame flies between the tile's box and its own with a transform (FLIP), while the backdrop and
+// controls fade. Tiles keep their photo's shape, so a uniform scale lines them up. Returns the
+// animations paused on their first frame; the caller plays them.
+function flight(tile: HTMLElement, opening: boolean) {
+  const frame = document.querySelector<HTMLElement>('[data-lightbox-frame]');
+  if (!frame) return [];
+  const from = tile.getBoundingClientRect();
+  const to = frame.getBoundingClientRect();
+  const scale = from.width / to.width;
+  const radius = parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 0;
+  const atTile = { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scale})`, borderRadius: `${radius / scale}px` };
+  const atFrame = { transform: 'none', borderRadius: '0px' };
+  const options: KeyframeAnimationOptions = { duration: MOVE_MS, easing: EASE, fill: 'both' };
+  frame.style.transformOrigin = '0 0';
+  frame.style.overflow = 'hidden';
+  const animations = [
+    frame.animate(opening ? [atTile, atFrame] : [atFrame, atTile], options),
+    ...Array.from(document.querySelectorAll<HTMLElement>('[data-lightbox-fade]'), el =>
+      el.animate(opening ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], options),
+    ),
+  ];
+  animations.forEach(animation => animation.pause());
+  return animations;
+}
 
 const matches = (photo: Photo, filters: Filters) =>
   (!filters.subject || (photo.subjects ?? []).includes(filters.subject)) &&
@@ -250,13 +276,38 @@ export default function Gallery({ photos }: GalleryProps) {
   };
 
   const canMorph = () => typeof document.startViewTransition === 'function' && !reducedMotion();
+  const canFly = () => isIOS() && !reducedMotion();
 
   // Opening grows the photo out of what was clicked (a tile or a barcode bar) into the lightbox.
   // The new state is captured as soon as the lightbox's copy of the tile (already in the browser's
   // cache) has decoded, capped at MORPH_WAIT_MS, so it never morphs from a blur. Waiting for the
   // full-size photo instead (tried first, 250ms) left a visible pause between click and motion;
   // it fills in over the tile copy when it arrives.
+  // The iOS flight's animations, so closing mid-flight can stop the opening one first.
+  const flying = useRef<Animation[]>([]);
+  const land = () => {
+    flying.current.forEach(animation => animation.cancel());
+    flying.current = [];
+  };
+
   const open = (index: number, from: HTMLElement | null) => {
+    if (from && canFly()) {
+      // The tile stays hidden while its copy is out, so the photo isn't seen twice.
+      from.style.opacity = '0';
+      flushSync(() => setOpenIndex(index));
+      const animations = (flying.current = flight(from, true));
+      const done = () => {
+        from.style.opacity = '';
+        if (flying.current === animations) land();
+      };
+      const thumb = document.querySelector<HTMLImageElement>('[data-lightbox-thumb]');
+      const ready = thumb && !thumb.complete ? thumb.decode().catch(() => {}) : Promise.resolve();
+      Promise.race([ready, new Promise(r => setTimeout(r, MORPH_WAIT_MS))]).then(() => {
+        animations.forEach(animation => animation.play());
+        Promise.all(animations.map(animation => animation.finished)).then(done, done);
+      });
+      return;
+    }
     if (!from || !canMorph()) {
       setOpenIndex(index);
       return;
@@ -278,6 +329,27 @@ export default function Gallery({ photos }: GalleryProps) {
   // photos it may not be), else the lightbox just fades.
   const close = () => {
     const photo = openIndex === null ? null : visible[openIndex];
+    if (photo && canFly()) {
+      land();
+      const tile = tileFor(photo);
+      if (!tile) {
+        setOpenIndex(null);
+        return;
+      }
+      tile.style.opacity = '0';
+      const animations = (flying.current = flight(tile, false));
+      animations.forEach(animation => animation.play());
+      const done = () => {
+        tile.style.opacity = '';
+        flying.current = [];
+        setOpenIndex(null);
+      };
+      Promise.all(animations.map(animation => animation.finished)).then(done, () => {
+        // Cancelled (opened again mid-flight): the tile still comes back.
+        tile.style.opacity = '';
+      });
+      return;
+    }
     if (!photo || !canMorph()) {
       setOpenIndex(null);
       return;
