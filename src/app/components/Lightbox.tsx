@@ -193,7 +193,10 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
         </div>
       </div>
 
-      <p data-lightbox-fade className="min-h-[3.5rem] p-4 text-center text-white/80">{photo.caption}</p>
+      {/* Where the keyboard hints show (bottom right, mouse devices), the caption keeps clear of
+          them with the same padding on both sides, so a long caption stays centered and never
+          runs under them. */}
+      <p data-lightbox-fade className="min-h-[3.5rem] p-4 text-center text-white/80 [@media(hover:hover)_and_(pointer:fine)]:px-[13.5rem]">{photo.caption}</p>
 
       {/* Keyboard hints for mouse users; touch devices swipe and tap instead. */}
       <div data-lightbox-fade className="pointer-events-none absolute bottom-5 right-5 hidden items-center gap-3 font-mono text-[11px] text-white/45 [@media(hover:hover)_and_(pointer:fine)]:flex" aria-hidden="true">
