@@ -284,7 +284,7 @@ export default function CommandPaletteModal({ onClose }: { onClose: () => void }
       window.removeEventListener('wheel', preventBackgroundScroll);
       window.removeEventListener('touchmove', preventBackgroundScroll);
       if (prevFocus && typeof prevFocus.focus === 'function') {
-        requestAnimationFrame(() => prevFocus.focus());
+        requestAnimationFrame(() => prevFocus.focus({ preventScroll: true }));
       }
     };
   }, []);

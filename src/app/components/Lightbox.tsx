@@ -56,7 +56,8 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
 
     return () => {
       unlock();
-      previouslyFocused?.focus();
+      // preventScroll: a tile partly off screen was scrolled fully into view, jumping the page.
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, []);
 

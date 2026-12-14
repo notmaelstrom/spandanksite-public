@@ -163,7 +163,7 @@ export default function CookingMode() {
 
     return () => {
       unlock();
-      previouslyFocused?.focus();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [open]);
 

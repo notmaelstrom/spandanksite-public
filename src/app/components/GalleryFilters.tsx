@@ -231,7 +231,7 @@ function FilterSheet({
     }
     return () => {
       unlock();
-      previouslyFocused?.focus();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, []);
 
