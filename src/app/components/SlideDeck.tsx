@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { lockScroll } from './scrollLock';
 
 // Matches the files written by scripts/fetch-slides.mjs (src/content/slides/<name>.json).
 // Media positions and sizes are percentages of the slide. `kind` is 'loop' (a GIF, as a silent
@@ -174,9 +175,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
 
   useEffect(() => {
     if (!overlayFullscreen) return;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = overflow; };
+    return lockScroll();
   }, [overlayFullscreen]);
 
   const toggleFullscreen = () => {

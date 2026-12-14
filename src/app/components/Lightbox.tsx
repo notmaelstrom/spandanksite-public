@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import type { Photo } from '../gallery/photos';
 import { THUMB_SIZES } from './galleryImage';
 import { isIOS } from './device';
+import { lockScroll } from './scrollLock';
 
 type LightboxProps = {
   photos: Photo[];
@@ -50,12 +51,11 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
   // Lock page scroll, move focus into the viewer, and hand focus back to the thumbnail on close.
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
     closeRef.current?.focus();
 
     return () => {
-      document.body.style.overflow = overflow;
+      unlock();
       previouslyFocused?.focus();
     };
   }, []);

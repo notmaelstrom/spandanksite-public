@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { lockScroll } from './scrollLock';
 
 type DemoVideoProps = {
   src: string;
@@ -45,9 +46,7 @@ export default function DemoVideo({ src, title }: DemoVideoProps) {
 
   useEffect(() => {
     if (!overlayFullscreen) return;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = overflow; };
+    return lockScroll();
   }, [overlayFullscreen]);
 
   const togglePlay = useCallback(() => {
