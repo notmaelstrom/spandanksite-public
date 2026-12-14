@@ -72,7 +72,7 @@ export default function RoomAwareMusicController() {
         'USB Serial',
         'Windows Core Audio',
       ]}
-      back={{ href: '/#projects', label: 'Back to projects' }}
+      back={{ href: '/work#projects', label: 'Back to projects' }}
     />
   );
 }

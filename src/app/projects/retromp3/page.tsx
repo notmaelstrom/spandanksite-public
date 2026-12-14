@@ -57,7 +57,7 @@ export default function RetroMP3() {
         content: <RetroMp3Diagram />,
       }}
       technologies={['Embedded Systems', 'Firmware Development', 'ESP32', 'Arduino C', 'C++', 'ESP-IDF', 'Bluetooth', 'I2S', 'SPI', 'PCB Design', 'KiCad']}
-      back={{ href: '/#projects', label: 'Back to projects' }}
+      back={{ href: '/work#projects', label: 'Back to projects' }}
     />
   );
 }
