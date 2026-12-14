@@ -127,10 +127,13 @@ function clipMorphUnderHeader(transition: ViewTransition, tile: DOMRect, opening
   const atFrame = 'inset(0px 0px 0px 0px)';
   transition.ready
     .then(() => {
-      document.documentElement.animate(
+      const clip = document.documentElement.animate(
         { clipPath: opening ? [atTile, atFrame] : [atFrame, atTile] },
         { duration: MOVE_MS, easing: EASE, fill: 'both', pseudoElement: `::view-transition-group(${MORPH})` },
       );
+      // A filled animation on <html> outlives the transition and would apply again to the next
+      // morph's group (and pile up, one per open), so it goes when the transition does.
+      transition.finished.finally(() => clip.cancel());
     })
     .catch(() => {});
 }
