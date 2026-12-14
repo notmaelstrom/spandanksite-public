@@ -7,7 +7,9 @@ import Lightbox from './Lightbox';
 
 // A `wide` photo (a long schematic) takes a whole row at its own shape. The rest share a grid:
 // all landscape or all portrait crop to one shape; a mix gets two columns with each photo at its
-// own orientation, so list them in same-orientation pairs to keep each row even.
+// own orientation, so list them in same-orientation pairs to keep each row even. Only three
+// landscape photos stack on phones; any other number sits two to a row there too, which keeps
+// the page shorter and loads the 640px files.
 export type DetailPhoto = Photo & { wide?: boolean };
 
 const isLandscape = (photo: Photo) => photo.width > photo.height;
@@ -20,7 +22,7 @@ export default function DetailGallery({ photos }: { photos: DetailPhoto[] }) {
   const gridClass = allLandscape
     ? tiles.length === 3
       ? 'grid-cols-1 sm:grid-cols-3'
-      : 'grid-cols-1 sm:grid-cols-2'
+      : 'grid-cols-2'
     : allPortrait
       ? 'grid-cols-2 md:grid-cols-4'
       : 'grid-cols-2';
@@ -29,7 +31,7 @@ export default function DetailGallery({ photos }: { photos: DetailPhoto[] }) {
   const sizes = allLandscape
     ? tiles.length === 3
       ? '(min-width: 640px) 33vw, 100vw'
-      : '(min-width: 640px) 50vw, 100vw'
+      : '(min-width: 1024px) 448px, 50vw'
     : allPortrait
       ? '(min-width: 768px) 25vw, 50vw'
       : '(min-width: 1024px) 448px, 50vw';

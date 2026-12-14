@@ -63,8 +63,8 @@ export default function EngrSuccess() {
             },
             {
               src: '/experience/project-engineering-success/gds-layout.png',
-              alt: 'Tiny Tapeout render of the 1×1 Sky130 tile layout, covered in rows of filler and decap cells',
-              caption: 'Tiny Tapeout’s render of the finished 167 × 108 µm tile, with filler and decap cells covering the unused area',
+              alt: 'The 1×1 Sky130 tile in the 3D silicon viewer, covered in rows of filler and decap cells',
+              caption: 'The finished 167 × 108 µm tile in Tiny Tapeout’s 3D viewer, with filler and decap cells covering the unused area',
             },
             {
               src: '/experience/project-engineering-success/gds-cells.png',
