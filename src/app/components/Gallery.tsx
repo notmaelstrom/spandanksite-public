@@ -8,7 +8,7 @@ import type { Photo } from '../gallery/photos';
 import { GalleryFilterBar, KEYS, NONE, isActive, type Filters, type Group } from './GalleryFilters';
 import ColorBarcode from './ColorBarcode';
 import { THUMB_SIZES, setPhotoMorphing } from './galleryImage';
-import { isLowEndDevice } from './device';
+import { isIOS, isLowEndDevice } from './device';
 import Lightbox from './Lightbox';
 import { setMeterRest } from './LightMeter';
 
@@ -56,10 +56,63 @@ function distribute(photos: Photo[], columns: number) {
 const LEAVE_MS = 160;
 const MOVE_MS = 420;
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const REVEAL_AT = 0.7; // share of a closing flight after which the tile reappears under its copy
 const ROW_WAVE = 0.35; // ms of rise-in delay per px a new photo sits below the first one
 const MAX_WAVE_MS = 360;
 const DECODE_WAIT_MS = 100; // cap on holding the filter animation for on-screen photos to decode
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The grow-out without View Transitions, for iOS (see isIOS in device.ts): the lightbox's photo
+// frame flies between the tile's box and its own with a transform (FLIP), while the backdrop and
+// controls fade. Tiles keep their photo's shape, so a uniform scale lines them up. Returns the
+// animations paused on their first frame; the caller plays them.
+function flight(tile: HTMLElement, opening: boolean) {
+  const frame = document.querySelector<HTMLElement>('[data-lightbox-frame]');
+  if (!frame) return [];
+  const from = tile.getBoundingClientRect();
+  const to = frame.getBoundingClientRect();
+  const scale = from.width / to.width;
+  const radius = parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 0;
+  // A tile partly under the fixed header is only seen below it, so at the tile's end of the
+  // flight the copy is clipped at the header's bottom edge too. Unclipped, a photo closing onto a
+  // tile scrolled under the header landed on top of the header (and opened from on top of it).
+  // The clip is in the frame's own, unscaled pixels.
+  const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  const underHeader = Math.max(0, Math.min(from.height, headerBottom - from.top));
+  const atTile = {
+    transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scale})`,
+    clipPath: `inset(${underHeader / scale}px 0px 0px 0px round ${radius / scale}px)`,
+  };
+  const atFrame = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' };
+  const options: KeyframeAnimationOptions = { duration: MOVE_MS, easing: EASE, fill: 'both' };
+  frame.style.transformOrigin = '0 0';
+  frame.style.overflow = 'hidden';
+  const animations = [
+    frame.animate(opening ? [atTile, atFrame] : [atFrame, atTile], options),
+    ...Array.from(document.querySelectorAll<HTMLElement>('[data-lightbox-fade]'), el =>
+      el.animate(opening ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], options),
+    ),
+  ];
+  animations.forEach(animation => animation.pause());
+  return animations;
+}
+
+// iOS 26 Safari paints its toolbars in the color of the opaque fixed backdrop and ignores its
+// opacity, so while the backdrop faded out on close the bars stayed dark, then snapped back to
+// see-through when the viewer unmounted: a flicker at the end of every close. Taking the backdrop
+// out of fixed positioning as the close starts (absolute, pinned where the viewport is, tall
+// enough to run under both bars) hands the bars back right away, and the fade then shows through
+// them like the rest of the page. Page scroll is locked while the viewer is open, so it stays put.
+function releaseToolbars() {
+  const backdrop = document.querySelector<HTMLElement>('[data-lightbox-backdrop]');
+  if (!backdrop) return;
+  Object.assign(backdrop.style, {
+    position: 'absolute',
+    top: `${window.scrollY - 160}px`,
+    bottom: 'auto',
+    height: 'calc(100lvh + 320px)',
+  });
+}
 
 const matches = (photo: Photo, filters: Filters) =>
   (!filters.subject || (photo.subjects ?? []).includes(filters.subject)) &&
@@ -250,13 +303,41 @@ export default function Gallery({ photos }: GalleryProps) {
   };
 
   const canMorph = () => typeof document.startViewTransition === 'function' && !reducedMotion();
+  const canFly = () => isIOS() && !reducedMotion();
 
   // Opening grows the photo out of what was clicked (a tile or a barcode bar) into the lightbox.
   // The new state is captured as soon as the lightbox's copy of the tile (already in the browser's
   // cache) has decoded, capped at MORPH_WAIT_MS, so it never morphs from a blur. Waiting for the
   // full-size photo instead (tried first, 250ms) left a visible pause between click and motion;
   // it fills in over the tile copy when it arrives.
+  // The iOS flight's animations, so closing mid-flight can stop the opening one first.
+  const flying = useRef<Animation[]>([]);
+  const land = () => {
+    flying.current.forEach(animation => animation.cancel());
+    flying.current = [];
+  };
+
   const open = (index: number, from: HTMLElement | null) => {
+    if (from && canFly()) {
+      // The tile stays hidden while its copy is out, so the photo isn't seen twice. With
+      // visibility, not opacity: every element has a 300ms opacity transition (the `*` rule in
+      // globals.css), so the tile used to fade out under the opening photo and fade back in after
+      // closing, a dim flicker on the tile once the viewer had gone.
+      from.style.visibility = 'hidden';
+      flushSync(() => setOpenIndex(index));
+      const animations = (flying.current = flight(from, true));
+      const done = () => {
+        from.style.visibility = '';
+        if (flying.current === animations) land();
+      };
+      const thumb = document.querySelector<HTMLImageElement>('[data-lightbox-thumb]');
+      const ready = thumb && !thumb.complete ? thumb.decode().catch(() => {}) : Promise.resolve();
+      Promise.race([ready, new Promise(r => setTimeout(r, MORPH_WAIT_MS))]).then(() => {
+        animations.forEach(animation => animation.play());
+        Promise.all(animations.map(animation => animation.finished)).then(done, done);
+      });
+      return;
+    }
     if (!from || !canMorph()) {
       setOpenIndex(index);
       return;
@@ -278,6 +359,38 @@ export default function Gallery({ photos }: GalleryProps) {
   // photos it may not be), else the lightbox just fades.
   const close = () => {
     const photo = openIndex === null ? null : visible[openIndex];
+    if (photo && canFly()) {
+      land();
+      const tile = tileFor(photo);
+      if (!tile) {
+        setOpenIndex(null);
+        return;
+      }
+      // The tile hides while its copy flies back (visibility, as in open), reappears under the copy
+      // shortly before it lands (the ease-out has it almost there by then), and the viewer goes
+      // only once the tile is decoded and painted, so nothing shows through for a frame.
+      tile.style.visibility = 'hidden';
+      releaseToolbars();
+      const image = tile.querySelector('img');
+      const decoded = image ? image.decode().catch(() => {}) : Promise.resolve();
+      const animations = (flying.current = flight(tile, false));
+      animations.forEach(animation => animation.play());
+      const reveal = setTimeout(() => {
+        tile.style.visibility = '';
+      }, MOVE_MS * REVEAL_AT);
+      const done = () => {
+        tile.style.visibility = '';
+        flying.current = [];
+        // Two frames: one to paint the revealed tile, one to be sure it's on screen.
+        requestAnimationFrame(() => requestAnimationFrame(() => setOpenIndex(null)));
+      };
+      Promise.all([...animations.map(animation => animation.finished), decoded]).then(done, () => {
+        // Cancelled (opened again mid-flight): the tile still comes back.
+        clearTimeout(reveal);
+        tile.style.visibility = '';
+      });
+      return;
+    }
     if (!photo || !canMorph()) {
       setOpenIndex(null);
       return;

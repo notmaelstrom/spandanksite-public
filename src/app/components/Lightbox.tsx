@@ -16,6 +16,8 @@ type LightboxProps = {
 };
 
 const SWIPE_THRESHOLD = 50;
+// The backdrop's near-black, about what the old 92% black over the dark page came to.
+const BACKDROP = 'rgb(8 8 8)';
 const controlClass = 'rounded-full p-3 bg-white/10 hover:bg-white/20 text-white transition-colors';
 
 // Match the photo's displayed box in the viewer so portrait shots on landscape screens download
@@ -109,24 +111,37 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
   const neighbors = count > 1 ? [photos[(index + 1) % count], photos[(index - 1 + count) % count]] : [];
 
   return createPortal(
+    <>
+    {/* The backdrop is its own empty element, and the viewer above it has no background.
+        It is fully opaque on purpose. iOS 26 Safari colors its toolbars from the background of a
+        fixed element covering the screen, and an opaque backdrop gets the top and bottom bars
+        painted in exactly its color, so the viewer reads as one surface edge to edge. A
+        see-through one (92%, as it was) let the grid show faintly above the URL bar but not
+        behind it, a visible split at the bottom, and left the top bar in the page color.
+        The backdrop takes on the photo's own color: its signature color (photos.ts) mixed into the
+        near-black, so night shots sit on the warm glow of their lights and sunsets on dark amber.
+        It eases between photos as you step through. No backdrop blur: nothing shows through it,
+        and it was a full-screen filter the GPU redrew every frame of the grow-out and the color
+        fade. */}
+    <div
+      aria-hidden="true"
+      data-lightbox-fade
+      data-lightbox-backdrop
+      style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, ${BACKDROP})` : BACKDROP }}
+      className="fixed inset-0 z-[100] transition-[background-color] duration-500"
+    />
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Photo viewer"
-      // The backdrop takes on the photo's own color: its signature color (photos.ts) mixed into the
-      // near-black, so night shots sit on the warm glow of their lights and sunsets on dark amber.
-      // It eases between photos as you step through. No backdrop blur: behind a 92% backdrop it
-      // couldn't be seen, but it was a full-screen filter the GPU redrew every frame of the
-      // grow-out and the color fade.
-      style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, rgb(0 0 0 / 0.92))` : undefined }}
-      className="fixed inset-0 z-[100] flex flex-col bg-black/90 touch-pinch-zoom transition-[background-color] duration-500"
+      className="fixed inset-0 z-[100] flex flex-col touch-pinch-zoom"
       onClick={closeOnBackdrop}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerCancel={() => { swipeStart.current = null; }}
     >
-      <div className="flex items-center justify-between p-4 text-white/80">
+      <div data-lightbox-fade className="flex items-center justify-between p-4 text-white/80">
         <span aria-hidden="true">{index + 1} / {count}</span>
         <span className="sr-only" aria-live="polite">Photo {index + 1} of {count}: {photo.alt}</span>
         <button ref={closeRef} type="button" onClick={onClose} className={controlClass} aria-label="Close photo viewer">
@@ -142,6 +157,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
       <div className="relative flex-1 min-h-0 mx-4 sm:mx-20 flex items-center justify-center [container-type:size]" onClick={closeOnBackdrop}>
         <div
           key={photo.src}
+          data-lightbox-frame
           data-cursor="focus"
           data-cursor-steady
           className="relative"
@@ -170,10 +186,10 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
         </div>
       </div>
 
-      <p className="min-h-[3.5rem] p-4 text-center text-white/80">{photo.caption}</p>
+      <p data-lightbox-fade className="min-h-[3.5rem] p-4 text-center text-white/80">{photo.caption}</p>
 
       {/* Keyboard hints for mouse users; touch devices swipe and tap instead. */}
-      <div className="pointer-events-none absolute bottom-5 right-5 hidden items-center gap-3 font-mono text-[11px] text-white/45 [@media(hover:hover)_and_(pointer:fine)]:flex" aria-hidden="true">
+      <div data-lightbox-fade className="pointer-events-none absolute bottom-5 right-5 hidden items-center gap-3 font-mono text-[11px] text-white/45 [@media(hover:hover)_and_(pointer:fine)]:flex" aria-hidden="true">
         {count > 1 && (
           <span className="flex items-center gap-1.5">
             <kbd className="lightbox-kbd">←</kbd>
@@ -191,6 +207,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
         <>
           <button
             type="button"
+            data-lightbox-fade
             onClick={() => show(index - 1)}
             className={`${controlClass} absolute left-2 sm:left-4 top-1/2 -translate-y-1/2`}
             aria-label="Previous photo"
@@ -201,6 +218,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
           </button>
           <button
             type="button"
+            data-lightbox-fade
             onClick={() => show(index + 1)}
             className={`${controlClass} absolute right-2 sm:right-4 top-1/2 -translate-y-1/2`}
             aria-label="Next photo"
@@ -218,7 +236,8 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
           <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes={fullSizes(neighbor)} variant="full" preload />
         ))}
       </div>
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }
