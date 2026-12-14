@@ -16,6 +16,8 @@ type LightboxProps = {
 };
 
 const SWIPE_THRESHOLD = 50;
+// The backdrop's near-black, about what the old 92% black over the dark page came to.
+const BACKDROP = 'rgb(8 8 8)';
 const controlClass = 'rounded-full p-3 bg-white/10 hover:bg-white/20 text-white transition-colors';
 
 // Match the photo's displayed box in the viewer so portrait shots on landscape screens download
@@ -110,21 +112,22 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
 
   return createPortal(
     <>
-    {/* The backdrop is its own empty element, and the viewer above it has no background. iOS 26
-        Safari colors its toolbars from the background of any fixed element on screen: a viewer
-        with a background (and content inside it) turned the bottom URL bar solid black, and the
-        bar could stay black after closing. An empty, semi-transparent fixed layer is instead
-        drawn under the toolbars like the rest of the page.
+    {/* The backdrop is its own empty element, and the viewer above it has no background.
+        It is fully opaque on purpose. iOS 26 Safari colors its toolbars from the background of a
+        fixed element covering the screen, and an opaque backdrop gets the top and bottom bars
+        painted in exactly its color, so the viewer reads as one surface edge to edge. A
+        see-through one (92%, as it was) let the grid show faintly above the URL bar but not
+        behind it, a visible split at the bottom, and left the top bar in the page color.
         The backdrop takes on the photo's own color: its signature color (photos.ts) mixed into the
         near-black, so night shots sit on the warm glow of their lights and sunsets on dark amber.
-        It eases between photos as you step through. No backdrop blur: behind a 92% backdrop it
-        couldn't be seen, but it was a full-screen filter the GPU redrew every frame of the
-        grow-out and the color fade. Keep it semi-transparent (alpha < 1) for the reason above. */}
+        It eases between photos as you step through. No backdrop blur: nothing shows through it,
+        and it was a full-screen filter the GPU redrew every frame of the grow-out and the color
+        fade. */}
     <div
       aria-hidden="true"
       data-lightbox-fade
-      style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, rgb(0 0 0 / 0.92))` : undefined }}
-      className="fixed inset-0 z-[100] bg-black/90 transition-[background-color] duration-500"
+      style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, ${BACKDROP})` : BACKDROP }}
+      className="fixed inset-0 z-[100] transition-[background-color] duration-500"
     />
     <div
       ref={dialogRef}
