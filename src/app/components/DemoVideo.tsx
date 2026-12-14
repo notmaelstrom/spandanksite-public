@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lockScroll } from './scrollLock';
+import { sizedLoader } from './sizedImageLoader';
 
 type DemoVideoProps = {
   src: string;
   title: string;
+  // A still shown before playback (iPhone Safari otherwise shows a black box with preload="metadata").
+  // A photo under one of image-sizes.json's folders, served from its 1920px build-time size.
+  poster?: string;
 };
 
 const BAR_HEIGHT = '3rem';
@@ -27,7 +31,7 @@ function formatTime(seconds: number) {
 
 // Custom-controlled video player matching SlideDeck's bar and fullscreen behavior,
 // so there are no greyed-out native controls and the custom cursor works in fullscreen.
-export default function DemoVideo({ src, title }: DemoVideoProps) {
+export default function DemoVideo({ src, title, poster }: DemoVideoProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -114,6 +118,7 @@ export default function DemoVideo({ src, title }: DemoVideoProps) {
           <video
             ref={videoRef}
             src={src}
+            poster={poster ? sizedLoader({ src: poster, width: 1920 }) : undefined}
             className="h-full w-full object-contain"
             playsInline
             preload="metadata"
