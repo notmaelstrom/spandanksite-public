@@ -101,6 +101,9 @@ body {
   background: var(--bg);
   min-height: 100vh;
   overflow-x: hidden;
+  /* Set only while an overlay locks scrolling (scrollLock.ts), to the width of the classic
+     scrollbar the lock hides, so the page doesn't widen under it. */
+  padding-right: var(--scroll-lock-gap, 0px);
 }
 
 .cursor {

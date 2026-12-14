@@ -92,7 +92,7 @@ export default function Header() {
   return (
     // While the phone menu is open the header turns solid: it's see-through (and fully clear in
     // dark mode), so a bright photo or card behind it washed out the menu links.
-    <header className={`fixed top-0 left-0 right-0 z-50 border-b border-[var(--header-border)] ${menuOpen ? 'bg-[var(--bg)] shadow-[var(--card-shadow)]' : 'backdrop-blur-md bg-[var(--header-bg)]'}`}>
+    <header className={`fixed top-0 left-0 right-[var(--scroll-lock-gap,0px)] z-50 border-b border-[var(--header-border)] ${menuOpen ? 'bg-[var(--bg)] shadow-[var(--card-shadow)]' : 'backdrop-blur-md bg-[var(--header-bg)]'}`}>
       <div className="max-w-4xl mx-auto px-8 py-4 flex items-center justify-between">
         <Link href="/" className="text-2xl font-serif font-normal hover:text-accent transition-colors">SK</Link>
 

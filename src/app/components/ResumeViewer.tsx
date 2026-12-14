@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { lockScroll } from './scrollLock';
 
 type ResumeVersionId = 'rtl' | 'embedded';
 
@@ -80,14 +81,13 @@ export default function ResumeViewer() {
 
   useEffect(() => {
     if (!overlayFullscreen) return;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOverlayFullscreen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = overflow;
+      unlock();
       window.removeEventListener('keydown', onKey);
     };
   }, [overlayFullscreen]);

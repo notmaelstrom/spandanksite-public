@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { shortIngredientName } from '@/content/recipes';
 import { accentButton, focusRing, IngredientChecklist, pillButton, StepPhotos, StepText, useRecipe } from './Recipe';
+import { lockScroll } from './scrollLock';
 
 // A running timer has `endsAt` (a Date.now() time) and counts down from the clock, so it stays
 // right when the tab is throttled; a paused one keeps the seconds it had `left`.
@@ -157,13 +158,12 @@ export default function CookingMode() {
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
     nextRef.current?.focus();
 
     return () => {
-      document.body.style.overflow = overflow;
-      previouslyFocused?.focus();
+      unlock();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [open]);
 

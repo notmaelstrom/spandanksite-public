@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CameraId, SubjectId } from '@/content/gallery-filters';
+import { lockScroll } from './scrollLock';
 
 /*
   The gallery's filter controls (state and filtering live in Gallery.tsx). Two layouts:
@@ -222,16 +223,15 @@ function FilterSheet({
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
     panel.current?.focus();
     if (!reducedMotion()) {
       panel.current?.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
       backdrop.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
     }
     return () => {
-      document.body.style.overflow = overflow;
-      previouslyFocused?.focus();
+      unlock();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, []);
 

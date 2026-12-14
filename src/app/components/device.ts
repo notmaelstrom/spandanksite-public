@@ -11,6 +11,9 @@ export function isLowEndDevice() {
 // Transition runs: the bars go solid for the whole animation, then turn see-through again. So on
 // iOS the theme switch and the gallery's grow-out skip View Transitions (ThemeToggle.tsx,
 // Gallery.tsx). Browser-only; call after mount.
+let ios: boolean | undefined;
 export function isIOS() {
-  return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Worked out once: the lightbox asks on every render (each arrow press).
+  ios ??= /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return ios;
 }
