@@ -1,7 +1,7 @@
 'use client';
 
 import Image from './SizedImage';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CAMERAS, SUBJECTS, isCamera, isSubject } from '@/content/gallery-filters';
 import type { Photo } from '../gallery/photos';
@@ -165,6 +165,23 @@ function writeUrl(filters: Filters) {
   window.history.replaceState(null, '', url);
 }
 
+/*
+  Photo links: the open photo is kept in the URL (/gallery?photo=full-moon, beside any filters), so a
+  single photo can be shared. Opening one adds a history entry, so the back button (Android's
+  included) closes the viewer instead of leaving the gallery; stepping through photos updates that
+  entry in place. A link with ?photo= opens the photo after mount, without the grow-out morph.
+*/
+const PHOTO_KEY = 'photo';
+// "/gallery/full-moon.jpg" -> "full-moon".
+const photoId = (photo: Photo) => photo.src.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
+
+function photoUrl(photo: Photo | null) {
+  const url = new URL(window.location.href);
+  if (photo) url.searchParams.set(PHOTO_KEY, photoId(photo));
+  else url.searchParams.delete(PHOTO_KEY);
+  return url;
+}
+
 // Named Tailwind group (group/photo) because a bare `group` class picks up the
 // frosted-card styles in globals.css.
 export default function Gallery({ photos }: GalleryProps) {
@@ -204,7 +221,14 @@ export default function Gallery({ photos }: GalleryProps) {
       setFilters(fromUrl);
       setShown(fromUrl);
     }
-  }, [years]);
+    const id = new URLSearchParams(window.location.search).get(PHOTO_KEY);
+    if (id) {
+      const index = photos.filter(photo => matches(photo, fromUrl)).findIndex(photo => photoId(photo) === id);
+      // An unknown photo (renamed, or outside the linked filters) is dropped from the URL.
+      if (index >= 0) setOpenIndex(index);
+      else window.history.replaceState(window.history.state, '', photoUrl(null));
+    }
+  }, [years, photos]);
 
   useEffect(() => () => clearTimeout(pending.current), []);
 
@@ -341,7 +365,15 @@ export default function Gallery({ photos }: GalleryProps) {
     flying.current = [];
   };
 
+  // Whether the open photo's history entry was added here (so closing can go back over it) rather
+  // than loaded from a link (closing then just drops ?photo= from the URL).
+  const pushed = useRef(false);
+  // Set while closing goes back over that entry, so its popstate isn't taken for the back button.
+  const goingBack = useRef(false);
+
   const open = (index: number, from: HTMLElement | null) => {
+    window.history.pushState(window.history.state, '', photoUrl(visible[index]));
+    pushed.current = true;
     if (from && canFly()) {
       // The tile stays hidden while its copy is out, so the photo isn't seen twice. With
       // visibility, not opacity: every element has a 300ms opacity transition (the `*` rule in
@@ -437,6 +469,54 @@ export default function Gallery({ photos }: GalleryProps) {
     });
   };
 
+  // Closing from the viewer (its button, Escape, a click off the photo) also leaves its URL.
+  const closeFromViewer = () => {
+    close();
+    if (pushed.current) {
+      pushed.current = false;
+      goingBack.current = true;
+      window.history.back();
+    } else {
+      window.history.replaceState(window.history.state, '', photoUrl(null));
+    }
+  };
+
+  const step = useCallback(
+    (index: number) => {
+      setOpenIndex(index);
+      window.history.replaceState(window.history.state, '', photoUrl(visible[index]));
+    },
+    [visible],
+  );
+
+  // Back and forward: leaving a photo's entry closes the viewer; returning to one reopens it.
+  const latest = useRef({ openIndex, visible, close });
+  useEffect(() => {
+    latest.current = { openIndex, visible, close };
+  });
+  useEffect(() => {
+    const onPop = () => {
+      if (goingBack.current) {
+        goingBack.current = false;
+        return;
+      }
+      const { openIndex, visible, close } = latest.current;
+      const id = new URLSearchParams(window.location.search).get(PHOTO_KEY);
+      if (!id && openIndex !== null) {
+        pushed.current = false;
+        close();
+      } else if (id && openIndex === null) {
+        const index = visible.findIndex(photo => photoId(photo) === id);
+        if (index >= 0) {
+          pushed.current = true;
+          setOpenIndex(index);
+        }
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   return (
     <>
       <ColorBarcode
@@ -512,8 +592,8 @@ export default function Gallery({ photos }: GalleryProps) {
         <Lightbox
           photos={visible}
           index={openIndex}
-          onIndexChange={setOpenIndex}
-          onClose={close}
+          onIndexChange={step}
+          onClose={closeFromViewer}
           morphName={MORPH}
         />
       )}

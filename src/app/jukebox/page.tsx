@@ -8,7 +8,8 @@ export const metadata: Metadata = {
   description: 'What Spandan Kottakota has been listening to on Spotify.',
 };
 
-// Top tracks and artists are re-fetched from Spotify at most once an hour; Now Playing polls on its own.
+// Top tracks and artists are re-fetched from Spotify at most once an hour, in the background (the page
+// is static between rebuilds; see getAccessToken). Now Playing polls /api/now-playing on its own.
 export const revalidate = 3600;
 
 const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
