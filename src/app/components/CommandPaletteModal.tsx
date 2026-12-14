@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { SKILLS } from '@/content/skills';
+import { ENTRY_SKILLS, SKILLS } from '@/content/skills';
 import { isLowEndDevice } from './device';
 import { triggerThemeToggle } from './ThemeToggle';
 
@@ -39,7 +39,7 @@ const GROUP_ORDER: CommandGroup[] = ['Pages', 'Experience', 'Projects', 'Skills'
 const RAW_ITEMS: CommandItem[] = [
   // Pages
   { id: 'page-home', group: 'Pages', title: 'Home', subtitle: 'About, Education & pinned work', keywords: 'start top bio ucsd sjsu', href: '/' },
-  { id: 'page-work', group: 'Pages', title: 'Experience & Projects', subtitle: 'All 12 roles and projects with skill filter', keywords: 'work portfolio all roles filter', href: '/work' },
+  { id: 'page-work', group: 'Pages', title: 'Experience & Projects', subtitle: `All ${Object.keys(ENTRY_SKILLS).length} roles and projects with skill filter`, keywords: 'work portfolio all roles filter', href: '/work' },
   { id: 'page-resume-rtl', group: 'Pages', title: 'Resume — Digital Design & RTL', subtitle: 'View & download RTL / ASIC / FPGA PDF', keywords: 'cv pdf verilog systemverilog silicon', href: '/resume?version=rtl' },
   { id: 'page-resume-embedded', group: 'Pages', title: 'Resume — Embedded & Hardware', subtitle: 'View & download Embedded / PCB / Robotics PDF', keywords: 'cv pdf firmware kicad esp32', href: '/resume?version=embedded' },
   { id: 'page-gallery', group: 'Pages', title: 'Gallery', subtitle: 'Photography archive with light meter & film barcode', keywords: 'photos camera canon r6 t3i iphone film', href: '/gallery' },

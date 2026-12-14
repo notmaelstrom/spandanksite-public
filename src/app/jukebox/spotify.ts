@@ -45,6 +45,8 @@ type SpotifyArtist = {
 };
 
 const API = 'https://api.spotify.com/v1';
+// How long the top lists reuse an access token: under its one-hour lifetime.
+const TOKEN_CACHE_SECONDS = 50 * 60;
 
 // Spotify lists images largest first; pick the smallest one that's still at least `min` px wide.
 function pickImage(images: SpotifyImage[], min = 300) {
@@ -63,7 +65,11 @@ function toTrack(track: SpotifyTrack): Track {
   };
 }
 
-async function getAccessToken() {
+// Access tokens last an hour. Now Playing (`revalidate` 0) asks for a fresh one on every poll, as
+// before. The top lists pass a cache time under that hour: a cached token is always still valid when
+// it's used, and since nothing on /jukebox is fetched with `no-store` any more, the page is built
+// ahead of time and rebuilt in the background at most hourly instead of on every visit.
+async function getAccessToken(revalidate = 0) {
   const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_REFRESH_TOKEN: refreshToken } = process.env;
   if (!id || !secret || !refreshToken) return null;
 
@@ -74,7 +80,7 @@ async function getAccessToken() {
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken }),
-    cache: 'no-store',
+    ...(revalidate === 0 ? { cache: 'no-store' as const } : { next: { revalidate } }),
   });
   if (!res.ok) {
     console.error('Spotify token refresh failed', res.status);
@@ -122,7 +128,7 @@ export async function getTopArtists(timeRange: TimeRange = 'short_term', limit =
 // Fetch all three Spotify time ranges in parallel using a single token refresh so switching
 // ranges on /jukebox is instant with zero client round-trips.
 export async function getAllTopLists(limit = 10): Promise<TopListsByRange> {
-  const token = await getAccessToken();
+  const token = await getAccessToken(TOKEN_CACHE_SECONDS);
   if (!token) {
     return {
       tracks: { short_term: null, medium_term: null, long_term: null },
