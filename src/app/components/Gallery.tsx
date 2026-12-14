@@ -73,8 +73,17 @@ function flight(tile: HTMLElement, opening: boolean) {
   const to = frame.getBoundingClientRect();
   const scale = from.width / to.width;
   const radius = parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 0;
-  const atTile = { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scale})`, borderRadius: `${radius / scale}px` };
-  const atFrame = { transform: 'none', borderRadius: '0px' };
+  // A tile partly under the fixed header is only seen below it, so at the tile's end of the
+  // flight the copy is clipped at the header's bottom edge too. Unclipped, a photo closing onto a
+  // tile scrolled under the header landed on top of the header (and opened from on top of it).
+  // The clip is in the frame's own, unscaled pixels.
+  const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  const underHeader = Math.max(0, Math.min(from.height, headerBottom - from.top));
+  const atTile = {
+    transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scale})`,
+    clipPath: `inset(${underHeader / scale}px 0px 0px 0px round ${radius / scale}px)`,
+  };
+  const atFrame = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' };
   const options: KeyframeAnimationOptions = { duration: MOVE_MS, easing: EASE, fill: 'both' };
   frame.style.transformOrigin = '0 0';
   frame.style.overflow = 'hidden';
