@@ -3,10 +3,9 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import sharp from 'sharp';
 import { SKILLS, techSkill } from '@/content/skills';
-import type { Photo } from '../gallery/photos';
 import BackLink from './BackLink';
 import DemoVideo from './DemoVideo';
-import DetailGallery from './DetailGallery';
+import DetailGallery, { type DetailPhoto } from './DetailGallery';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
 import { EXPERIENCE, PROJECTS } from './WorkCards';
 
@@ -25,7 +24,7 @@ type Highlight = {
 
 type GallerySection = {
   heading: string;
-  items: { src: string; alt: string; caption?: string }[];
+  items: { src: string; alt: string; caption?: string; wide?: boolean }[];
 };
 
 type SlideDeckSection = {
@@ -55,7 +54,7 @@ type DetailPageProps = {
   diagram?: DiagramSection;
   technologies: string[];
   back: { href: string; label: string };
-  gallery?: GallerySection;
+  gallery?: GallerySection | GallerySection[];
   slides?: SlideDeckSection | SlideDeckSection[];
   video?: { heading: string; title: string; src: string; poster?: string };
 };
@@ -67,9 +66,11 @@ const headingGradient = `hover-underline ${gradientText}`;
 const highlightPanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-3.5 sm:p-4 md:p-5';
 
 export default async function DetailPage({ path, title, summary, links, highlights, sections, diagram, technologies, back, gallery, slides, video }: DetailPageProps) {
-  const galleryPhotos: Photo[] | null = gallery
-    ? await Promise.all(
-        gallery.items.map(async item => {
+  const galleries: { heading: string; photos: DetailPhoto[] }[] = await Promise.all(
+    (Array.isArray(gallery) ? gallery : gallery ? [gallery] : []).map(async ({ heading, items }) => ({
+      heading,
+      photos: await Promise.all(
+        items.map(async item => {
           const image = sharp(nodePath.join(process.cwd(), 'public', item.src.replace(/^\/+/, '')));
           const { width = 1500, height = 2000 } = (await image.metadata()).autoOrient;
           const blur = await image.clone().rotate().resize(16, 16, { fit: 'inside' }).webp({ quality: 40 }).toBuffer();
@@ -80,10 +81,12 @@ export default async function DetailPage({ path, title, summary, links, highligh
             blurDataURL: `data:image/webp;base64,${blur.toString('base64')}`,
             alt: item.alt,
             caption: item.caption,
+            wide: item.wide,
           };
         }),
-      )
-    : null;
+      ),
+    })),
+  );
   const section = path.startsWith('/experience/') ? 'experience' : 'projects';
   const fromWork = { href: `/work#${section}`, label: back.label };
   const fromHome = { href: `/#${section}`, label: back.label };
@@ -193,12 +196,12 @@ export default async function DetailPage({ path, title, summary, links, highligh
               </div>
             )}
 
-            {gallery && galleryPhotos && (
-              <div>
-                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{gallery.heading}</h2>
-                <DetailGallery photos={galleryPhotos} />
+            {galleries.map(({ heading, photos }) => (
+              <div key={heading}>
+                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{heading}</h2>
+                <DetailGallery photos={photos} />
               </div>
-            )}
+            ))}
 
             {video && (
               <div>
