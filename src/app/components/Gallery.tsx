@@ -114,6 +114,27 @@ function releaseToolbars() {
   });
 }
 
+// The View Transitions version of the header clip in `flight`: the morphing photo is drawn above
+// the whole page, header included, so opening from or closing onto a tile scrolled partly under
+// the fixed header drew the photo over the header. The morph's group is clipped at the header's
+// bottom edge at the tile's end. The group animates its width and height (not a scale), so the
+// clip is in plain pixels.
+function clipMorphUnderHeader(transition: ViewTransition, tile: DOMRect, opening: boolean) {
+  const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  const underHeader = Math.max(0, Math.min(tile.height, headerBottom - tile.top));
+  if (!underHeader) return;
+  const atTile = `inset(${underHeader}px 0px 0px 0px)`;
+  const atFrame = 'inset(0px 0px 0px 0px)';
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        { clipPath: opening ? [atTile, atFrame] : [atFrame, atTile] },
+        { duration: MOVE_MS, easing: EASE, fill: 'both', pseudoElement: `::view-transition-group(${MORPH})` },
+      );
+    })
+    .catch(() => {});
+}
+
 const matches = (photo: Photo, filters: Filters) =>
   (!filters.subject || (photo.subjects ?? []).includes(filters.subject)) &&
   (!filters.camera || photo.camera === filters.camera) &&
@@ -343,6 +364,7 @@ export default function Gallery({ photos }: GalleryProps) {
       return;
     }
     from.style.viewTransitionName = MORPH;
+    const fromRect = from.getBoundingClientRect();
     setPhotoMorphing(true);
     const transition = document.startViewTransition(async () => {
       from.style.viewTransitionName = '';
@@ -352,6 +374,7 @@ export default function Gallery({ photos }: GalleryProps) {
         await Promise.race([thumb.decode().catch(() => {}), new Promise(r => setTimeout(r, MORPH_WAIT_MS))]);
       }
     });
+    clipMorphUnderHeader(transition, fromRect, true);
     transition.finished.finally(() => setPhotoMorphing(false));
   };
 
@@ -400,7 +423,10 @@ export default function Gallery({ photos }: GalleryProps) {
     const transition = document.startViewTransition(() => {
       flushSync(() => setOpenIndex(null));
       target = tileFor(photo);
-      if (target) target.style.viewTransitionName = MORPH;
+      if (target) {
+        target.style.viewTransitionName = MORPH;
+        clipMorphUnderHeader(transition, target.getBoundingClientRect(), false);
+      }
     });
     transition.finished.finally(() => {
       if (target) target.style.viewTransitionName = '';
