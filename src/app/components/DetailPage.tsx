@@ -57,7 +57,7 @@ type DetailPageProps = {
   back: { href: string; label: string };
   gallery?: GallerySection;
   slides?: SlideDeckSection | SlideDeckSection[];
-  video?: { heading: string; title: string; src: string };
+  video?: { heading: string; title: string; src: string; poster?: string };
 };
 
 // Smaller on phones (like the skill pills) so a long Technologies list doesn't take a screen.
@@ -203,7 +203,7 @@ export default async function DetailPage({ path, title, summary, links, highligh
             {video && (
               <div>
                 <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{video.heading}</h2>
-                <DemoVideo src={video.src} title={video.title} />
+                <DemoVideo src={video.src} title={video.title} poster={video.poster} />
               </div>
             )}
 

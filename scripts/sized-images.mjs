@@ -2,7 +2,7 @@
 // optimizer (the Hobby plan's 5,000 transformations a month ran out in Dec 2026, and every new
 // photo, width or gallery change used more). For each photo under the folders listed in
 // src/content/image-sizes.json it writes public/_sized/<folder>/<name>.<width>.webp at each listed
-// width (never wider than the photo itself). In the `signed` folders (the gallery) the grid only
+// width (never wider than the photo itself), plus any single photos listed under `files`. In the `signed` folders (the gallery) the grid only
 // gets the widths up to `gridMax`, and the full-screen viewer gets its own copies at `signed.widths`,
 // <name>.<width>.signed.webp, carrying the signature described below. `sizedLoader` (src/app/components/sizedImage.ts) points
 // next/image at them.
@@ -84,7 +84,11 @@ const outPath = (file, width, signed = false) => {
 
 const exists = file => stat(file).then(() => true, () => false);
 
-const photos = (await Promise.all(config.dirs.map(dir => photosIn(path.join(publicDir, dir))))).flat();
+const photos = [
+  ...(await Promise.all(config.dirs.map(dir => photosIn(path.join(publicDir, dir))))).flat(),
+  // Single photos outside those folders (the headshot): public/headshot.jpg -> public/_sized/headshot.<width>.webp.
+  ...(config.files ?? []).map(file => path.join(publicDir, file)),
+];
 
 // Two photos differing only in extension (husky.jpg, husky.png) would write the same files.
 const seen = new Map();

@@ -51,6 +51,7 @@ export default function RoomAwareMusicController() {
         heading: 'Demo Video',
         title: 'Room-Aware Music Controller live demo video',
         src: '/projects/room-aware-music-controller/demo.mp4',
+        poster: '/projects/room-aware-music-controller/demo-poster.jpg',
       }}
       slides={{
         heading: 'Technical Report',

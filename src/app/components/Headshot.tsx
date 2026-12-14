@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useRef } from 'react';
 import { pulseFrom } from './PcbBackground';
+import { sizedLoader } from './sizedImageLoader';
 import { typeExtra } from './TypingText';
 
 /*
@@ -50,9 +51,13 @@ export default function Headshot({ className }: { className: string }) {
       alt="Spandan Kottakota"
       width={2088}
       height={2088}
+      // Served from the build-time sizes (image-sizes.json `files`): it's shown at 112-208px, so even a
+      // 3x screen gets the 640px file and a 4x one the 1280px; the 2088px original stays for
+      // link previews and the Person data.
+      loader={sizedLoader}
+      sizes="208px"
       preload
       data-pcb-keepout
-      unoptimized // the owner wants the full-resolution crop served as-is on every screen
       onClick={onClick}
       className={className}
     />
