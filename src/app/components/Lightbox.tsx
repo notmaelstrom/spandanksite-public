@@ -126,6 +126,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
     <div
       aria-hidden="true"
       data-lightbox-fade
+      data-lightbox-backdrop
       style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, ${BACKDROP})` : BACKDROP }}
       className="fixed inset-0 z-[100] transition-[background-color] duration-500"
     />

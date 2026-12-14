@@ -56,6 +56,7 @@ function distribute(photos: Photo[], columns: number) {
 const LEAVE_MS = 160;
 const MOVE_MS = 420;
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const REVEAL_AT = 0.7; // share of a closing flight after which the tile reappears under its copy
 const ROW_WAVE = 0.35; // ms of rise-in delay per px a new photo sits below the first one
 const MAX_WAVE_MS = 360;
 const DECODE_WAIT_MS = 100; // cap on holding the filter animation for on-screen photos to decode
@@ -85,6 +86,23 @@ function flight(tile: HTMLElement, opening: boolean) {
   ];
   animations.forEach(animation => animation.pause());
   return animations;
+}
+
+// iOS 26 Safari paints its toolbars in the color of the opaque fixed backdrop and ignores its
+// opacity, so while the backdrop faded out on close the bars stayed dark, then snapped back to
+// see-through when the viewer unmounted: a flicker at the end of every close. Taking the backdrop
+// out of fixed positioning as the close starts (absolute, pinned where the viewport is, tall
+// enough to run under both bars) hands the bars back right away, and the fade then shows through
+// them like the rest of the page. Page scroll is locked while the viewer is open, so it stays put.
+function releaseToolbars() {
+  const backdrop = document.querySelector<HTMLElement>('[data-lightbox-backdrop]');
+  if (!backdrop) return;
+  Object.assign(backdrop.style, {
+    position: 'absolute',
+    top: `${window.scrollY - 160}px`,
+    bottom: 'auto',
+    height: 'calc(100lvh + 320px)',
+  });
 }
 
 const matches = (photo: Photo, filters: Filters) =>
@@ -292,12 +310,15 @@ export default function Gallery({ photos }: GalleryProps) {
 
   const open = (index: number, from: HTMLElement | null) => {
     if (from && canFly()) {
-      // The tile stays hidden while its copy is out, so the photo isn't seen twice.
-      from.style.opacity = '0';
+      // The tile stays hidden while its copy is out, so the photo isn't seen twice. With
+      // visibility, not opacity: every element has a 300ms opacity transition (the `*` rule in
+      // globals.css), so the tile used to fade out under the opening photo and fade back in after
+      // closing, a dim flicker on the tile once the viewer had gone.
+      from.style.visibility = 'hidden';
       flushSync(() => setOpenIndex(index));
       const animations = (flying.current = flight(from, true));
       const done = () => {
-        from.style.opacity = '';
+        from.style.visibility = '';
         if (flying.current === animations) land();
       };
       const thumb = document.querySelector<HTMLImageElement>('[data-lightbox-thumb]');
@@ -336,17 +357,28 @@ export default function Gallery({ photos }: GalleryProps) {
         setOpenIndex(null);
         return;
       }
-      tile.style.opacity = '0';
+      // The tile hides while its copy flies back (visibility, as in open), reappears under the copy
+      // shortly before it lands (the ease-out has it almost there by then), and the viewer goes
+      // only once the tile is decoded and painted, so nothing shows through for a frame.
+      tile.style.visibility = 'hidden';
+      releaseToolbars();
+      const image = tile.querySelector('img');
+      const decoded = image ? image.decode().catch(() => {}) : Promise.resolve();
       const animations = (flying.current = flight(tile, false));
       animations.forEach(animation => animation.play());
+      const reveal = setTimeout(() => {
+        tile.style.visibility = '';
+      }, MOVE_MS * REVEAL_AT);
       const done = () => {
-        tile.style.opacity = '';
+        tile.style.visibility = '';
         flying.current = [];
-        setOpenIndex(null);
+        // Two frames: one to paint the revealed tile, one to be sure it's on screen.
+        requestAnimationFrame(() => requestAnimationFrame(() => setOpenIndex(null)));
       };
-      Promise.all(animations.map(animation => animation.finished)).then(done, () => {
+      Promise.all([...animations.map(animation => animation.finished), decoded]).then(done, () => {
         // Cancelled (opened again mid-flight): the tile still comes back.
-        tile.style.opacity = '';
+        clearTimeout(reveal);
+        tile.style.visibility = '';
       });
       return;
     }
