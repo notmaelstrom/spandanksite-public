@@ -251,6 +251,15 @@ body {
   animation: theme-fade-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
+/* iOS 26 Safari colors its top and bottom toolbars from the page, and while a view transition runs
+   it reads the transition's full-screen overlay instead. That overlay has no background, so the
+   bars dropped their tint at the start of the theme switch and took the new color only once the
+   fade ended (untint, then retint). A solid background in the new page color (hidden under the
+   snapshots, which cover the whole screen) gives the bars the new color right away. */
+html.theme-switching::view-transition {
+  background-color: var(--bg);
+}
+
 @keyframes theme-fade-in {
   from {
     opacity: 0;

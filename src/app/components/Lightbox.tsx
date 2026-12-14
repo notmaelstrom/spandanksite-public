@@ -109,18 +109,28 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
   const neighbors = count > 1 ? [photos[(index + 1) % count], photos[(index - 1 + count) % count]] : [];
 
   return createPortal(
+    <>
+    {/* The backdrop is its own empty element, and the viewer above it has no background. iOS 26
+        Safari colors its toolbars from the background of any fixed element on screen: a viewer
+        with a background (and content inside it) turned the bottom URL bar solid black, and the
+        bar could stay black after closing. An empty, semi-transparent fixed layer is instead
+        drawn under the toolbars like the rest of the page.
+        The backdrop takes on the photo's own color: its signature color (photos.ts) mixed into the
+        near-black, so night shots sit on the warm glow of their lights and sunsets on dark amber.
+        It eases between photos as you step through. No backdrop blur: behind a 92% backdrop it
+        couldn't be seen, but it was a full-screen filter the GPU redrew every frame of the
+        grow-out and the color fade. Keep it semi-transparent (alpha < 1) for the reason above. */}
+    <div
+      aria-hidden="true"
+      style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, rgb(0 0 0 / 0.92))` : undefined }}
+      className="fixed inset-0 z-[100] bg-black/90 transition-[background-color] duration-500"
+    />
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Photo viewer"
-      // The backdrop takes on the photo's own color: its signature color (photos.ts) mixed into the
-      // near-black, so night shots sit on the warm glow of their lights and sunsets on dark amber.
-      // It eases between photos as you step through. No backdrop blur: behind a 92% backdrop it
-      // couldn't be seen, but it was a full-screen filter the GPU redrew every frame of the
-      // grow-out and the color fade.
-      style={{ backgroundColor: photo.color ? `color-mix(in srgb, ${photo.color} 20%, rgb(0 0 0 / 0.92))` : undefined }}
-      className="fixed inset-0 z-[100] flex flex-col bg-black/90 touch-pinch-zoom transition-[background-color] duration-500"
+      className="fixed inset-0 z-[100] flex flex-col touch-pinch-zoom"
       onClick={closeOnBackdrop}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
@@ -218,7 +228,8 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
           <Image key={neighbor.src} src={neighbor.src} alt="" fill sizes={fullSizes(neighbor)} variant="full" preload />
         ))}
       </div>
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }
