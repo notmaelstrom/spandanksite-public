@@ -57,7 +57,7 @@ export default function RiscVSoC() {
         content: <RiscVDiagram />,
       }}
       technologies={['SystemVerilog', 'RTL Design', 'UVM', 'SVA', 'Design Verification', 'RISC-V', 'RV32I', 'Wishbone', 'FPGA Development', 'Vivado', 'C']}
-      back={{ href: '/#projects', label: 'Back to projects' }}
+      back={{ href: '/work#projects', label: 'Back to projects' }}
     />
   );
 }

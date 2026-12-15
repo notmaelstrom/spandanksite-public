@@ -51,8 +51,56 @@ export default function EngrSuccess() {
           ],
         },
       ]}
-      technologies={['Verilog', 'ASIC Design', 'Sky130', 'Digital Design', 'Tapeout', 'TinyTapeout', 'Wokwi', 'Silicon Validation', 'Mixed-Signal Oscilloscope', 'Curriculum Development']}
-      back={{ href: '/#experience', label: 'Back to experience' }}
+      gallery={[
+        {
+          heading: 'From Schematic to Silicon',
+          items: [
+            {
+              src: '/experience/project-engineering-success/wokwi-schematic.png',
+              alt: 'Wokwi gate-level schematic of the stochastic multiplier: input switches, a flip-flop pseudo-random generator with XOR feedback, two rows of comparator gates and flip-flops, and a final AND gate',
+              caption: 'The gate-level design in Wokwi: a pseudo-random generator (top) feeds two comparator chains that turn each 4-bit input into a bitstream (y1, y2), and a single AND gate (far right) multiplies them',
+              wide: true,
+            },
+            {
+              src: '/experience/project-engineering-success/gds-tile-filled.png',
+              alt: 'The 1×1 Sky130 tile in the 3D silicon viewer, covered in rows of filler and decap cells',
+              caption: 'The finished 167 × 108 µm tile in Tiny Tapeout’s 3D viewer, with filler and decap cells covering the unused area',
+            },
+            {
+              src: '/experience/project-engineering-success/gds-cells.png',
+              alt: 'The same tile in the 3D silicon viewer with filler cells hidden, showing the logic packed into the top rows',
+              caption: 'The same tile with filler cells hidden: the whole design fits in the top few rows',
+            },
+          ],
+        },
+        {
+          heading: 'Silicon Testing',
+          items: [
+            {
+              src: '/experience/project-engineering-success/commander-inputs.jpg',
+              alt: 'Tiny Tapeout Commander in a browser, setting the ui_in input bits and clocking the TT06 chip at 5 Hz',
+              caption: 'Driving the chip from Tiny Tapeout Commander: setting the 8 input bits and clocking the TT06 demo board at 5 Hz',
+            },
+            {
+              src: '/experience/project-engineering-success/test-bench.jpg',
+              alt: 'Tiny Tapeout demo board wired with jumper cables to an Analog Devices ADALM2000, with an oscilloscope probe nearby',
+              caption: 'The test bench: the Tiny Tapeout demo board (left) wired to an ADALM2000, with a scope probe on the board',
+            },
+            {
+              src: '/experience/project-engineering-success/logic-analyzer.jpg',
+              alt: 'Scopy logic analyzer showing clock and output bitstream waveforms captured from the chip',
+              caption: 'Scopy’s logic analyzer capturing the chip’s clock and output bitstreams through the ADALM2000',
+            },
+            {
+              src: '/experience/project-engineering-success/adalm2000.jpg',
+              alt: 'Close-up of the Analog Devices ADALM2000 Active Learning Module with jumper wires on its digital I/O header',
+              caption: 'The ADALM2000’s 16 digital I/O lines read the chip’s signals into Scopy',
+            },
+          ],
+        },
+      ]}
+      technologies={['Verilog', 'ASIC Design', 'Sky130', 'Digital Design', 'Tapeout', 'TinyTapeout', 'Wokwi', 'Silicon Validation', 'Mixed-Signal Oscilloscope', 'ADALM2000', 'Scopy','Curriculum Development']}
+      back={{ href: '/work#experience', label: 'Back to experience' }}
     />
   );
 }

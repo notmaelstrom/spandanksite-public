@@ -131,7 +131,7 @@ export default function GeneralAtomics() {
         'Systems Architecture',
         'Team Leadership',
       ]}
-      back={{ href: '/#experience', label: 'Back to experience' }}
+      back={{ href: '/work#experience', label: 'Back to experience' }}
     />
   );
 }
