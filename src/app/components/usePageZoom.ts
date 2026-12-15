@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 
-// Zoom for the PDF pages (the resume and the slide viewer's `paper` decks): the bar's buttons step
+// Zoom for the resume and the slide decks: the bar's buttons step
 // through STEPS, and two fingers (or a trackpad pinch) zoom freely up to MAX, anchored between them.
 // The page is zoomed by its real width, so the vector text stays sharp and panning is the region's
 // own scrolling. Only during a pinch is it a transform, since re-laying out and redrawing the page
@@ -23,7 +23,7 @@ const place = (at: number, size: number, room: number) => (size <= room ? (room 
 export function usePageZoom(
   region: RefObject<HTMLElement | null>,
   page: RefObject<HTMLElement | null>,
-  { isFullscreen, enabled = true, onPinch }: { isFullscreen: boolean; enabled?: boolean; onPinch?: () => void },
+  { isFullscreen, onPinch }: { isFullscreen: boolean; onPinch?: () => void },
 ) {
   // `width` is the page's width as a share of the region's. It only differs from `zoom` after a pinch
   // in fullscreen, where the page at 1x can be narrower than the region, and only holds there.
@@ -40,13 +40,14 @@ export function usePageZoom(
   useEffect(() => {
     const regionEl = region.current;
     const pageEl = page.current;
-    if (!enabled || !regionEl || !pageEl) return;
+    if (!regionEl || !pageEl) return;
     let pinch: Pinch | null = null;
     let distance = 0;
     let gestureScale = 1;
     let timer: number | undefined;
 
     const begin = (start: Point) => {
+      if (pageEl.contains(document.fullscreenElement)) return; // a slide's video is fullscreen over the page
       const rect = pageEl.getBoundingClientRect();
       const area = regionEl.getBoundingClientRect();
       const { clientWidth: cw, clientHeight: ch } = regionEl;
@@ -159,7 +160,7 @@ export function usePageZoom(
       window.clearTimeout(timer);
       pageEl.style.transition = pageEl.style.transform = pageEl.style.transformOrigin = pageEl.style.willChange = '';
     };
-  }, [region, page, enabled, isFullscreen]);
+  }, [region, page, isFullscreen]);
 
   const larger = STEPS.find(step => step > zoom + 0.01);
   const smaller = STEPS.findLast(step => step < zoom - 0.01);
