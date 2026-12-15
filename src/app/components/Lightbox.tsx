@@ -7,6 +7,7 @@ import type { Photo } from '../gallery/photos';
 import { THUMB_SIZES } from './galleryImage';
 import { isIOS } from './device';
 import { lockScroll } from './scrollLock';
+import ShareButton from './ShareButton';
 
 type LightboxProps = {
   photos: Photo[];
@@ -15,6 +16,8 @@ type LightboxProps = {
   onClose: () => void;
   // View Transition name for the photo frame, so it can grow out of its tile (Gallery.tsx).
   morphName?: string;
+  // The link to one photo. Given (the gallery), the viewer has a share button.
+  shareUrl?: (photo: Photo) => string;
 };
 
 const SWIPE_THRESHOLD = 50;
@@ -61,7 +64,7 @@ function fullSizes(photo: Photo) {
 // custom cursor, which would leave mouse users with no visible cursor (html has cursor: none).
 // It's portaled to <body> because the fade-in animation leaves a transform on <section>, and a
 // transformed ancestor would make `position: fixed` relative to the section instead of the viewport.
-export default function Lightbox({ photos, index, onIndexChange, onClose, morphName }: LightboxProps) {
+export default function Lightbox({ photos, index, onIndexChange, onClose, morphName, shareUrl }: LightboxProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const regionRef = useRef<HTMLDivElement>(null);
@@ -442,6 +445,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
               <path d="M12.5 12.5L17 17M6 8.5h5M8.5 6v5" />
             </svg>
           </button>
+          {shareUrl && <ShareButton key={photo.src} getUrl={() => shareUrl(photo)} className={controlClass} />}
           <button ref={closeRef} type="button" onClick={close} className={controlClass} aria-label="Close photo viewer">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" />

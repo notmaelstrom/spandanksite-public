@@ -690,6 +690,12 @@ section:nth-child(6) { animation-delay: 1.1s; }
   }
 }
 
+/* No long-press save menu on iPhones for the grid's unsigned copies (Gallery.tsx blocks the menu
+   elsewhere); the viewer's signed ones keep it. */
+.gallery-grid img {
+  -webkit-touch-callout: none;
+}
+
 /* Gallery filters (GalleryFilters.tsx), camera touches on the shared pill design. */
 .filter-label {
   font-family: var(--font-geist-mono), ui-monospace, monospace;

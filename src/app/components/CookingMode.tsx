@@ -4,12 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { shortIngredientName } from '@/content/recipes';
 import { accentButton, focusRing, IngredientChecklist, pillButton, StepPhotos, StepText, useRecipe } from './Recipe';
+import type { Timer, Timers } from './recipeProgress';
 import { lockScroll } from './scrollLock';
-
-// A running timer has `endsAt` (a Date.now() time) and counts down from the clock, so it stays
-// right when the tab is throttled; a paused one keeps the seconds it had `left`.
-type Timer = { left: number; endsAt: number | null; done: boolean };
-type Timers = Record<number, Timer>; // Keyed by step index.
 
 const SWIPE_THRESHOLD = 50;
 const headingGradient = 'bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
@@ -63,7 +59,7 @@ function beep(audio: AudioContext | null) {
 // it's a fixed overlay portaled to <body> rather than a <dialog>, which would render above the
 // custom cursor. It stays mounted while closed so timers keep running if you step out of it.
 export default function CookingMode() {
-  const { recipe, batch, cooking: open, setCooking, screen, setScreen } = useRecipe();
+  const { recipe, batch, cooking: open, setCooking, screen, setScreen, timers, setTimers, finishCooking } = useRecipe();
   const { steps } = recipe;
   const count = steps.length;
 
@@ -74,7 +70,6 @@ export default function CookingMode() {
   const announced = useRef(new Set<string>());
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
-  const [timers, setTimers] = useState<Timers>({});
   const [now, setNow] = useState(0);
   const [doneMessage, setDoneMessage] = useState('');
   const [wake, setWake] = useState<'on' | 'off' | null>(null);
@@ -82,13 +77,9 @@ export default function CookingMode() {
   const go = useCallback((next: number) => setScreen(Math.min(Math.max(next, 0), count)), [count, setScreen]);
   const close = useCallback(() => setCooking(false), [setCooking]);
 
-  const finish = () => {
-    close();
-    setScreen(0);
-  };
-
-  // Browsers only allow sound after a tap, so the AudioContext is made on the first timer start.
-  const ensureAudio = () => {
+  // Browsers only allow sound after a tap, so the AudioContext is made on the first timer start
+  // (or, for timers still running after a reload, on the first tap on the page).
+  const ensureAudio = useCallback(() => {
     try {
       if (!audioRef.current) {
         const AudioContextClass = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -98,7 +89,7 @@ export default function CookingMode() {
     } catch {
       // No Web Audio: timers still work, silently.
     }
-  };
+  }, []);
 
   // Start, pause, resume, or restart a finished timer.
   const toggleTimer = (index: number) => {
@@ -131,13 +122,20 @@ export default function CookingMode() {
       setNow(at);
       setTimers(previous => finishElapsed(previous, at));
     };
+    tick(); // At once, for timers brought back by a reload.
     const interval = setInterval(tick, 250);
     document.addEventListener('visibilitychange', tick);
     return () => {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, [running]);
+  }, [running, setTimers]);
+
+  useEffect(() => {
+    if (!running || audioRef.current) return;
+    document.addEventListener('click', ensureAudio, { once: true });
+    return () => document.removeEventListener('click', ensureAudio);
+  }, [running, ensureAudio]);
 
   // Beep once when a timer finishes.
   useEffect(() => {
@@ -386,7 +384,7 @@ export default function CookingMode() {
         <button type="button" onClick={() => go(screen - 1)} disabled={screen === 0} className={`${pillButton} flex-1 py-4 text-lg disabled:opacity-40 disabled:hover:bg-pill`}>
           Back
         </button>
-        <button ref={nextRef} type="button" onClick={screen === count ? finish : () => go(screen + 1)} className={`${accentButton} flex-[2] py-4 text-lg`}>
+        <button ref={nextRef} type="button" onClick={screen === count ? finishCooking : () => go(screen + 1)} className={`${accentButton} flex-[2] py-4 text-lg`}>
           {screen === 0 ? 'Start step 1' : screen === count ? 'Finish' : 'Next'}
         </button>
       </div>

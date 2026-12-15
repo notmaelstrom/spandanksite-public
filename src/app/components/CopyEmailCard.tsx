@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { copyText } from './copyText';
 
 /*
   The Contact section's email card. Clicking it copies the address instead of opening a mailto:
@@ -10,30 +11,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 */
 
 type Status = 'idle' | 'copied' | 'failed';
-
-async function copyText(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // No Clipboard API (older browsers, non-HTTPS previews): the old selection-based copy.
-    const field = document.createElement('textarea');
-    field.value = text;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    field.remove();
-    return ok;
-  }
-}
 
 export default function CopyEmailCard({
   email,
