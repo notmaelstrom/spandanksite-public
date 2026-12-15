@@ -22,3 +22,11 @@ export function isIOS() {
   ios ??= /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return ios;
 }
+
+// A connection the browser reports as slow (3G speeds or worse) or a visitor asking to save data.
+// Only Chromium browsers report this; Safari and Firefox don't, and count as fast. Browser-only;
+// call after mount.
+export function isSlowConnection() {
+  const { connection } = navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } };
+  return !!connection && (connection.saveData === true || /2g|3g/.test(connection.effectiveType ?? ''));
+}
