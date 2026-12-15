@@ -5,6 +5,7 @@ import path from 'node:path';
 import exifReader from 'exif-reader';
 import sharp, { type Sharp } from 'sharp';
 import captions from '@/content/gallery.json';
+import { blurPlaceholder } from '../blurPlaceholder';
 import { cameraOf, type CameraId, type SubjectId } from '@/content/gallery-filters';
 
 export type Photo = {
@@ -149,7 +150,6 @@ export async function getPhotos(): Promise<Photo[]> {
       // autoOrient gives the displayed size even if a photo still carries an EXIF rotation.
       const metadata = await image.metadata();
       const { width, height } = metadata.autoOrient;
-      const blur = await image.clone().rotate().resize(16, 16, { fit: 'inside' }).webp({ quality: 40 }).toBuffer();
       const entry = byFile.get(file);
       const { ev, color } = await analyze(image);
 
@@ -157,7 +157,7 @@ export async function getPhotos(): Promise<Photo[]> {
         src: `/gallery/${encodeURIComponent(file)}`,
         width,
         height,
-        blurDataURL: `data:image/webp;base64,${blur.toString('base64')}`,
+        blurDataURL: await blurPlaceholder(image),
         alt: entry?.alt || entry?.caption || DEFAULT_ALT,
         caption: entry?.caption,
         camera: entry?.camera ?? cameraFromExif(metadata.exif),

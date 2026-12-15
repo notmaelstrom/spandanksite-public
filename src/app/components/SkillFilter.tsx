@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ENTRY_SKILLS, SKILLS, type SkillId } from '@/content/skills';
+import { reducedMotion } from './device';
 import { pulseFrom } from './PcbBackground';
 
 // Filters the Experience and Project cards on /work by skill. The provider holds the selected
@@ -25,7 +26,6 @@ const FilterContext = createContext<FilterState>({ skill: null, shown: null, set
 const LEAVE_MS = 160;
 const MOVE_MS = 380;
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const isSkill = (value: string | null): value is SkillId => SKILLS.some(skill => skill.id === value);
 const matches = (path: string, skill: SkillId | null) => !skill || (ENTRY_SKILLS[path] ?? []).includes(skill);

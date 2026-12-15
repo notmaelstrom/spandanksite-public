@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { EXPERIENCE, PROJECTS, WorkCard } from '../components/WorkCards';
 import { FilterItem, FilterStatus, SkillFilterBar, SkillFilterProvider } from '../components/SkillFilter';
 import PcbBackground from '../components/PcbBackground';
+import ResumeLink from '../components/ResumeLink';
+import { accentRule, headingGradient, sectionClass } from '../components/styles';
 
 export const metadata: Metadata = {
   title: 'Experience & Projects',
   description: 'All of Spandan Kottakota’s experience and projects, filterable by skill.',
 };
-
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
-const sectionClass = 'mb-12 hover:translate-y-[-5px] transition-transform scroll-mt-24';
 
 // Every experience and project, with the skill filter. The home page shows the pinned ones and
 // links here (/work for Experience, /work#projects); filtered links are /work?skill=<id>#skills.
@@ -24,7 +22,7 @@ export default function WorkPage() {
         <header data-pcb-keepout className="text-center mb-12 md:mb-16">
           <h1 className={`text-5xl md:text-7xl font-serif font-normal ${headingGradient}`}>Experience &amp; Projects</h1>
           {/* A keepout of its own: it has no text, so the title's keepout doesn't clear it. */}
-          <div data-pcb-keepout="box" className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
+          <div data-pcb-keepout="box" className={accentRule} aria-hidden="true" />
         </header>
 
         <SkillFilterProvider>
@@ -37,19 +35,7 @@ export default function WorkPage() {
           <section id="experience" className={sectionClass}>
             <div className="flex items-center justify-between gap-4 mb-6">
               <h2 className={`text-3xl font-serif font-normal ${headingGradient}`}>Experience</h2>
-              <Link
-                href="/resume"
-                className="group/resume inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pill text-pill-text border border-accent hover:bg-pill-hover text-sm sm:text-base transition-colors shrink-0"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="text-accent shrink-0" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="16" y1="13" x2="8" y2="13" />
-                  <line x1="16" y1="17" x2="8" y2="17" />
-                </svg>
-                Resume
-                <span aria-hidden="true" className="text-accent group-hover/resume:translate-x-0.5 motion-reduce:group-hover/resume:translate-x-0 transition-transform">→</span>
-              </Link>
+              <ResumeLink />
             </div>
             <FilterStatus section="experience" noun="roles" />
             <div className="space-y-5 sm:space-y-12">

@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
+import { isApple } from './device';
+import { kbdClass } from './styles';
 
 const OPEN_EVENT = 'open-command-palette';
 
@@ -13,17 +15,11 @@ export function openCommandPalette() {
   window.dispatchEvent(new CustomEvent(OPEN_EVENT));
 }
 
-const kbdClass = 'inline-flex items-center justify-center rounded border border-[var(--card-border)] bg-pill px-1.5 py-0.5 font-mono text-[10px] leading-none text-body';
-let detectedMac: boolean | null = null;
-
 export function CommandPaletteButton() {
   const [mac, setMac] = useState(false);
 
   const detectPlatform = () => {
-    if (detectedMac === null && typeof navigator !== 'undefined') {
-      detectedMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
-    }
-    if (detectedMac && !mac) setMac(true);
+    if (!mac && isApple()) setMac(true);
   };
 
   return (

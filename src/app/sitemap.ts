@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { RECIPES, SITE_URL } from '@/content/recipes';
+import { RECIPES } from '@/content/recipes';
+import { SITE_URL } from '@/content/site';
 import { ENTRY_SKILLS } from '@/content/skills';
 
 // /sitemap.xml. Detail pages come from ENTRY_SKILLS (every Experience and Projects card has an

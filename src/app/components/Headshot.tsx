@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useRef } from 'react';
+import { reducedMotion } from './device';
 import { pulseFrom } from './PcbBackground';
 import { sizedLoader } from './sizedImageLoader';
 import { typeExtra } from './TypingText';
@@ -23,7 +24,7 @@ export default function Headshot({ className }: { className: string }) {
   const onClick = (e: React.MouseEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
     const now = performance.now();
-    const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = !reducedMotion();
     clicks.current = [...clicks.current.filter(t => now - t < WINDOW_MS), now];
 
     if (clicks.current.length >= CLICKS && now - lastEgg.current > COOLDOWN_MS) {

@@ -3,7 +3,7 @@
 // summed, divided by the recipe's servings and rounded the way a US Nutrition Facts label is
 // (FDA, 21 CFR 101.9). The numbers are estimates, so the page shows the assumptions with them.
 
-import type { Recipe } from './recipes';
+import type { Recipe } from './recipe-format';
 
 const NUTRIENTS = ['calories', 'fat', 'saturatedFat', 'cholesterol', 'sodium', 'carbohydrate', 'fiber', 'sugars', 'protein'] as const;
 export type Nutrient = (typeof NUTRIENTS)[number];
@@ -57,7 +57,7 @@ function labelAmount(nutrient: Nutrient, value: number): string {
   }
 }
 
-export type NutritionRow = { nutrient: Nutrient; value: number; amount: string; dailyValue?: number };
+export type NutritionRow = { amount: string; dailyValue?: number };
 
 export type NutritionFacts = {
   servings: number;
@@ -76,7 +76,7 @@ export function nutritionFacts(recipe: Recipe, data: NutritionData): NutritionFa
     NUTRIENTS.map(nutrient => {
       const value = data.ingredients.reduce((sum, ingredient) => sum + ingredient[nutrient], 0) / recipe.servings;
       const daily = DAILY_VALUES[nutrient];
-      const row: NutritionRow = { nutrient, value, amount: labelAmount(nutrient, value) };
+      const row: NutritionRow = { amount: labelAmount(nutrient, value) };
       if (daily) row.dailyValue = Math.round((value / daily) * 100);
       return [nutrient, row];
     }),

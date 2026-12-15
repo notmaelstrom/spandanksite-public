@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { isLowEndDevice } from './device';
+import { isLowEndDevice, reducedMotion } from './device';
 
 /*
   Faint copper traces behind the hero, drawn on a canvas. Traces are generated on a grid with
@@ -385,7 +385,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
     const ctx = fxCanvas?.getContext('2d');
     if (!board || !baseCanvas || !fxCanvas || !base || !ctx) return;
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = reducedMotion();
     // Only a mouse gets the light; touch screens skip that work.
     const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     // Low-end devices: 1x pixels and fewer pulses at once, same look.
@@ -421,6 +421,16 @@ export default function PcbBackground({ className = '' }: { className?: string }
     const scale = () => Math.max(0.65, grid / 24);
 
     /** Draws the board, or only what lies inside `area`, with the context's current styles. */
+    const drawLabels = (c: CanvasRenderingContext2D, near: (x: number, y: number, pad: number) => boolean = () => true) => {
+      c.font = `500 ${labelSize(grid)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      c.textBaseline = 'middle';
+      for (const l of labels) {
+        if (!near(l.x, l.y, 40)) continue;
+        c.textAlign = l.align;
+        c.fillText(l.text, l.x, l.y);
+      }
+    };
+
     const drawGeometry = (c: CanvasRenderingContext2D, area?: Box, withLabels = true) => {
       const k = scale();
       const near = (x: number, y: number, pad: number) =>
@@ -445,14 +455,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
         c.roundRect(e.x - 3.5 * k, e.y - 3.5 * k, 7 * k, 7 * k, 1.5 * k);
       }
       c.fill();
-      if (!withLabels) return;
-      c.font = `500 ${labelSize(grid)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      c.textBaseline = 'middle';
-      for (const l of labels) {
-        if (!near(l.x, l.y, 40)) continue;
-        c.textAlign = l.align;
-        c.fillText(l.text, l.x, l.y);
-      }
+      if (withLabels) drawLabels(c, near);
     };
 
     const sizeCanvas = (cv: HTMLCanvasElement, c: CanvasRenderingContext2D) => {
@@ -510,12 +513,7 @@ export default function PcbBackground({ className = '' }: { className?: string }
       drawGeometry(base, undefined, false);
       // Thin text needs a little more ink than lines to read at the same faintness.
       base.globalAlpha = Math.min(1, alpha * 1.5);
-      base.font = `500 ${labelSize(grid)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      base.textBaseline = 'middle';
-      for (const l of labels) {
-        base.textAlign = l.align;
-        base.fillText(l.text, l.x, l.y);
-      }
+      drawLabels(base);
       // The moving layer redraws in the new color on its next frame (and keeps running pulses).
       dirty = true;
       wake();

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { reducedMotion } from './device';
 
 type TypingTextProps = {
   phrases: string[];
@@ -25,7 +26,7 @@ export default function TypingText({ phrases }: TypingTextProps) {
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotion()) {
       // No typing: show a one-off phrase whole for a few seconds instead.
       const onExtra = (e: Event) => {
         const extra = (e as CustomEvent<string>).detail;
@@ -80,13 +81,12 @@ export default function TypingText({ phrases }: TypingTextProps) {
       if (next === target || next === extra) return;
       extra = next;
       // Start deleting now rather than after the rest of this phrase or its pause.
-      if (!isDeleting) isDeleting = true;
+      isDeleting = true;
       clearTimeout(timeout);
       timeout = setTimeout(tick, 120);
     };
     window.addEventListener(EXTRA_EVENT, onExtra);
 
-    current = 0;
     tick();
     return () => {
       clearTimeout(timeout);

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lockScroll } from './scrollLock';
+import { fullscreenIcon, useFullscreen } from './useFullscreen';
 
 // Matches the files written by scripts/fetch-slides.mjs (src/content/slides/<name>.json).
 // Media positions and sizes are percentages of the slide. `kind` is 'loop' (a GIF, as a silent
@@ -128,7 +128,7 @@ function SlideVideo({
           aria-label={isFullscreen ? 'Exit full screen video' : 'Full screen video'}
           title={isFullscreen ? 'Exit full screen' : 'Full screen'}
         >
-          <Icon d={isFullscreen ? 'M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5' : 'M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5'} />
+          <Icon d={fullscreenIcon(isFullscreen)} />
         </button>
       )}
     </div>
@@ -150,9 +150,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState(0);
   const [zoomIndex, setZoomIndex] = useState(0);
-  const [nativeFullscreen, setNativeFullscreen] = useState(false);
-  const [overlayFullscreen, setOverlayFullscreen] = useState(false);
-  const isFullscreen = nativeFullscreen || overlayFullscreen;
+  const { isFullscreen, overlay, toggle: toggleFullscreen, closeOverlay } = useFullscreen(rootRef);
   const zoom = deck.paper ? ZOOM_STEPS[zoomIndex] : 1;
 
   const count = deck.slides.length;
@@ -162,28 +160,6 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
     const el = viewportRef.current;
     if (el && (el.scrollTop || el.scrollLeft)) el.scrollTo({ top: 0, left: 0 });
   }, [count]);
-
-  useEffect(() => {
-    // Also true while one of the deck's videos is fullscreen, so the deck doesn't re-lay out behind it.
-    const handleChange = () => {
-      const fullscreen = document.fullscreenElement;
-      setNativeFullscreen(!!fullscreen && !!rootRef.current?.contains(fullscreen));
-    };
-    document.addEventListener('fullscreenchange', handleChange);
-    return () => document.removeEventListener('fullscreenchange', handleChange);
-  }, []);
-
-  useEffect(() => {
-    if (!overlayFullscreen) return;
-    return lockScroll();
-  }, [overlayFullscreen]);
-
-  const toggleFullscreen = () => {
-    if (nativeFullscreen) document.exitFullscreen();
-    else if (overlayFullscreen) setOverlayFullscreen(false);
-    else if (document.fullscreenEnabled && rootRef.current) rootRef.current.requestFullscreen();
-    else setOverlayFullscreen(true);
-  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.target instanceof HTMLSelectElement) return;
@@ -198,7 +174,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
       Home: () => show(0),
       End: () => show(count - 1),
       f: toggleFullscreen,
-      Escape: () => setOverlayFullscreen(false),
+      Escape: closeOverlay,
     };
     const action = actions[e.key];
     if (action && !(e.key === ' ' && e.target instanceof HTMLButtonElement)) {
@@ -244,7 +220,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
           : deck.paper
             ? '-mx-5 sm:mx-0 rounded-md sm:rounded-lg border border-[var(--card-border)] shadow-[var(--card-shadow)]'
             : 'rounded-lg'
-      } ${overlayFullscreen ? 'fixed inset-0 z-[100]' : ''}`}
+      } ${overlay ? 'fixed inset-0 z-[100]' : ''}`}
     >
       <div
         ref={viewportRef}
@@ -380,7 +356,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
           aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
           title={isFullscreen ? 'Exit full screen (f)' : 'Full screen (f)'}
         >
-          <Icon d={isFullscreen ? 'M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5' : 'M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5'} />
+          <Icon d={fullscreenIcon(isFullscreen)} />
         </button>
       </div>
     </div>

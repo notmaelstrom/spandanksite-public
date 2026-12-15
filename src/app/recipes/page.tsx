@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Image from '../components/SizedImage';
+import { accentRule, headingGradient } from '../components/styles';
 import Link from 'next/link';
-import { recipeImage, RECIPES } from '@/content/recipes';
+import { recipeImage } from '@/content/recipe-format';
+import { RECIPES } from '@/content/recipes';
 
 export const metadata: Metadata = {
   title: 'Recipes',
   description: 'Recipes Spandan Kottakota cooks, each with a step-by-step cooking mode.',
 };
-
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 
 export default function RecipesPage() {
   return (
@@ -17,7 +17,7 @@ export default function RecipesPage() {
         <header className="text-center mb-12 md:mb-16">
           <h1 className={`text-5xl md:text-7xl font-serif font-normal ${headingGradient}`}>Recipes</h1>
           <p className="mt-6 text-lg text-body">Things I cook, each with a step-by-step cooking mode.</p>
-          <div className="mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" aria-hidden="true" />
+          <div className={accentRule} aria-hidden="true" />
         </header>
 
         <section className="max-w-4xl mx-auto grid grid-cols-1 gap-8">

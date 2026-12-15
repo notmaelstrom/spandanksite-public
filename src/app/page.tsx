@@ -2,9 +2,11 @@ import Link from 'next/link';
 import CopyEmailCard from './components/CopyEmailCard';
 import Headshot from './components/Headshot';
 import PcbBackground from './components/PcbBackground';
+import ResumeLink from './components/ResumeLink';
 import TypingText from './components/TypingText';
 import { EXPERIENCE, PINNED, PROJECTS, WorkCard, cardClass, type WorkEntry } from './components/WorkCards';
-import { SITE_URL } from '@/content/recipes';
+import { headingGradient, sectionClass } from './components/styles';
+import { SITE_URL } from '@/content/site';
 
 const professions = ['an Electrical Engineering Student.', 'an Embedded & Hardware Builder.', 'a Robotics Engineer.', 'a Photographer.'];
 
@@ -38,12 +40,10 @@ function courseworkVisibility(course: string) {
   return ' max-sm:hidden';
 }
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 // Keeps the hero's name and tagline clear of the headshot pinned at the right (from 670px up,
 // once the tagline has enough room beside the photo to stay on a single line).
 const heroTextPad = 'min-[670px]:pr-52 lg:pr-64';
 const heroNameSize = 'text-4xl min-[380px]:text-[length:clamp(2.25rem,calc((100vw_-_239px)/4.45),3.5rem)] min-[380px]:leading-[1.1] min-[670px]:text-5xl md:text-6xl';
-const sectionClass = 'mb-12 hover:translate-y-[-5px] transition-transform scroll-mt-24';
 const contactIconClass = 'w-[18px] h-[18px] shrink-0';
 const contactBadge = 'w-9 h-9 rounded-full bg-pill text-pill-text group-hover:bg-accent group-hover:text-[var(--bg)] flex items-center justify-center shrink-0 transition-colors';
 const contactLabel = 'text-sm text-muted group-hover:text-body transition-colors';
@@ -55,7 +55,6 @@ const contactLinks = [
     handle: 'spandankottakota@gmail.com',
     // Copied on click (CopyEmailCard) rather than a mailto: link.
     href: null,
-    external: false,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={contactIconClass} aria-hidden="true">
         <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -67,7 +66,6 @@ const contactLinks = [
     label: 'LinkedIn',
     handle: '/in/spandankottakota',
     href: 'https://linkedin.com/in/spandankottakota',
-    external: true,
     icon: (
       <svg viewBox="0 0 24 24" fill="currentColor" className={contactIconClass} aria-hidden="true">
         <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
@@ -78,7 +76,6 @@ const contactLinks = [
     label: 'GitHub',
     handle: '/notmaelstrom',
     href: 'https://github.com/notmaelstrom',
-    external: true,
     icon: (
       <svg viewBox="0 0 24 24" fill="currentColor" className={contactIconClass} aria-hidden="true">
         <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z" />
@@ -89,7 +86,6 @@ const contactLinks = [
     label: 'Instagram',
     handle: '@spandankottakota',
     href: 'https://www.instagram.com/spandankottakota/',
-    external: true,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={contactIconClass} aria-hidden="true">
         <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
@@ -101,7 +97,7 @@ const contactLinks = [
 ];
 
 const pinned = (entries: WorkEntry[], paths: string[]) =>
-  paths.map(path => entries.find(entry => entry.path === path)).filter((entry): entry is WorkEntry => Boolean(entry));
+  paths.flatMap(path => entries.find(entry => entry.path === path) ?? []);
 
 // The link under the pinned cards to the rest on /work. A named group: a plain `group` would pick
 // up the frosted card styling from globals.css.
@@ -222,19 +218,7 @@ export default function Home() {
         <section id="experience" className={sectionClass}>
           <div className="flex items-center justify-between gap-4 mb-6">
             <h2 className={`text-3xl font-serif font-normal ${headingGradient}`}>Experience</h2>
-            <Link
-              href="/resume"
-              className="group/resume inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pill text-pill-text border border-accent hover:bg-pill-hover text-sm sm:text-base transition-colors shrink-0"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="text-accent shrink-0" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-              </svg>
-              Resume
-              <span aria-hidden="true" className="text-accent group-hover/resume:translate-x-0.5 motion-reduce:group-hover/resume:translate-x-0 transition-transform">→</span>
-            </Link>
+            <ResumeLink />
           </div>
           <div className="space-y-5 sm:space-y-12">
             {pinned(EXPERIENCE, PINNED.experience).map(entry => <WorkCard key={entry.path} entry={entry} />)}
@@ -269,7 +253,8 @@ export default function Home() {
               <a
                 key={item.label}
                 href={item.href}
-                {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                target="_blank"
+                rel="noopener noreferrer"
                 className={`${cardClass} p-5`}
               >
                 <div className="flex items-center justify-between gap-3 mb-3">

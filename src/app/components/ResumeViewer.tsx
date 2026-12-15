@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { lockScroll } from './scrollLock';
+import { fullscreenIcon, useFullscreen } from './useFullscreen';
 
 type ResumeVersionId = 'rtl' | 'embedded';
 
@@ -12,7 +12,6 @@ type ResumeVersion = {
   focus: string;
   svg: string;
   pdf: string;
-  downloadName: string;
   alt: string;
 };
 
@@ -23,7 +22,6 @@ const VERSIONS: ResumeVersion[] = [
     focus: 'Focused on RTL, FPGA/ASIC design, and verification (RISC-V SoC, RetroMP3, To-Go Bot).',
     svg: '/resume/rtl.svg',
     pdf: '/resume/Spandan-Kottakota-Resume-RTL.pdf',
-    downloadName: 'Spandan-Kottakota-Resume-RTL.pdf',
     alt: 'Spandan Kottakota resume — Digital Design and RTL focus',
   },
   {
@@ -32,7 +30,6 @@ const VERSIONS: ResumeVersion[] = [
     focus: 'Focused on embedded systems, firmware, TinyML, and PCB design (RetroMP3, Room-Aware Music Controller, AirAmp, To-Go Bot).',
     svg: '/resume/embedded.svg',
     pdf: '/resume/Spandan-Kottakota-Resume-Embedded.pdf',
-    downloadName: 'Spandan-Kottakota-Resume-Embedded.pdf',
     alt: 'Spandan Kottakota resume — Embedded and Hardware focus',
   },
 ];
@@ -53,13 +50,11 @@ const Icon = ({ d }: { d: string }) => (
 export default function ResumeViewer() {
   const [selected, setSelected] = useState<ResumeVersionId>('rtl');
   const [zoomIndex, setZoomIndex] = useState(0);
-  const [nativeFullscreen, setNativeFullscreen] = useState(false);
-  const [overlayFullscreen, setOverlayFullscreen] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const zoom = ZOOM_STEPS[zoomIndex];
-  const isFullscreen = nativeFullscreen || overlayFullscreen;
+  const { isFullscreen, overlay, toggle: toggleFullscreen, closeOverlay } = useFullscreen(frameRef);
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('version');
@@ -71,26 +66,13 @@ export default function ResumeViewer() {
   }, []);
 
   useEffect(() => {
-    const onFullscreenChange = () => {
-      const el = document.fullscreenElement;
-      setNativeFullscreen(!!el && !!frameRef.current?.contains(el));
-    };
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
-  }, []);
-
-  useEffect(() => {
-    if (!overlayFullscreen) return;
-    const unlock = lockScroll();
+    if (!overlay) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOverlayFullscreen(false);
+      if (e.key === 'Escape') closeOverlay();
     };
     window.addEventListener('keydown', onKey);
-    return () => {
-      unlock();
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [overlayFullscreen]);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [overlay, closeOverlay]);
 
   const choose = (id: ResumeVersionId) => {
     setSelected(id);
@@ -100,13 +82,6 @@ export default function ResumeViewer() {
     const url = new URL(window.location.href);
     url.searchParams.set('version', id);
     window.history.replaceState(null, '', url);
-  };
-
-  const toggleFullscreen = () => {
-    if (nativeFullscreen) document.exitFullscreen();
-    else if (overlayFullscreen) setOverlayFullscreen(false);
-    else if (document.fullscreenEnabled && frameRef.current) frameRef.current.requestFullscreen();
-    else setOverlayFullscreen(true);
   };
 
   const stepZoom = (delta: number) => {
@@ -144,7 +119,7 @@ export default function ResumeViewer() {
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end sm:gap-3">
           <a
             href={current.pdf}
-            download={current.downloadName}
+            download={current.pdf.replace('/resume/', '')}
             className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-pill text-pill-text hover:bg-pill-hover text-xs min-[390px]:text-sm sm:text-base transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -176,7 +151,7 @@ export default function ResumeViewer() {
           isFullscreen
             ? 'bg-black border-0 rounded-none'
             : '-mx-5 sm:mx-0 rounded-md sm:rounded-lg'
-        } ${overlayFullscreen ? 'fixed inset-0 z-[100]' : ''}`}
+        } ${overlay ? 'fixed inset-0 z-[100]' : ''}`}
       >
         <div
           ref={scrollRef}
@@ -265,7 +240,7 @@ export default function ResumeViewer() {
               aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
               title={isFullscreen ? 'Exit full screen' : 'Full screen'}
             >
-              <Icon d={isFullscreen ? 'M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5' : 'M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5'} />
+              <Icon d={fullscreenIcon(isFullscreen)} />
             </button>
           </div>
         </div>

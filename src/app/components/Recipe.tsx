@@ -2,7 +2,7 @@
 
 import Image from './SizedImage';
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { formatAmount, recipeImage, stepParts, type Ingredient, type Recipe } from '@/content/recipes';
+import { formatAmount, recipeImage, stepParts, type Ingredient, type Recipe } from '@/content/recipe-format';
 import { loadProgress, saveProgress, type Timers } from './recipeProgress';
 
 // The interactive parts of a recipe page (components/RecipePage.tsx lays them out): batch size
