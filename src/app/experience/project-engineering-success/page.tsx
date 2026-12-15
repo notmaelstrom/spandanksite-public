@@ -62,7 +62,7 @@ export default function EngrSuccess() {
               wide: true,
             },
             {
-              src: '/experience/project-engineering-success/gds-layout.png',
+              src: '/experience/project-engineering-success/gds-tile-filled.png',
               alt: 'The 1×1 Sky130 tile in the 3D silicon viewer, covered in rows of filler and decap cells',
               caption: 'The finished 167 × 108 µm tile in Tiny Tapeout’s 3D viewer, with filler and decap cells covering the unused area',
             },
@@ -82,14 +82,14 @@ export default function EngrSuccess() {
               caption: 'Driving the chip from Tiny Tapeout Commander: setting the 8 input bits and clocking the TT06 demo board at 5 Hz',
             },
             {
-              src: '/experience/project-engineering-success/logic-analyzer.jpg',
-              alt: 'Scopy logic analyzer showing clock and output bitstream waveforms captured from the chip',
-              caption: 'Scopy’s logic analyzer capturing the chip’s clock and output bitstreams through the ADALM2000',
-            },
-            {
               src: '/experience/project-engineering-success/test-bench.jpg',
               alt: 'Tiny Tapeout demo board wired with jumper cables to an Analog Devices ADALM2000, with an oscilloscope probe nearby',
               caption: 'The test bench: the Tiny Tapeout demo board (left) wired to an ADALM2000, with a scope probe on the board',
+            },
+            {
+              src: '/experience/project-engineering-success/logic-analyzer.jpg',
+              alt: 'Scopy logic analyzer showing clock and output bitstream waveforms captured from the chip',
+              caption: 'Scopy’s logic analyzer capturing the chip’s clock and output bitstreams through the ADALM2000',
             },
             {
               src: '/experience/project-engineering-success/adalm2000.jpg',
