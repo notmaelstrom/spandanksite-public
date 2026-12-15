@@ -48,6 +48,38 @@ const API = 'https://api.spotify.com/v1';
 // How long the top lists reuse an access token: under its one-hour lifetime.
 const TOKEN_CACHE_SECONDS = 50 * 60;
 
+// Waits before the second and third tries of a failed top-list request.
+const RETRY_DELAYS_MS = [500, 1500];
+const TIMEOUT_MS = 5000;
+
+// Spotify now and then answers a request with a 503 that's gone a moment later. The top lists are
+// saved into the page for an hour, so those are worth retrying, as are rate limits and timeouts.
+// Two things here work around Next: a repeat of the same fetch within one render is answered with
+// the first one's response, so each retry carries a header that makes it a different request; and
+// Next drops a fetch's `signal` when it refreshes a saved page, so the timeout is a race instead.
+async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const delay = RETRY_DELAYS_MS[attempt];
+    const headers = { ...(init.headers as Record<string, string>), ...(attempt > 0 && { 'X-Retry': String(attempt) }) };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const res = await Promise.race([
+        fetch(url, { ...init, headers }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`Spotify didn't answer in ${TIMEOUT_MS} ms`)), TIMEOUT_MS);
+        }),
+      ]);
+      const temporary = res.status === 429 || res.status >= 500;
+      if (!temporary || delay === undefined) return res;
+    } catch (error) {
+      if (delay === undefined) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+}
+
 // Spotify lists images largest first; pick the smallest one that's still at least `min` px wide.
 function pickImage(images: SpotifyImage[], min = 300) {
   const fit = [...images].reverse().find(image => (image.width ?? 0) >= min);
@@ -73,7 +105,9 @@ async function getAccessToken(revalidate = 0) {
   const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_REFRESH_TOKEN: refreshToken } = process.env;
   if (!id || !secret || !refreshToken) return null;
 
-  const res = await fetch('https://accounts.spotify.com/api/token', {
+  // Now Playing polls again in 30 seconds anyway, so only the cached top lists retry.
+  const request = revalidate === 0 ? fetch : fetchWithRetry;
+  const res = await request('https://accounts.spotify.com/api/token', {
     method: 'POST',
     headers: {
       Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`,
@@ -94,7 +128,8 @@ async function spotifyGet<T>(path: string, revalidate: number, preloadedToken?: 
   const token = preloadedToken ?? (await getAccessToken());
   if (!token) return null;
 
-  const res = await fetch(`${API}${path}`, {
+  const request = revalidate === 0 ? fetch : fetchWithRetry;
+  const res = await request(`${API}${path}`, {
     headers: { Authorization: `Bearer ${token}` },
     ...(revalidate === 0 ? { cache: 'no-store' as const } : { next: { revalidate } }),
   });
@@ -126,8 +161,8 @@ export async function getTopArtists(timeRange: TimeRange = 'short_term', limit =
 }
 
 // Fetch all three Spotify time ranges in parallel using a single token refresh so switching
-// ranges on /jukebox is instant with zero client round-trips.
-export async function getAllTopLists(limit = 10): Promise<TopListsByRange> {
+// ranges on /jukebox is instant with zero client round-trips. A list that couldn't be loaded is null.
+async function fetchAllTopLists(limit = 10): Promise<TopListsByRange> {
   const token = await getAccessToken(TOKEN_CACHE_SECONDS);
   if (!token) {
     return {
@@ -149,6 +184,28 @@ export async function getAllTopLists(limit = 10): Promise<TopListsByRange> {
     tracks: { short_term: shortTracks, medium_term: mediumTracks, long_term: longTracks },
     artists: { short_term: shortArtists, medium_term: mediumArtists, long_term: longArtists },
   };
+}
+
+// The top lists for the page. When the live page is being rebuilt in the background and a list still
+// fails after its retries, this throws on purpose: Next then keeps serving the last good page and
+// tries again within 30 seconds, instead of saving "Couldn't load this" for the next hour. During a
+// build (which a throw would fail), in dev, or without credentials, the page shows the fallback.
+export async function getAllTopLists(): Promise<TopListsByRange> {
+  const rebuilding =
+    process.env.NODE_ENV === 'production' &&
+    process.env.NEXT_PHASE !== 'phase-production-build' &&
+    Boolean(process.env.SPOTIFY_REFRESH_TOKEN);
+  try {
+    const lists = await fetchAllTopLists();
+    const complete = [...Object.values(lists.tracks), ...Object.values(lists.artists)].every(list => list !== null);
+    if (!complete && rebuilding) throw new Error('Spotify top lists incomplete; keeping the last good page');
+    return lists;
+  } catch (error) {
+    if (rebuilding) throw error;
+    console.error('Spotify top lists failed', error);
+    const none = { short_term: null, medium_term: null, long_term: null };
+    return { tracks: none, artists: none };
+  }
 }
 
 // The current track, or the most recently played one when nothing is playing.
