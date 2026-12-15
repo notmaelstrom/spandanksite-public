@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { fullscreenIcon, useFullscreen } from './useFullscreen';
+import { usePageZoom } from './usePageZoom';
 
 type ResumeVersionId = 'rtl' | 'embedded';
 
@@ -34,7 +35,6 @@ const VERSIONS: ResumeVersion[] = [
   },
 ];
 
-const ZOOM_STEPS = [1, 1.6, 2.2] as const;
 const BAR_HEIGHT = '3rem';
 const barBtn = 'p-1.5 sm:p-2 rounded-full text-pill-text hover:bg-pill-hover disabled:opacity-35 disabled:hover:bg-transparent transition-colors';
 
@@ -49,12 +49,12 @@ const Icon = ({ d }: { d: string }) => (
 
 export default function ResumeViewer() {
   const [selected, setSelected] = useState<ResumeVersionId>('rtl');
-  const [zoomIndex, setZoomIndex] = useState(0);
   const frameRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
-  const zoom = ZOOM_STEPS[zoomIndex];
   const { isFullscreen, overlay, toggle: toggleFullscreen, closeOverlay } = useFullscreen(frameRef);
+  const { zoom, pageWidth, zoomIn, zoomOut, toggleZoom, resetZoom } = usePageZoom(scrollRef, pageRef, { isFullscreen });
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('version');
@@ -76,16 +76,12 @@ export default function ResumeViewer() {
 
   const choose = (id: ResumeVersionId) => {
     setSelected(id);
-    setZoomIndex(0);
+    resetZoom();
     const el = scrollRef.current;
     if (el && (el.scrollTop || el.scrollLeft)) el.scrollTo({ top: 0, left: 0 });
     const url = new URL(window.location.href);
     url.searchParams.set('version', id);
     window.history.replaceState(null, '', url);
-  };
-
-  const stepZoom = (delta: number) => {
-    setZoomIndex(i => Math.min(Math.max(i + delta, 0), ZOOM_STEPS.length - 1));
   };
 
   const current = VERSIONS.find(version => version.id === selected) ?? VERSIONS[0];
@@ -156,10 +152,10 @@ export default function ResumeViewer() {
         <div
           ref={scrollRef}
           style={isFullscreen ? undefined : { aspectRatio: '612 / 792' }}
-          className={`min-h-0 w-full ${
+          className={`min-h-0 w-full touch-pan-x touch-pan-y ${
             isFullscreen
               ? zoom > 1
-                ? 'flex-1 overflow-auto overscroll-contain'
+                ? 'flex flex-1 overflow-auto overscroll-contain'
                 : 'flex-1 flex items-center justify-center overflow-hidden'
               : zoom > 1
                 ? 'overflow-auto overscroll-contain'
@@ -167,9 +163,10 @@ export default function ResumeViewer() {
           }`}
         >
           <div
-            className="bg-white slide-paper mx-auto"
+            ref={pageRef}
+            className={`bg-white slide-paper ${isFullscreen && zoom > 1 ? 'm-auto shrink-0' : 'mx-auto'}`}
             style={{
-              width: zoom > 1 ? `${zoom * 100}%` : '100%',
+              width: pageWidth,
               maxWidth: isFullscreen && zoom === 1 ? `calc((100dvh - ${BAR_HEIGHT}) * 612 / 792)` : undefined,
             }}
           >
@@ -191,8 +188,8 @@ export default function ResumeViewer() {
           <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => stepZoom(-1)}
-              disabled={zoomIndex === 0}
+              onClick={zoomOut ?? undefined}
+              disabled={!zoomOut}
               className={barBtn}
               aria-label="Zoom out"
               title="Zoom out"
@@ -201,7 +198,7 @@ export default function ResumeViewer() {
             </button>
             <button
               type="button"
-              onClick={() => setZoomIndex(i => (i === 0 ? 1 : 0))}
+              onClick={toggleZoom}
               className="px-2 py-1 rounded-full font-mono text-xs tabular-nums text-pill-text hover:bg-pill-hover transition-colors"
               aria-label={zoom === 1 ? 'Zoom in to 160%' : 'Reset zoom to 100%'}
               title={zoom === 1 ? 'Zoom in' : 'Reset zoom'}
@@ -210,8 +207,8 @@ export default function ResumeViewer() {
             </button>
             <button
               type="button"
-              onClick={() => stepZoom(1)}
-              disabled={zoomIndex === ZOOM_STEPS.length - 1}
+              onClick={zoomIn ?? undefined}
+              disabled={!zoomIn}
               className={barBtn}
               aria-label="Zoom in"
               title="Zoom in"

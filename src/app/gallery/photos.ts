@@ -12,7 +12,7 @@ export type Photo = {
   src: string;
   width: number;
   height: number;
-  blurDataURL: string;
+  blurDataURL: `data:image/${string}`;
   alt: string;
   caption?: string;
   // For the gallery's filters (content/gallery-filters.ts).

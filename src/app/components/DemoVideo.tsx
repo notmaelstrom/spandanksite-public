@@ -150,7 +150,7 @@ export default function DemoVideo({ src, title, poster }: DemoVideoProps) {
             if (videoRef.current) videoRef.current.currentTime = next;
             setCurrentTime(next);
           }}
-          className="h-1.5 flex-1 accent-[var(--accent)]"
+          className="min-w-0 h-1.5 flex-1 accent-[var(--accent)]"
           aria-label="Seek video"
         />
 

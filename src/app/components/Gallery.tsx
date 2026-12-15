@@ -242,8 +242,10 @@ const PhotoGrid = memo(function PhotoGrid({ photos, figures, onOpen }: {
                     height={photo.height}
                     sizes={THUMB_SIZES}
                     variant="thumb"
-                    placeholder="blur"
-                    blurDataURL={photo.blurDataURL}
+                    // The 16px copy itself, which stretching already blurs. placeholder="blur" wraps it
+                    // in an SVG with blur filters; a page of those held up the first paint by a second
+                    // on a slow phone, for a softening of a pixel or two.
+                    placeholder={photo.blurDataURL}
                     preload={i === 0}
                     className="block w-full h-auto transition-transform duration-700 ease-out group-hover/photo:scale-[1.03]"
                   />
