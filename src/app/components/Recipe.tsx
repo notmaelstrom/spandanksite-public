@@ -1,11 +1,13 @@
 'use client';
 
 import Image from './SizedImage';
-import { createContext, Fragment, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { formatAmount, recipeImage, stepParts, type Ingredient, type Recipe } from '@/content/recipes';
+import { loadProgress, saveProgress, type Timers } from './recipeProgress';
 
 // The interactive parts of a recipe page (components/RecipePage.tsx lays them out): batch size
-// and ticked-off ingredients are shared between the page and cooking mode (CookingMode.tsx).
+// and ticked-off ingredients are shared between the page and cooking mode (CookingMode.tsx). These,
+// the current step and the timers are also saved (recipeProgress.ts), so a reload keeps them.
 
 export const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 export const pillButton = `rounded-full bg-pill text-pill-text hover:bg-pill-hover transition-colors ${focusRing}`;
@@ -16,6 +18,9 @@ const BATCHES = [
   { value: 1, label: '1 batch' },
   { value: 2, label: '2 batches' },
 ];
+
+// An untouched recipe, which isn't worth saving.
+const NO_PROGRESS = JSON.stringify({ batch: 1, checked: [], screen: 0, timers: {} });
 
 // What to cook it in at each batch size, keyed by the batch multiplier.
 export type BatchNotes = Record<number, string>;
@@ -32,6 +37,9 @@ type RecipeContextValue = {
   setCooking: (cooking: boolean) => void;
   screen: number; // Cooking mode's screen: 0 is the ingredient checklist, then one per step.
   setScreen: (screen: number) => void;
+  timers: Timers;
+  setTimers: React.Dispatch<React.SetStateAction<Timers>>;
+  finishCooking: () => void; // Close cooking mode and start over, with nothing ticked.
 };
 
 const RecipeContext = createContext<RecipeContextValue | null>(null);
@@ -52,6 +60,42 @@ export function RecipeProvider({ recipe, slug, batchNotes, children }: {
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const [cooking, setCooking] = useState(false);
   const [screen, setScreen] = useState(0);
+  const [timers, setTimers] = useState<Timers>({});
+  const [restored, setRestored] = useState(false);
+  // What's already in storage, so loading the page doesn't by itself make old progress look new.
+  const saved = useRef('');
+
+  // Read after mount, which keeps the page static.
+  useEffect(() => {
+    const progress = loadProgress(slug, recipe, BATCHES.map(({ value }) => value));
+    if (progress) {
+      saved.current = JSON.stringify(progress);
+      /* eslint-disable react-hooks/set-state-in-effect -- browser-only, known after mount */
+      setBatch(progress.batch);
+      setChecked(new Set(progress.checked));
+      setScreen(progress.screen);
+      setTimers(progress.timers);
+    }
+    setRestored(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [slug, recipe]);
+
+  useEffect(() => {
+    if (!restored) return;
+    const progress = { batch, checked: [...checked], screen, timers };
+    const json = JSON.stringify(progress);
+    if (json === saved.current || (!saved.current && json === NO_PROGRESS)) return;
+    saved.current = json;
+    saveProgress(slug, progress);
+  }, [restored, slug, batch, checked, screen, timers]);
+
+  // Timers still running (the lasagna's rest) are left to finish; ones already done are cleared.
+  const finishCooking = useCallback(() => {
+    setCooking(false);
+    setScreen(0);
+    setChecked(new Set());
+    setTimers(previous => Object.fromEntries(Object.entries(previous).filter(([, timer]) => !timer.done)));
+  }, []);
 
   const toggleChecked = useCallback((id: string) => {
     setChecked(previous => {
@@ -62,8 +106,8 @@ export function RecipeProvider({ recipe, slug, batchNotes, children }: {
   }, []);
 
   const value = useMemo(
-    () => ({ recipe, slug, batch, setBatch, batchNote: batchNotes[batch] ?? '', checked, toggleChecked, cooking, setCooking, screen, setScreen }),
-    [recipe, slug, batch, batchNotes, checked, toggleChecked, cooking, screen],
+    () => ({ recipe, slug, batch, setBatch, batchNote: batchNotes[batch] ?? '', checked, toggleChecked, cooking, setCooking, screen, setScreen, timers, setTimers, finishCooking }),
+    [recipe, slug, batch, batchNotes, checked, toggleChecked, cooking, screen, timers, finishCooking],
   );
 
   return <RecipeContext.Provider value={value}>{children}</RecipeContext.Provider>;

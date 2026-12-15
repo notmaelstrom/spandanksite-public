@@ -182,6 +182,14 @@ function photoUrl(photo: Photo | null) {
   return url;
 }
 
+// The link the viewer's share button hands out: just the photo, without the visitor's filters.
+const shareUrl = (photo: Photo) => `${window.location.origin}/gallery?${PHOTO_KEY}=${encodeURIComponent(photoId(photo))}`;
+
+// The grid's copies carry no signature, so its tiles don't offer the browser's save menu (long
+// press, right click) or drag-to-desktop. The viewer's signed copies still do. iPhones don't send
+// `contextmenu`; `.gallery-grid` in globals.css turns their menu off.
+const blockSave = (e: React.SyntheticEvent) => e.preventDefault();
+
 // Named Tailwind group (group/photo) because a bare `group` class picks up the
 // frosted-card styles in globals.css.
 export default function Gallery({ photos }: GalleryProps) {
@@ -557,6 +565,8 @@ export default function Gallery({ photos }: GalleryProps) {
                       data-cursor="focus"
                       data-ev={photo.ev}
                       onClick={e => open(i, e.currentTarget)}
+                      onContextMenu={blockSave}
+                      onDragStart={blockSave}
                       className="group/photo relative block w-full overflow-hidden rounded-lg sm:rounded-xl bg-pill shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)]"
                       aria-label={`Open photo: ${photo.alt}`}
                     >
@@ -595,6 +605,7 @@ export default function Gallery({ photos }: GalleryProps) {
           onIndexChange={step}
           onClose={closeFromViewer}
           morphName={MORPH}
+          shareUrl={shareUrl}
         />
       )}
     </>

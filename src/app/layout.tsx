@@ -68,10 +68,17 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${newsreader.variable} ${geistMono.variable} font-sans antialiased`}
       >
+        {/* First in the tab order and hidden until focused, so keyboard users can pass the header. */}
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-5 focus:py-2.5 focus:text-[var(--bg)] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+        >
+          Skip to content
+        </a>
         <Header />
         <CommandPalette />
         <CustomCursor />
-        {children}
+        <div id="content" tabIndex={-1} className="outline-none">{children}</div>
         <Analytics />
         <SpeedInsights />
       </body>
