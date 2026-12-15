@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isSlowConnection } from './device';
 import { fullscreenIcon, useFullscreen } from './useFullscreen';
 import { usePageZoom } from './usePageZoom';
 
@@ -153,6 +154,13 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState(0);
+  // The slide loads as soon as the page is up, or on a slow connection only once the visitor
+  // scrolls near the deck, so it doesn't compete with the top of the page.
+  const [loadEarly, setLoadEarly] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only, read after hydration
+    setLoadEarly(!isSlowConnection());
+  }, []);
   const { isFullscreen, overlay, toggle: toggleFullscreen, closeOverlay } = useFullscreen(rootRef);
   const { zoom, pageWidth, zoomIn, zoomOut, toggleZoom } = usePageZoom(viewportRef, pageRef, {
     isFullscreen,
@@ -255,7 +263,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
           onPointerCancel={() => { swipeStart.current = null; }}
         >
           {/* Slides are vector SVGs, sharp at any size; unoptimized so Next doesn't rasterize or re-compress them. */}
-          <Image key={slide.src} src={slide.src} alt={slide.alt} fill unoptimized className="object-contain" preload={index === 0} />
+          <Image key={slide.src} src={slide.src} alt={slide.alt} fill unoptimized className="object-contain" loading={loadEarly ? 'eager' : 'lazy'} />
           {slide.media?.map(media => (
             <SlideMediaItem key={media.src} media={media} slideNumber={index + 1} />
           ))}
