@@ -16,6 +16,12 @@ type Point = { x: number; y: number };
 type Pinch = { rect: DOMRect; start: Point; area: DOMRect; cw: number; ch: number; fit: number; left: number; top: number; width: number };
 type SafariGesture = Event & { scale: number; clientX: number; clientY: number };
 
+// Zoom holds at exactly 1 until the fingers are past SNAP, then catches up by twice that, so a pinch
+// back to 1x lands there by itself and nothing has to snap after letting go. `unsnap` is the inverse.
+const SNAP = 0.03;
+const snap = (z: number) => (z >= 1 + 2 * SNAP ? z : Math.max(1, 2 * z - 1 - 2 * SNAP));
+const unsnap = (z: number) => (z >= 1 + 2 * SNAP || z <= 1 ? z : (z + 1 + 2 * SNAP) / 2);
+
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 // Centered while it fits, otherwise always covering the region: where the layout will put it.
 const place = (at: number, size: number, room: number) => (size <= room ? (room - size) / 2 : clamp(at, room - size, 0));
@@ -63,7 +69,7 @@ export function usePageZoom(
     const move = (scale: number, at: Point) => {
       if (!pinch) return;
       const { rect, start, area, cw, ch, fit } = pinch;
-      const next = clamp(rect.width * scale, fit, Math.max(fit * MAX, rect.width));
+      const next = Math.min(fit * snap(unsnap(rect.width / fit) * scale), Math.max(fit * MAX, rect.width));
       const k = next / rect.width;
       pinch.width = next;
       pinch.left = place(at.x - k * (start.x - rect.left) - area.left, next, cw);
@@ -78,7 +84,7 @@ export function usePageZoom(
       if (!pinch) return;
       const { left, top, width: size, fit, cw } = pinch;
       pinch = null;
-      const settled = size / fit < 1.03 ? 1 : size / fit;
+      const settled = size / fit < 1.005 ? 1 : size / fit;
       flushSync(() => setState({ zoom: settled, width: settled === 1 ? 1 : size / cw, isFullscreen }));
       pageEl.style.transform = pageEl.style.transformOrigin = pageEl.style.willChange = '';
       const rect = pageEl.getBoundingClientRect();
@@ -144,11 +150,33 @@ export function usePageZoom(
       else end();
     };
 
+    // The region's scrollbars are hidden (.zoom-region: classic ones popped in when a zoom ended and
+    // took space, so the page jumped), so a mouse pans by dragging.
+    let drag: { x: number; y: number; left: number; top: number } | null = null;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as Element).closest('video, button, a')) return;
+      if (regionEl.scrollWidth <= regionEl.clientWidth && regionEl.scrollHeight <= regionEl.clientHeight) return;
+      drag = { x: e.clientX, y: e.clientY, left: regionEl.scrollLeft, top: regionEl.scrollTop };
+      regionEl.setPointerCapture(e.pointerId);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (drag && !pinch) regionEl.scrollTo(drag.left + drag.x - e.clientX, drag.top + drag.y - e.clientY);
+    };
+    const onPointerEnd = () => {
+      drag = null;
+    };
+    const onDragStart = (e: Event) => e.preventDefault(); // the browser's own image drag would cancel it
+
     const controller = new AbortController();
     const active = { passive: false, signal: controller.signal };
     for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) {
       regionEl.addEventListener(type, onTouches, { passive: true, signal: controller.signal });
     }
+    regionEl.addEventListener('pointerdown', onPointerDown, active);
+    regionEl.addEventListener('pointermove', onPointerMove, active);
+    regionEl.addEventListener('pointerup', onPointerEnd, active);
+    regionEl.addEventListener('pointercancel', onPointerEnd, active);
+    regionEl.addEventListener('dragstart', onDragStart, active);
     regionEl.addEventListener('touchstart', onTouchStart, active);
     regionEl.addEventListener('touchmove', onTouchMove, active);
     regionEl.addEventListener('touchend', onTouchEnd, active);

@@ -85,6 +85,15 @@
   filter: brightness(0.86) sepia(0.05) contrast(1.03);
 }
 
+/* The zoomable pages (usePageZoom) pan by dragging or scrolling, without scrollbars: classic ones
+   popped in when a zoom ended and took space, which made the page jump. */
+.zoom-region {
+  scrollbar-width: none;
+}
+.zoom-region::-webkit-scrollbar {
+  display: none;
+}
+
 html {
   scroll-behavior: smooth;
 }

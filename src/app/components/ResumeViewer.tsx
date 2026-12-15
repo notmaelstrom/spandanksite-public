@@ -152,7 +152,7 @@ export default function ResumeViewer() {
         <div
           ref={scrollRef}
           style={isFullscreen ? undefined : { aspectRatio: '612 / 792' }}
-          className={`min-h-0 w-full touch-pan-x touch-pan-y ${
+          className={`zoom-region min-h-0 w-full touch-pan-x touch-pan-y ${
             isFullscreen
               ? zoom > 1
                 ? 'flex flex-1 overflow-auto overscroll-contain'

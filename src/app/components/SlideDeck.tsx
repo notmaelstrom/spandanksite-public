@@ -227,7 +227,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
       <div
         ref={viewportRef}
         style={!isFullscreen ? { aspectRatio: `${aspectW} / ${aspectH}` } : undefined}
-        className={`min-h-0 touch-pan-x touch-pan-y ${
+        className={`zoom-region min-h-0 touch-pan-x touch-pan-y ${
           isFullscreen
             ? zoom > 1
               ? 'flex flex-1 overflow-auto overscroll-contain'
