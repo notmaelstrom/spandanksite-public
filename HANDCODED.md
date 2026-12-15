@@ -87,4 +87,6 @@ For contrast, everything added after commit `2651cbe` (starting with PR #2 on Oc
 - Custom vector `SlideDeck` viewer, `DemoVideo` player, and PDF report viewer
 - Newer entries: General Atomics MagNAV capstone, RISC-V SoC, AirAmp, Multi-Rail Buck Power Supply, and Room-Aware Music Controller
 - A first visit follows the device's light/dark setting (the toggle's saved choice wins after that), with the Android browser bar matching the theme
+- A `/work` page with every card, a `/resume` viewer, and quick search (`Ctrl+K`)
+- Pinch and button zoom for photos, slide decks and the resume, and photo sizes made at build time instead of by Vercel's image optimizer
 - A camera-themed gallery: a light meter that reads the hovered photo and the filtered set, a film-strip color barcode with one frame per photo, autofocus-bracket cursor over photos, photos that grow out of their tiles into a color-tinted viewer, contact-sheet hover, and camera-style filters

@@ -15,26 +15,31 @@ Every card on one page, with a Skills filter (RTL design, FPGAs, embedded system
 - **Experience:** Engineering Team Lead on a General Atomics–sponsored capstone building an autonomous magnetic-mapping rover (ongoing); undergraduate research on a Lorenz Attractor FPGA/VGA design and a 4-bit stochastic multiplier ASIC; Spartan Racing Formula SAE; a programming internship at CallHealth.
 - **Projects:** RetroMP3 (ESP32 MP3 player), a RISC-V SoC on an FPGA (in progress, UVM verification planned), a Room-Aware Music Controller (TinyML on an ESP32-S3), AirAmp (Bluetooth speaker amplifier), a multi-rail buck power supply for Texas Instruments, To-Go Bot (autonomous delivery robot navigation) and News Network (Android news app).
 
+### Resume
+Both versions of my resume (digital design & RTL, embedded & hardware) in a viewer with zoom and fullscreen, plus the PDFs to download.
+
 ### Gallery
 My photography in a masonry grid, newest first, with the page themed around a camera:
 
 - **Light meter:** the line under the title is an exposure scale that wakes up with a little needle dance, then meters whatever photo you hover (night shots read under, bright skies over) and the average of whatever you've filtered to.
 - **Film strip:** a caption with the frame count, years and cameras, and a strip of film with one colored frame per photo, in each photo's signature color. Click a frame to open that photo.
 - **Filters:** by subject, camera and year, styled like camera readouts (focus brackets on the selected choice, frame-counter counts, years as a film camera's date stamp). On phones they live in a bottom sheet.
-- **Viewing:** over a photo the cursor becomes autofocus brackets. Opening one grows it out of its spot in the grid into a full-screen viewer tinted with the photo's own color, and closing shrinks it back.
+- **Viewing:** over a photo the cursor becomes autofocus brackets. Opening one grows it out of its spot in the grid into a full-screen viewer tinted with the photo's own color, and closing shrinks it back. Photos zoom up to 4x by pinching, scrolling or double-tapping, and each one has its own link to share.
 
 Before a photo is committed, a script strips its location, timestamps and other private metadata and resizes it. Only the camera and lens info is kept. Each build then makes the sizes the site serves (640 to 2500 px WebP), so phones get small files and photos never go through Vercel's image optimizer and its monthly limit. The full-screen versions, on every screen size, carry a small "© Spandan Kottakota" in the corner and a copyright tag, while the grid stays clean.
 
 ### Jukebox
 What I'm listening to, live from Spotify:
 - **Now Playing:** a record with the album art that spins while I'm listening and shows the last played song when I'm not.
-- **Top Tracks and Top Artists** from the last four weeks, refreshed hourly.
+- **Top Tracks and Top Artists** for the last four weeks, six months or year, refreshed about hourly.
 
 ### Recipes
 Recipes I've made, with a batch-size switch that rescales every amount and a full-screen cooking mode that walks through the steps with built-in timers and keeps the screen awake. Each one has an estimated Nutrition Facts label per serving.
 
 ### Design
 - Light and dark themes. The light theme borrows its cream-and-terracotta palette from the Bearded Theme Coffee Cream VS Code theme. On a first visit the site follows your device's light or dark setting; once you flip the switch yourself (a little schematic switch and LED, with a click), your choice is remembered.
+- Quick search from any page with `Ctrl+K`, `⌘K` or `/`.
+- Slides in a viewer of the site's own, sharp at any size, with zoom, fullscreen and videos that play in place.
 - A custom cursor on mouse devices.
 - Works at phone widths, keeps text contrast at WCAG AA, respects reduced-motion settings, and keeps its animations light enough for slow machines.
 - Link previews with their own images for every page.
