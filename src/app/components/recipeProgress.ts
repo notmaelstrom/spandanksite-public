@@ -1,4 +1,4 @@
-import type { Recipe } from '@/content/recipes';
+import type { Recipe } from '@/content/recipe-format';
 
 // Cooking progress kept in localStorage, so a phone that reloads the tab mid-recipe doesn't lose
 // the ticked ingredients, batch size, step or running timers.

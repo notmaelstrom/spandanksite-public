@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Photo } from '../gallery/photos';
 import { THUMB_SIZES } from './galleryImage';
-import { isIOS } from './device';
-import { lockScroll } from './scrollLock';
+import { isIOS, reducedMotion } from './device';
+import { trapTab, useDialogFocus } from './overlay';
 import ShareButton from './ShareButton';
 
 type LightboxProps = {
@@ -44,7 +44,6 @@ type Gesture =
   | { kind: 'swipe'; p0: Point };
 
 const mid = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The backdrop's near-black: opaque on iOS (see the backdrop below), 92% everywhere else, where
 // the grid shows faintly through it.
 const BACKDROP_IOS = 'rgb(8 8 8)';
@@ -198,17 +197,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
   }, [apply, current, onClose, photo.src]);
 
   // Lock page scroll, move focus into the viewer, and hand focus back to the thumbnail on close.
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const unlock = lockScroll();
-    closeRef.current?.focus();
-
-    return () => {
-      unlock();
-      // preventScroll: a tile partly off screen was scrolled fully into view, jumping the page.
-      previouslyFocused?.focus({ preventScroll: true });
-    };
-  }, []);
+  useDialogFocus(closeRef);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -230,18 +219,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
         e.preventDefault();
         show(index - 1);
       } else if (e.key === 'Tab' && dialogRef.current) {
-        // Keep Tab cycling through the viewer's buttons.
-        const buttons = Array.from(dialogRef.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
-        const first = buttons[0];
-        const last = buttons[buttons.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey && (active === first || !dialogRef.current.contains(active))) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && (active === last || !dialogRef.current.contains(active))) {
-          e.preventDefault();
-          first.focus();
-        }
+        trapTab(e, dialogRef.current);
       }
     };
 

@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ENTRY_SKILLS, SKILLS } from '@/content/skills';
-import { isLowEndDevice } from './device';
+import { isApple, isLowEndDevice } from './device';
+import { kbdClass } from './styles';
 import { triggerThemeToggle } from './ThemeToggle';
 
 type CommandGroup = 'Pages' | 'Experience' | 'Projects' | 'Skills' | 'Recipes' | 'Actions';
@@ -162,7 +163,7 @@ const RAW_ITEMS: CommandItem[] = [
     id: 'recipe-vegetable-lasagna',
     group: 'Recipes',
     title: 'Vegetable Lasagna',
-    subtitle: 'Serves 9 · Cooking Mode, Timers & Nutrition Facts',
+    subtitle: 'Serves 8 · Cooking Mode, Timers & Nutrition Facts',
     keywords: 'recipe cook food pasta spinach zucchini cottage cheese',
     href: '/recipes/vegetable-lasagna',
   },
@@ -237,7 +238,6 @@ const DEFAULT_GROUPS: GroupSection[] = (() => {
 
 const DEFAULT_FLAT: IndexedItem[] = DEFAULT_GROUPS.flatMap(g => g.entries.map(e => e.item));
 
-const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 const LOW_END = typeof navigator !== 'undefined' && isLowEndDevice();
 
 function scoreItem(item: IndexedItem, terms: string[]): number {
@@ -253,7 +253,6 @@ function scoreItem(item: IndexedItem, terms: string[]): number {
   return score;
 }
 
-const kbdClass = 'inline-flex items-center justify-center rounded border border-[var(--card-border)] bg-pill px-1.5 py-0.5 font-mono text-[10px] leading-none text-body';
 
 export default function CommandPaletteModal({ onClose }: { onClose: () => void }) {
   const router = useRouter();
@@ -503,7 +502,7 @@ export default function CommandPaletteModal({ onClose }: { onClose: () => void }
             </span>
           </div>
           <span className="inline-flex items-center gap-1">
-            <kbd className={kbdClass}>{IS_MAC ? '⌘' : 'Ctrl'}</kbd>
+            <kbd className={kbdClass}>{isApple() ? '⌘' : 'Ctrl'}</kbd>
             <kbd className={kbdClass}>K</kbd>
           </span>
         </div>

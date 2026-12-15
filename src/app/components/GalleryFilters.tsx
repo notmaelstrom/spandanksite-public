@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { memo, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CameraId, SubjectId } from '@/content/gallery-filters';
-import { lockScroll } from './scrollLock';
+import { reducedMotion } from './device';
+import { useDialogFocus } from './overlay';
 
 /*
   The gallery's filter controls (state and filtering live in Gallery.tsx). Two layouts:
@@ -21,8 +22,6 @@ export type Group = { key: FilterKey; label: string; options: readonly { id: str
 export const NONE: Filters = { subject: null, camera: null, year: null };
 export const KEYS: FilterKey[] = ['subject', 'camera', 'year'];
 export const isActive = (filters: Filters) => KEYS.some(key => filters[key]);
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Same pills as the /work Skills filter (and the detail pages' Technologies Used); the selected one
 // fills with the accent. Options that would leave no photos are dimmed and disabled. Smaller on
@@ -221,18 +220,11 @@ function FilterSheet({
   const backdrop = useRef<HTMLDivElement>(null);
   const shown = countMatching(draft);
 
+  useDialogFocus(panel);
   useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const unlock = lockScroll();
-    panel.current?.focus();
-    if (!reducedMotion()) {
-      panel.current?.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
-      backdrop.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-    }
-    return () => {
-      unlock();
-      previouslyFocused?.focus({ preventScroll: true });
-    };
+    if (reducedMotion()) return;
+    panel.current?.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    backdrop.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
   }, []);
 
   useEffect(() => {
@@ -290,11 +282,12 @@ function FilterSheet({
   );
 }
 
-export function GalleryFilterBar(props: BarProps) {
+// Memoized: the gallery re-renders on every arrow press in the lightbox, and each pill counts its photos.
+export const GalleryFilterBar = memo(function GalleryFilterBar(props: BarProps) {
   return (
     <div className="mb-8 md:mb-14">
       <PhoneBar {...props} />
       <Rows {...props} />
     </div>
   );
-}
+});

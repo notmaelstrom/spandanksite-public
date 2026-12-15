@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { lockScroll } from './scrollLock';
+import { useRef, useState } from 'react';
 import { sizedLoader } from './sizedImageLoader';
+import { fullscreenIcon, useFullscreen } from './useFullscreen';
 
 type DemoVideoProps = {
   src: string;
@@ -38,47 +38,27 @@ export default function DemoVideo({ src, title, poster }: DemoVideoProps) {
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [nativeFullscreen, setNativeFullscreen] = useState(false);
-  const [overlayFullscreen, setOverlayFullscreen] = useState(false);
-  const isFullscreen = nativeFullscreen || overlayFullscreen;
+  const { isFullscreen, overlay, toggle: toggleFullscreen, closeOverlay } = useFullscreen(rootRef, { rootOnly: true });
 
-  useEffect(() => {
-    const handleChange = () => setNativeFullscreen(document.fullscreenElement === rootRef.current);
-    document.addEventListener('fullscreenchange', handleChange);
-    return () => document.removeEventListener('fullscreenchange', handleChange);
-  }, []);
-
-  useEffect(() => {
-    if (!overlayFullscreen) return;
-    return lockScroll();
-  }, [overlayFullscreen]);
-
-  const togglePlay = useCallback(() => {
+  const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) void video.play();
     else video.pause();
-  }, []);
+  };
 
-  const toggleMute = useCallback(() => {
+  const toggleMute = () => {
     const video = videoRef.current;
     if (!video) return;
     video.muted = !video.muted;
     setMuted(video.muted);
-  }, []);
+  };
 
-  const seekBy = useCallback((delta: number) => {
+  const seekBy = (delta: number) => {
     const video = videoRef.current;
     if (!video) return;
     video.currentTime = Math.min(Math.max(video.currentTime + delta, 0), video.duration || 0);
-  }, []);
-
-  const toggleFullscreen = useCallback(() => {
-    if (nativeFullscreen) document.exitFullscreen();
-    else if (overlayFullscreen) setOverlayFullscreen(false);
-    else if (document.fullscreenEnabled && rootRef.current) rootRef.current.requestFullscreen();
-    else setOverlayFullscreen(true);
-  }, [nativeFullscreen, overlayFullscreen]);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement) return;
@@ -89,7 +69,7 @@ export default function DemoVideo({ src, title, poster }: DemoVideoProps) {
       ArrowRight: () => seekBy(5),
       m: toggleMute,
       f: toggleFullscreen,
-      Escape: () => setOverlayFullscreen(false),
+      Escape: closeOverlay,
     };
     const action = actions[e.key];
     if (action && !(e.key === ' ' && e.target instanceof HTMLButtonElement)) {
@@ -107,7 +87,7 @@ export default function DemoVideo({ src, title, poster }: DemoVideoProps) {
       onKeyDown={handleKeyDown}
       className={`flex flex-col overflow-hidden bg-pill focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
         isFullscreen ? 'bg-black' : 'rounded-lg'
-      } ${overlayFullscreen ? 'fixed inset-0 z-[100]' : ''}`}
+      } ${overlay ? 'fixed inset-0 z-[100]' : ''}`}
     >
       <div className={`flex min-h-0 ${isFullscreen ? 'flex-1 items-center justify-center' : ''}`}>
         <div
@@ -197,7 +177,7 @@ export default function DemoVideo({ src, title, poster }: DemoVideoProps) {
           aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
           title={isFullscreen ? 'Exit full screen (f)' : 'Full screen (f)'}
         >
-          <Icon d={isFullscreen ? 'M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5' : 'M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5'} />
+          <Icon d={fullscreenIcon(isFullscreen)} />
         </button>
       </div>
     </div>

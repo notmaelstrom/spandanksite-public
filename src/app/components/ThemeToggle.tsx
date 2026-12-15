@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { setThemeColor } from '@/content/theme';
-import { isIOS } from './device';
+import { isIOS, reducedMotion } from './device';
 
 /*
   The theme button, drawn as a tiny schematic: a switch (SPST) wired to an LED. Light mode closes
@@ -41,7 +41,7 @@ export function triggerThemeToggle() {
 // Muted when the visitor asks for reduced motion (there's no reduced-audio preference yet).
 function playClick(closing: boolean) {
   try {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion()) return;
     audio ??= new AudioContext();
     if (audio.state === 'suspended') void audio.resume();
     const ctx = audio;
@@ -152,7 +152,7 @@ export default function ThemeToggle() {
       setThemeColor(newTheme);
       flushSync(() => setTheme(newTheme));
     };
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = reducedMotion();
     // On iOS the switch is instant: during a View Transition iOS 26 Safari can't draw the page
     // under its toolbars, so they went solid for the fade and then see-through again (isIOS).
     if (typeof document.startViewTransition === 'function' && !reduceMotion && !isIOS()) {

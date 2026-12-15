@@ -17,11 +17,11 @@ const ROWS: Row[] = [
   { nutrient: 'protein', label: 'Protein', bold: true },
 ];
 
-export default function NutritionFacts({ facts, servingSize, className = '' }: { facts: Facts; servingSize: string; className?: string }) {
+export default function NutritionFacts({ facts, servingSize }: { facts: Facts; servingSize: string }) {
   const { rows, servings, assumptions } = facts;
 
   return (
-    <div className={`flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8 ${className}`}>
+    <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
       <section aria-label="Nutrition Facts label" className="w-full max-w-xs shrink-0 border border-primary p-2 text-primary">
         <p className="font-serif text-4xl leading-none font-semibold tracking-tight">Nutrition Facts</p>
         <div className="mt-1 border-b border-primary pb-1 text-sm">{servings} servings per recipe</div>

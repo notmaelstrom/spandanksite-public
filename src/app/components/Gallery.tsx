@@ -1,14 +1,14 @@
 'use client';
 
 import Image from './SizedImage';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CAMERAS, SUBJECTS, isCamera, isSubject } from '@/content/gallery-filters';
 import type { Photo } from '../gallery/photos';
 import { GalleryFilterBar, KEYS, NONE, isActive, type Filters, type Group } from './GalleryFilters';
 import ColorBarcode from './ColorBarcode';
 import { THUMB_SIZES, setPhotoMorphing } from './galleryImage';
-import { isIOS, isLowEndDevice } from './device';
+import { isIOS, isLowEndDevice, reducedMotion } from './device';
 import Lightbox from './Lightbox';
 import { setMeterRest } from './LightMeter';
 
@@ -60,7 +60,12 @@ const REVEAL_AT = 0.7; // share of a closing flight after which the tile reappea
 const ROW_WAVE = 0.35; // ms of rise-in delay per px a new photo sits below the first one
 const MAX_WAVE_MS = 360;
 const DECODE_WAIT_MS = 100; // cap on holding the filter animation for on-screen photos to decode
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// How much of a tile's top sits under the fixed header, in px.
+function underHeader(tile: DOMRect) {
+  const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  return Math.max(0, Math.min(tile.height, headerBottom - tile.top));
+}
 
 // The grow-out without View Transitions, for iOS (see isIOS in device.ts): the lightbox's photo
 // frame flies between the tile's box and its own with a transform (FLIP), while the backdrop and
@@ -77,11 +82,9 @@ function flight(tile: HTMLElement, opening: boolean) {
   // flight the copy is clipped at the header's bottom edge too. Unclipped, a photo closing onto a
   // tile scrolled under the header landed on top of the header (and opened from on top of it).
   // The clip is in the frame's own, unscaled pixels.
-  const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-  const underHeader = Math.max(0, Math.min(from.height, headerBottom - from.top));
   const atTile = {
     transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scale})`,
-    clipPath: `inset(${underHeader / scale}px 0px 0px 0px round ${radius / scale}px)`,
+    clipPath: `inset(${underHeader(from) / scale}px 0px 0px 0px round ${radius / scale}px)`,
   };
   const atFrame = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' };
   const options: KeyframeAnimationOptions = { duration: MOVE_MS, easing: EASE, fill: 'both' };
@@ -120,10 +123,9 @@ function releaseToolbars() {
 // bottom edge at the tile's end. The group animates its width and height (not a scale), so the
 // clip is in plain pixels.
 function clipMorphUnderHeader(transition: ViewTransition, tile: DOMRect, opening: boolean) {
-  const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-  const underHeader = Math.max(0, Math.min(tile.height, headerBottom - tile.top));
-  if (!underHeader) return;
-  const atTile = `inset(${underHeader}px 0px 0px 0px)`;
+  const covered = underHeader(tile);
+  if (!covered) return;
+  const atTile = `inset(${covered}px 0px 0px 0px)`;
   const atFrame = 'inset(0px 0px 0px 0px)';
   transition.ready
     .then(() => {
@@ -190,15 +192,84 @@ const shareUrl = (photo: Photo) => `${window.location.origin}/gallery?${PHOTO_KE
 // `contextmenu`; `.gallery-grid` in globals.css turns their menu off.
 const blockSave = (e: React.SyntheticEvent) => e.preventDefault();
 
-// Named Tailwind group (group/photo) because a bare `group` class picks up the
-// frosted-card styles in globals.css.
+// Each rendered photo's <figure>, keyed by layout and src (both layouts are in the page).
+type Figures = Map<string, { el: HTMLElement; photo: Photo }>;
+
+// The tiles. Memoized: they only change with the filters, but the gallery re-renders on every arrow
+// press in the lightbox. Named Tailwind group (group/photo) because a bare `group` class picks up
+// the frosted-card styles in globals.css.
+const PhotoGrid = memo(function PhotoGrid({ photos, figures, onOpen }: {
+  photos: Photo[];
+  figures: Figures;
+  onOpen: (index: number, tile: HTMLElement) => void;
+}) {
+  return LAYOUTS.map(({ columns, className }) => (
+    <div key={columns} className={`gallery-grid ${className} gap-2.5 sm:gap-4 md:gap-5`}>
+      {distribute(photos, columns).map((indexes, c) => (
+        <div key={c} className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-4 md:gap-5">
+          {indexes.map(i => {
+            const photo = photos[i];
+            const key = `${columns}|${photo.src}`;
+            return (
+              <figure
+                key={photo.src}
+                ref={el => {
+                  if (!el) return;
+                  figures.set(key, { el, photo });
+                  return () => {
+                    figures.delete(key);
+                  };
+                }}
+                // Contact-sheet hover: the photo under the mouse stays as it is while the rest
+                // soften (dimmer and less saturated), like frames on a sheet around the one
+                // you're looking at. The rule is `.gallery-grid` in globals.css.
+                className="transition-[opacity,filter] duration-500"
+              >
+                <button
+                  type="button"
+                  data-cursor="focus"
+                  data-ev={photo.ev}
+                  onClick={e => onOpen(i, e.currentTarget)}
+                  onContextMenu={blockSave}
+                  onDragStart={blockSave}
+                  className="group/photo relative block w-full overflow-hidden rounded-lg sm:rounded-xl bg-pill shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)]"
+                  aria-label={`Open photo: ${photo.alt}`}
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    sizes={THUMB_SIZES}
+                    variant="thumb"
+                    placeholder="blur"
+                    blurDataURL={photo.blurDataURL}
+                    preload={i === 0}
+                    className="block w-full h-auto transition-transform duration-700 ease-out group-hover/photo:scale-[1.03]"
+                  />
+                  <span
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 transition-opacity duration-500 group-hover/photo:opacity-100"
+                    aria-hidden="true"
+                  />
+                </button>
+                {photo.caption && (
+                  <figcaption className="mt-1.5 sm:mt-3 text-center text-xs sm:text-sm text-muted">{photo.caption}</figcaption>
+                )}
+              </figure>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  ));
+});
+
 export default function Gallery({ photos }: GalleryProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   // `filters` drives the pills and URL at once; `shown` filters the grid, after leaving photos fade.
   const [filters, setFilters] = useState<Filters>(NONE);
   const [shown, setShown] = useState<Filters>(NONE);
-  // Each rendered photo's <figure>, keyed by layout and src (both layouts are in the page).
-  const [figures] = useState(() => new Map<string, { el: HTMLElement; photo: Photo }>());
+  const [figures] = useState((): Figures => new Map());
   const before = useRef<Map<string, DOMRect> | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -216,10 +287,6 @@ export default function Gallery({ photos }: GalleryProps) {
   );
 
   const visible = useMemo(() => photos.filter(photo => matches(photo, shown)), [photos, shown]);
-  const layouts = useMemo(
-    () => LAYOUTS.map(layout => ({ ...layout, cols: distribute(visible, layout.columns) })),
-    [visible],
-  );
 
   useEffect(() => {
     const fromUrl = readUrl(years);
@@ -345,7 +412,7 @@ export default function Gallery({ photos }: GalleryProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown]);
 
-  const countMatching = (next: Filters) => photos.filter(photo => matches(photo, next)).length;
+  const countMatching = useCallback((next: Filters) => photos.filter(photo => matches(photo, next)).length, [photos]);
 
   // The on-screen tile for a photo, if it's in view (tiles scrolled off can't be morphed to).
   const tileFor = (photo: Photo) => {
@@ -498,10 +565,13 @@ export default function Gallery({ photos }: GalleryProps) {
   );
 
   // Back and forward: leaving a photo's entry closes the viewer; returning to one reopens it.
-  const latest = useRef({ openIndex, visible, close });
+  const latest = useRef({ openIndex, visible, open, close, change });
   useEffect(() => {
-    latest.current = { openIndex, visible, close };
+    latest.current = { openIndex, visible, open, close, change };
   });
+  // Stable versions for the memoized grid and filter bar, so they skip the lightbox's re-renders.
+  const openTile = useCallback((index: number, from: HTMLElement) => latest.current.open(index, from), []);
+  const changeFilters = useCallback((next: Filters) => latest.current.change(next), []);
   useEffect(() => {
     const onPop = () => {
       if (goingBack.current) {
@@ -536,67 +606,9 @@ export default function Gallery({ photos }: GalleryProps) {
         }}
       />
 
-      <GalleryFilterBar groups={groups} filters={filters} total={photos.length} countMatching={countMatching} onChange={change} />
+      <GalleryFilterBar groups={groups} filters={filters} total={photos.length} countMatching={countMatching} onChange={changeFilters} />
 
-      {layouts.map(({ columns, className, cols }) => (
-        <div key={columns} className={`gallery-grid ${className} gap-2.5 sm:gap-4 md:gap-5`}>
-          {cols.map((indexes, c) => (
-            <div key={c} className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-4 md:gap-5">
-              {indexes.map(i => {
-                const photo = visible[i];
-                const key = `${columns}|${photo.src}`;
-                return (
-                  <figure
-                    key={photo.src}
-                    ref={el => {
-                      if (!el) return;
-                      figures.set(key, { el, photo });
-                      return () => {
-                        figures.delete(key);
-                      };
-                    }}
-                    // Contact-sheet hover: the photo under the mouse stays as it is while the rest
-                    // soften (dimmer and less saturated), like frames on a sheet around the one
-                    // you're looking at. The rule is `.gallery-grid` in globals.css.
-                    className="transition-[opacity,filter] duration-500"
-                  >
-                    <button
-                      type="button"
-                      data-cursor="focus"
-                      data-ev={photo.ev}
-                      onClick={e => open(i, e.currentTarget)}
-                      onContextMenu={blockSave}
-                      onDragStart={blockSave}
-                      className="group/photo relative block w-full overflow-hidden rounded-lg sm:rounded-xl bg-pill shadow-[var(--card-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)]"
-                      aria-label={`Open photo: ${photo.alt}`}
-                    >
-                      <Image
-                        src={photo.src}
-                        alt={photo.alt}
-                        width={photo.width}
-                        height={photo.height}
-                        sizes={THUMB_SIZES}
-                        variant="thumb"
-                        placeholder="blur"
-                        blurDataURL={photo.blurDataURL}
-                        preload={i === 0}
-                        className="block w-full h-auto transition-transform duration-700 ease-out group-hover/photo:scale-[1.03]"
-                      />
-                      <span
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 transition-opacity duration-500 group-hover/photo:opacity-100"
-                        aria-hidden="true"
-                      />
-                    </button>
-                    {photo.caption && (
-                      <figcaption className="mt-1.5 sm:mt-3 text-center text-xs sm:text-sm text-muted">{photo.caption}</figcaption>
-                    )}
-                  </figure>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      ))}
+      <PhotoGrid photos={visible} figures={figures} onOpen={openTile} />
 
       {openIndex !== null && (
         <Lightbox

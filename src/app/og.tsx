@@ -12,8 +12,6 @@ import sharp from 'sharp';
   largest optical size (72), the shapes the browser picks for big titles, subset to Latin.
 */
 
-export const ogSize = { width: 1200, height: 630 };
-
 const BG = '#191919';
 const COPPER = '#de9673';
 const TEXT = '#ece5de';
@@ -140,7 +138,8 @@ export async function ogImage({ kicker, title, subtitle, tags, photo, image }: O
       </div>
     ),
     {
-      ...ogSize,
+      width: 1200,
+      height: 630,
       fonts: [
         { name: 'Geist', data: light, weight: 300, style: 'normal' },
         { name: 'Geist', data: regular, weight: 400, style: 'normal' },

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Gallery from '../components/Gallery';
 import LightMeter from '../components/LightMeter';
+import { headingGradient } from '../components/styles';
 import { getPhotos, type Photo } from './photos';
 import type { CameraId } from '@/content/gallery-filters';
 
@@ -25,8 +26,6 @@ export const metadata: Metadata = {
   title: 'Gallery',
   description: 'Photography by Spandan Kottakota.',
 };
-
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 
 export default async function GalleryPage() {
   const photos = await getPhotos();

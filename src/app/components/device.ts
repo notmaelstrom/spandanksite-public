@@ -6,6 +6,11 @@ export function isLowEndDevice() {
   return (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
 }
 
+export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Apple devices, whose shortcuts use ⌘ rather than Ctrl.
+export const isApple = () => /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+
 // iPhone and iPad (every iOS browser is WebKit; iPadOS reports itself as a Mac with touch).
 // iOS 26 Safari draws its toolbars over the page and can't show the page under them while a View
 // Transition runs: the bars go solid for the whole animation, then turn see-through again. So on

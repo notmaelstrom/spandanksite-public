@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { shortIngredientName } from '@/content/recipes';
+import { shortIngredientName } from '@/content/recipe-format';
 import { accentButton, focusRing, IngredientChecklist, pillButton, StepPhotos, StepText, useRecipe } from './Recipe';
 import type { Timer, Timers } from './recipeProgress';
-import { lockScroll } from './scrollLock';
+import { trapTab, useDialogFocus } from './overlay';
+import { gradientText } from './styles';
 
 const SWIPE_THRESHOLD = 50;
-const headingGradient = 'bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 
 const secondsLeft = (timer: Timer, now: number) => (timer.endsAt === null ? timer.left : Math.max(0, (timer.endsAt - now) / 1000));
 
@@ -153,17 +153,7 @@ export default function CookingMode() {
   }, [timers, steps]);
 
   // Lock page scroll, move focus into the dialog, and hand it back to "Start cooking" on close.
-  useEffect(() => {
-    if (!open) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const unlock = lockScroll();
-    nextRef.current?.focus();
-
-    return () => {
-      unlock();
-      previouslyFocused?.focus({ preventScroll: true });
-    };
-  }, [open]);
+  useDialogFocus(nextRef, open);
 
   // Keep the screen on. The lock is dropped whenever the tab is hidden, so ask again when it's back.
   useEffect(() => {
@@ -223,18 +213,7 @@ export default function CookingMode() {
         e.preventDefault();
         go(screen - 1);
       } else if (e.key === 'Tab' && dialogRef.current) {
-        // Keep Tab cycling through the dialog's controls.
-        const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input'));
-        const first = controls[0];
-        const last = controls[controls.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey && (active === first || !dialogRef.current.contains(active))) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && (active === last || !dialogRef.current.contains(active))) {
-          e.preventDefault();
-          first.focus();
-        }
+        trapTab(e, dialogRef.current);
       }
     };
 
@@ -326,7 +305,7 @@ export default function CookingMode() {
       <div ref={bodyRef} className="flex-1 overflow-y-auto px-6 py-8 md:py-12">
         <div className="mx-auto max-w-3xl">
           <p className="mb-2 text-muted">{step ? `Step ${screen}` : 'Before you start'}</p>
-          <h2 id="cooking-title" className={`mb-6 inline-block text-4xl font-serif font-normal md:text-5xl ${headingGradient}`}>
+          <h2 id="cooking-title" className={`mb-6 text-4xl font-serif font-normal md:text-5xl ${gradientText}`}>
             {step ? step.title : 'Gather your ingredients'}
           </h2>
 

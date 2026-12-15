@@ -2,11 +2,14 @@ import nodePath from 'node:path';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import sharp from 'sharp';
-import { SKILLS, techSkill } from '@/content/skills';
+import { SKILLS } from '@/content/skills';
+import { techSkill } from '@/content/tech-skills';
+import { blurPlaceholder } from '../blurPlaceholder';
 import BackLink from './BackLink';
 import DemoVideo from './DemoVideo';
 import DetailGallery, { type DetailPhoto } from './DetailGallery';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
+import { gradientText, headingGradient } from './styles';
 import { EXPERIENCE, PROJECTS } from './WorkCards';
 
 type Item = string | { title: string; text: string };
@@ -61,24 +64,27 @@ type DetailPageProps = {
 
 // Smaller on phones (like the skill pills) so a long Technologies list doesn't take a screen.
 const pill = 'px-3 py-1.5 text-sm sm:px-4 sm:py-2 sm:text-base rounded-full bg-pill text-pill-text transition-colors';
-const gradientText = 'inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
-const headingGradient = `hover-underline ${gradientText}`;
 const highlightPanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-3.5 sm:p-4 md:p-5';
+
+const asArray = <T,>(value: T | T[] | undefined): T[] => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
+
+const SectionHeading = ({ children }: { children: ReactNode }) => (
+  <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{children}</h2>
+);
 
 export default async function DetailPage({ path, title, summary, links, highlights, sections, diagram, technologies, back, gallery, slides, video }: DetailPageProps) {
   const galleries: { heading: string; photos: DetailPhoto[] }[] = await Promise.all(
-    (Array.isArray(gallery) ? gallery : gallery ? [gallery] : []).map(async ({ heading, items }) => ({
+    asArray(gallery).map(async ({ heading, items }) => ({
       heading,
       photos: await Promise.all(
         items.map(async item => {
           const image = sharp(nodePath.join(process.cwd(), 'public', item.src.replace(/^\/+/, '')));
           const { width = 1500, height = 2000 } = (await image.metadata()).autoOrient;
-          const blur = await image.clone().rotate().resize(16, 16, { fit: 'inside' }).webp({ quality: 40 }).toBuffer();
           return {
             src: item.src,
             width,
             height,
-            blurDataURL: `data:image/webp;base64,${blur.toString('base64')}`,
+            blurDataURL: await blurPlaceholder(image),
             alt: item.alt,
             caption: item.caption,
             wide: item.wide,
@@ -151,7 +157,7 @@ export default async function DetailPage({ path, title, summary, links, highligh
               const isUpcoming = section.variant === 'upcoming';
               return (
                 <div key={section.heading}>
-                  <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{section.heading}</h2>
+                  <SectionHeading>{section.heading}</SectionHeading>
                   <ol
                     className={`relative border-l border-pill ml-1.5 pl-6 sm:pl-8 space-y-8 ${
                       isUpcoming ? 'border-dashed' : ''
@@ -186,7 +192,7 @@ export default async function DetailPage({ path, title, summary, links, highligh
 
             {diagram && (
               <div>
-                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{diagram.heading}</h2>
+                <SectionHeading>{diagram.heading}</SectionHeading>
                 <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-4 sm:p-6">
                   {diagram.content}
                   {diagram.caption && (
@@ -198,26 +204,26 @@ export default async function DetailPage({ path, title, summary, links, highligh
 
             {galleries.map(({ heading, photos }) => (
               <div key={heading}>
-                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{heading}</h2>
+                <SectionHeading>{heading}</SectionHeading>
                 <DetailGallery photos={photos} />
               </div>
             ))}
 
             {video && (
               <div>
-                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{video.heading}</h2>
+                <SectionHeading>{video.heading}</SectionHeading>
                 <DemoVideo src={video.src} title={video.title} poster={video.poster} />
               </div>
             )}
 
-            {(Array.isArray(slides) ? slides : slides ? [slides] : []).map(deckSection => (
+            {asArray(slides).map(deckSection => (
               <div key={deckSection.heading}>
-                <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>{deckSection.heading}</h2>
+                <SectionHeading>{deckSection.heading}</SectionHeading>
                 <SlideDeck deck={deckSection.deck} title={deckSection.title} />
               </div>
             ))}
 
-            <h2 className={`text-3xl font-serif font-normal mt-10 sm:mt-12 mb-5 sm:mb-6 ${headingGradient}`}>Technologies Used</h2>
+            <SectionHeading>Technologies Used</SectionHeading>
             {technologies.some(tech => techSkill(path, tech)) && (
               <p className="-mt-3 mb-6 text-sm text-muted">Select one to see related experience and projects.</p>
             )}

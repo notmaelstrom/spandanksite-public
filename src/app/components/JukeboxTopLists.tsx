@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { headingGradient } from './styles';
 import type { TimeRange, TopListsByRange } from '../jukebox/spotify';
 
 type RangeOption = {
@@ -19,40 +20,38 @@ const RANGES: RangeOption[] = [
   { id: 'long_term', param: '1y', label: 'Past year', note: 'Listening history from roughly the past year.' },
 ];
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 const unavailable = <p className="text-muted">Couldn&apos;t load this from Spotify right now.</p>;
 
-function RangeTabs({
-  range,
-  onChoose,
-  label,
-}: {
-  range: TimeRange;
-  onChoose: (option: RangeOption) => void;
-  label: string;
-}) {
+// A list's title, its time-range tabs and the note on what the range covers.
+function ListHeader({ title, range, onChoose, label }: { title: string; range: RangeOption; onChoose: (option: RangeOption) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap justify-center gap-2">
-      {RANGES.map(option => {
-        const active = option.id === range;
-        return (
-          <button
-            key={option.id}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => onChoose(option)}
-            className={`px-3.5 py-1.5 rounded-full text-sm transition-colors ${
-              active
-                ? 'bg-accent text-[var(--bg)]'
-                : 'bg-pill text-pill-text hover:bg-pill-hover'
-            }`}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div className="flex flex-col items-center sm:flex-row sm:items-baseline sm:justify-between gap-4 mb-3">
+        <h2 className={`text-3xl font-serif font-normal ${headingGradient}`}>{title}</h2>
+        <div role="tablist" aria-label={label} className="flex flex-wrap justify-center gap-2">
+          {RANGES.map(option => {
+            const active = option.id === range.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onChoose(option)}
+                className={`px-3.5 py-1.5 rounded-full text-sm transition-colors ${
+                  active
+                    ? 'bg-accent text-[var(--bg)]'
+                    : 'bg-pill text-pill-text hover:bg-pill-hover'
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p className="text-sm text-muted mb-8 text-center sm:text-left">{range.note}</p>
+    </>
   );
 }
 
@@ -84,11 +83,7 @@ export default function JukeboxTopLists({ data }: { data: TopListsByRange }) {
   return (
     <>
       <section className="mb-20">
-        <div className="flex flex-col items-center sm:flex-row sm:items-baseline sm:justify-between gap-4 mb-3">
-          <h2 className={`text-3xl font-serif font-normal ${headingGradient}`}>My Top Tracks</h2>
-          <RangeTabs range={range} onChoose={choose} label="Top tracks time range" />
-        </div>
-        <p className="text-sm text-muted mb-8 text-center sm:text-left">{current.note}</p>
+        <ListHeader title="My Top Tracks" range={current} onChoose={choose} label="Top tracks time range" />
 
         {tracks?.length ? (
           // `group/track` rather than `group`: plain `.group` gets the frosted card styling in globals.css.
@@ -122,11 +117,7 @@ export default function JukeboxTopLists({ data }: { data: TopListsByRange }) {
       </section>
 
       <section>
-        <div className="flex flex-col items-center sm:flex-row sm:items-baseline sm:justify-between gap-4 mb-3">
-          <h2 className={`text-3xl font-serif font-normal ${headingGradient}`}>My Top Artists</h2>
-          <RangeTabs range={range} onChoose={choose} label="Top artists time range" />
-        </div>
-        <p className="text-sm text-muted mb-8 text-center sm:text-left">{current.note}</p>
+        <ListHeader title="My Top Artists" range={current} onChoose={choose} label="Top artists time range" />
         {artists?.length ? (
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-8">
             {artists.map(artist => (

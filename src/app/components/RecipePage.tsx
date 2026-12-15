@@ -2,11 +2,13 @@ import Image from './SizedImage';
 import Link from 'next/link';
 import path from 'node:path';
 import sharp from 'sharp';
-import { recipeImage, SITE_URL, type Recipe } from '@/content/recipes';
+import { recipeImage, type Recipe } from '@/content/recipe-format';
+import { SITE_URL } from '@/content/site';
 import { nutritionFacts, nutritionSchema, type NutritionData } from '@/content/nutrition';
 import CookingMode from './CookingMode';
 import NutritionFacts from './NutritionFacts';
 import { Ingredients, Method, RecipeProvider, StartCooking, type BatchNotes } from './Recipe';
+import { headingGradient } from './styles';
 
 type RecipePageProps = {
   slug: string; // Folder name under /recipes and public/recipes.
@@ -20,7 +22,6 @@ type RecipePageProps = {
   nutrition?: { data: NutritionData; servingSize: string };
 };
 
-const headingGradient = 'hover-underline inline-block bg-gradient-to-r from-primary to-heading-end bg-clip-text text-transparent';
 // The home page cards' frosted look, without their hover lift: these panels aren't links. Less
 // padding on phones so ingredient names and notes get the width.
 export const recipePanel = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4 sm:p-6 shadow-[var(--card-shadow)]';

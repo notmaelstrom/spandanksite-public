@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/content/recipes';
+import { SITE_URL } from '@/content/site';
 
 // /robots.txt: everything may be crawled; points search engines to the sitemap.
 export default function robots(): MetadataRoute.Robots {
