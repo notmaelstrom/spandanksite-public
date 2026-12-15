@@ -56,6 +56,13 @@ export default function RetroMP3() {
         caption: 'ESP32 audio player hardware architecture spanning SPI storage, I2C OLED menu, Bluetooth TX, and wired VS1053B/I2S playback.',
         content: <RetroMp3Diagram />,
       }}
+      video={{
+        heading: 'Breadboard Demo',
+        title: 'RetroMP3 breadboard prototype demo video',
+        src: '/projects/retromp3/demo.mp4',
+        poster: '/projects/retromp3/demo-poster.jpg',
+        caption: 'The breadboard prototype, filmed before any PCB design: browsing songs on the OLED menu and playing them over Bluetooth.',
+      }}
       technologies={['Embedded Systems', 'Firmware Development', 'ESP32', 'Arduino C', 'C++', 'ESP-IDF', 'Bluetooth', 'I2S', 'SPI', 'PCB Design', 'KiCad']}
       back={{ href: '/work#projects', label: 'Back to projects' }}
     />

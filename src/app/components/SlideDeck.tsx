@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fullscreenIcon, useFullscreen } from './useFullscreen';
+import { usePageZoom } from './usePageZoom';
 
 // Matches the files written by scripts/fetch-slides.mjs (src/content/slides/<name>.json).
 // Media positions and sizes are percentages of the slide. `kind` is 'loop' (a GIF, as a silent
@@ -35,8 +36,10 @@ type SlideDeckProps = {
 
 const SWIPE_THRESHOLD = 50;
 const BAR_HEIGHT = '3rem';
-const ZOOM_STEPS = [1, 1.6, 2.2] as const;
 const buttonClass = 'p-1.5 sm:p-2 rounded-full text-pill-text hover:bg-pill-hover disabled:opacity-40 disabled:hover:bg-transparent transition-colors';
+
+// The narrowest phones have no room for these; there it's pinching and the % button.
+const zoomStepClass = `${buttonClass} max-[389px]:hidden`;
 
 // Keeps clicks, swipes and key presses on a playable video from also changing the slide.
 const keepInside = {
@@ -147,11 +150,14 @@ const Icon = ({ d }: { d: string }) => (
 export default function SlideDeck({ deck, title }: SlideDeckProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState(0);
-  const [zoomIndex, setZoomIndex] = useState(0);
   const { isFullscreen, overlay, toggle: toggleFullscreen, closeOverlay } = useFullscreen(rootRef);
-  const zoom = deck.paper ? ZOOM_STEPS[zoomIndex] : 1;
+  const { zoom, pageWidth, zoomIn, zoomOut, toggleZoom } = usePageZoom(viewportRef, pageRef, {
+    isFullscreen,
+    onPinch: () => { swipeStart.current = null; }, // a pinch isn't a swipe to the next page
+  });
 
   const count = deck.slides.length;
   const slide = deck.slides[index];
@@ -198,10 +204,6 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
     if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? index + 1 : index - 1);
   };
 
-  const stepZoom = (delta: number) => {
-    setZoomIndex(i => Math.min(Math.max(i + delta, 0), ZOOM_STEPS.length - 1));
-  };
-
   const [aspectW, aspectH] = deck.aspect ?? [16, 9];
   const sourceLabel = deck.sourceLabel ?? 'Open in Google Slides';
   const neighbors = [deck.slides[index + 1], deck.slides[index - 1]].filter(Boolean);
@@ -224,25 +226,24 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
     >
       <div
         ref={viewportRef}
-        style={!isFullscreen && deck.paper ? { aspectRatio: `${aspectW} / ${aspectH}` } : undefined}
-        className={`min-h-0 ${
+        style={!isFullscreen ? { aspectRatio: `${aspectW} / ${aspectH}` } : undefined}
+        className={`zoom-region min-h-0 touch-pan-x touch-pan-y ${
           isFullscreen
             ? zoom > 1
-              ? 'flex-1 overflow-auto overscroll-contain'
-              : 'flex flex-1 items-center justify-center'
-            : deck.paper
-              ? zoom > 1
-                ? 'w-full overflow-auto overscroll-contain'
-                : 'w-full overflow-hidden'
-              : 'flex'
+              ? 'flex flex-1 overflow-auto overscroll-contain'
+              : 'flex flex-1 items-center justify-center overflow-hidden'
+            : zoom > 1
+              ? 'w-full overflow-auto overscroll-contain'
+              : 'w-full overflow-hidden'
         }`}
       >
         <div
-          className={`relative ${zoom > 1 ? 'touch-auto' : 'w-full touch-pan-y'} ${deck.paper ? 'bg-white slide-paper' : 'slide-surface'}`}
-          // In fullscreen (at 1x), fit the whole slide above the bar; when zoomed on a paper doc,
-          // scale the vector SVG width so native 2D scroll/pan stays razor sharp.
+          ref={pageRef}
+          className={`relative ${zoom === 1 ? 'w-full touch-pan-y' : isFullscreen ? 'm-auto shrink-0' : 'mx-auto'} ${deck.paper ? 'bg-white slide-paper' : 'slide-surface'}`}
+          // In fullscreen (at 1x), fit the whole slide above the bar; when zoomed,
+          // scale the vector SVG's width so native 2D scroll/pan stays razor sharp.
           style={{
-            width: zoom > 1 ? `${zoom * 100}%` : undefined,
+            width: zoom > 1 ? pageWidth : undefined,
             aspectRatio: `${aspectW} / ${aspectH}`,
             maxWidth: isFullscreen && zoom === 1 ? `calc((100dvh - ${BAR_HEIGHT}) * ${aspectW} / ${aspectH})` : undefined,
           }}
@@ -283,46 +284,44 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
               <option key={i} value={i}>{i + 1}</option>
             ))}
           </select>
-          <span aria-hidden="true">/ {count}</span>
+          <span className="whitespace-nowrap" aria-hidden="true">/ {count}</span>
         </label>
         <button type="button" onClick={() => show(index + 1)} disabled={index === count - 1} className={buttonClass} aria-label="Next slide">
           <Icon d="M7.5 4l6 6-6 6" />
         </button>
         <span className="sr-only" aria-live="polite">Slide {index + 1} of {count}</span>
 
-        {deck.paper && (
-          <div className="ml-auto flex items-center gap-0.5">
-            <button
-              type="button"
-              onClick={() => stepZoom(-1)}
-              disabled={zoomIndex === 0}
-              className={buttonClass}
-              aria-label="Zoom out"
-              title="Zoom out"
-            >
-              <Icon d="M5 10h10" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoomIndex(i => (i === 0 ? 1 : 0))}
-              className="px-1.5 py-1 rounded-full font-mono text-xs tabular-nums text-pill-text hover:bg-pill-hover transition-colors"
-              aria-label={zoom === 1 ? 'Zoom in to 160%' : 'Reset zoom to 100%'}
-              title={zoom === 1 ? 'Zoom in' : 'Reset zoom'}
-            >
-              {Math.round(zoom * 100)}%
-            </button>
-            <button
-              type="button"
-              onClick={() => stepZoom(1)}
-              disabled={zoomIndex === ZOOM_STEPS.length - 1}
-              className={buttonClass}
-              aria-label="Zoom in"
-              title="Zoom in"
-            >
-              <Icon d="M10 5v10M5 10h10" />
-            </button>
-          </div>
-        )}
+        <div className="ml-auto flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={zoomOut ?? undefined}
+            disabled={!zoomOut}
+            className={zoomStepClass}
+            aria-label="Zoom out"
+            title="Zoom out"
+          >
+            <Icon d="M5 10h10" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleZoom}
+            className="px-0.5 sm:px-1.5 py-1 rounded-full font-mono text-xs tabular-nums text-pill-text hover:bg-pill-hover transition-colors"
+            aria-label={zoom === 1 ? 'Zoom in to 160%' : 'Reset zoom to 100%'}
+            title={zoom === 1 ? 'Zoom in' : 'Reset zoom'}
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            onClick={zoomIn ?? undefined}
+            disabled={!zoomIn}
+            className={zoomStepClass}
+            aria-label="Zoom in"
+            title="Zoom in"
+          >
+            <Icon d="M10 5v10M5 10h10" />
+          </button>
+        </div>
 
         {deck.source && (
           deck.paper ? (
@@ -341,7 +340,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
               href={deck.source}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${buttonClass} ml-auto`}
+              className={buttonClass}
               aria-label={sourceLabel}
               title={sourceLabel}
             >
@@ -352,7 +351,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
         <button
           type="button"
           onClick={toggleFullscreen}
-          className={`${buttonClass} ${deck.source || deck.paper ? '' : 'ml-auto'}`}
+          className={buttonClass}
           aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
           title={isFullscreen ? 'Exit full screen (f)' : 'Full screen (f)'}
         >

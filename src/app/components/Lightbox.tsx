@@ -497,7 +497,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
             type="button"
             data-lightbox-fade
             onClick={() => show(index - 1)}
-            className={`${controlClass} absolute left-2 sm:left-4 top-1/2 -translate-y-1/2`}
+            className={`${controlClass} lightbox-arrow absolute left-2 sm:left-4 top-1/2 -translate-y-1/2`}
             aria-label="Previous photo"
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -508,7 +508,7 @@ export default function Lightbox({ photos, index, onIndexChange, onClose, morphN
             type="button"
             data-lightbox-fade
             onClick={() => show(index + 1)}
-            className={`${controlClass} absolute right-2 sm:right-4 top-1/2 -translate-y-1/2`}
+            className={`${controlClass} lightbox-arrow absolute right-2 sm:right-4 top-1/2 -translate-y-1/2`}
             aria-label="Next photo"
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
