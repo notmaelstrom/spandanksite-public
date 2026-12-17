@@ -132,7 +132,7 @@ const personJsonLd = JSON.stringify({
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
+    <main className="relative min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd }} />
       {/* Copper traces behind the hero and About, fading out before Experience; the
           component sets its height. The content wrapper is `relative` so it paints above it. */}
