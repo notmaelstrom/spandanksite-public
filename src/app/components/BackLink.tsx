@@ -94,7 +94,7 @@ export default function BackLink({ fallback, fromWork, fromHome }: BackLinkProps
   }, [pathname, workHref, workLabel, homeHref, homeLabel]);
 
   return (
-    <Link href={target.href} className="text-muted hover:text-accent transition-colors hover-underline">
+    <Link href={target.href} className="tap-area text-muted hover:text-accent transition-colors hover-underline">
       ← {target.label}
     </Link>
   );

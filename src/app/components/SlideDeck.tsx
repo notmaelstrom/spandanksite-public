@@ -37,7 +37,7 @@ type SlideDeckProps = {
 
 const SWIPE_THRESHOLD = 50;
 const BAR_HEIGHT = '3rem';
-const buttonClass = 'p-1.5 sm:p-2 rounded-full text-pill-text hover:bg-pill-hover disabled:opacity-40 disabled:hover:bg-transparent transition-colors';
+const buttonClass = 'tap-area-y p-1.5 sm:p-2 rounded-full text-pill-text hover:bg-pill-hover disabled:opacity-40 disabled:hover:bg-transparent transition-colors';
 
 // The narrowest phones have no room for these; there it's pinching and the % button.
 const zoomStepClass = `${buttonClass} max-[389px]:hidden`;
@@ -286,7 +286,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
           <select
             value={index}
             onChange={e => show(Number(e.target.value))}
-            className="rounded bg-pill hover:bg-pill-hover py-1 pl-1.5 sm:pl-2 transition-colors"
+            className="rounded bg-pill hover:bg-pill-hover py-2.5 sm:py-1 pl-1.5 sm:pl-2 transition-colors"
           >
             {deck.slides.map((_, i) => (
               <option key={i} value={i}>{i + 1}</option>
@@ -313,7 +313,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
           <button
             type="button"
             onClick={toggleZoom}
-            className="px-0.5 sm:px-1.5 py-1 rounded-full font-mono text-xs tabular-nums text-pill-text hover:bg-pill-hover transition-colors"
+            className="tap-area-y px-0.5 sm:px-1.5 py-1 rounded-full font-mono text-xs tabular-nums text-pill-text hover:bg-pill-hover transition-colors"
             aria-label={zoom === 1 ? 'Zoom in to 160%' : 'Reset zoom to 100%'}
             title={zoom === 1 ? 'Zoom in' : 'Reset zoom'}
           >
@@ -337,7 +337,7 @@ export default function SlideDeck({ deck, title }: SlideDeckProps) {
               href={deck.source}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-xs sm:text-sm text-pill-text hover:bg-pill-hover transition-colors ml-1"
+              className="tap-area-y inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-xs sm:text-sm text-pill-text hover:bg-pill-hover transition-colors ml-1"
               aria-label={sourceLabel}
               title={sourceLabel}
             >

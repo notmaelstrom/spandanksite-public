@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Header from "./components/Header";
 import CommandPalette from "./components/CommandPalette";
@@ -16,11 +17,28 @@ const geistSans = Geist({
 });
 
 // Page and section titles use Newsreader (`font-serif`); body text stays Geist. Newsreader's
-// optical-size axis gives large titles finer, higher-contrast shapes automatically.
-const newsreader = Newsreader({
+// optical-size axis gives large titles finer, higher-contrast shapes automatically. Self-hosted
+// rather than from Google Fonts: Google only serves it with the whole 200-800 weight range, a
+// 129 KB file loaded on every page, though titles only use 400. These are Google's Latin file
+// pinned to one weight each with fontTools, keeping the optical-size axis (56 KB):
+//   instancer.instantiateVariableFont(font, {"wght": 400}), saved as woff2.
+const newsreader = localFont({
+  src: "./fonts/Newsreader-opsz-400.woff2",
+  weight: "400",
   variable: "--font-newsreader",
-  subsets: ["latin"],
-  axes: ["opsz"],
+  display: "swap",
+  fallback: ["Georgia", "serif"],
+});
+
+// The 600 weight, only for the recipe's Nutrition Facts title (`font-serif-semibold`). Not
+// preloaded, so other pages never download it.
+const newsreaderSemibold = localFont({
+  src: "./fonts/Newsreader-opsz-600.woff2",
+  weight: "600",
+  variable: "--font-newsreader-semibold",
+  display: "swap",
+  preload: false,
+  fallback: ["Georgia", "serif"],
 });
 
 const geistMono = Geist_Mono({
@@ -67,7 +85,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${geistSans.variable} ${newsreader.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${geistSans.variable} ${newsreader.variable} ${newsreaderSemibold.variable} ${geistMono.variable} font-sans antialiased`}
       >
         {/* First in the tab order and hidden until focused, so keyboard users can pass the header. */}
         <a

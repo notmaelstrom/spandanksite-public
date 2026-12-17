@@ -71,15 +71,15 @@ function Block({
 }
 
 // Small pill tag placed over or beside a wire so labels never collide with strokes.
-function WireTag({ x, y, text, accent = false }: { x: number; y: number; text: string; accent?: boolean }) {
-  const w = Math.max(26, text.length * 6.4 + 10);
+function WireTag({ x, y, text, accent = false, size = 9.5 }: { x: number; y: number; text: string; accent?: boolean; size?: number }) {
+  const w = Math.max(26, text.length * size * 0.674 + 10);
   return (
     <g>
       <rect
         x={x - w / 2}
-        y={y - 8.5}
+        y={y - size * 0.9}
         width={w}
-        height={17}
+        height={size * 1.8}
         rx={4}
         fill="var(--card-bg)"
         stroke="var(--card-border)"
@@ -87,11 +87,11 @@ function WireTag({ x, y, text, accent = false }: { x: number; y: number; text: s
       />
       <text
         x={x}
-        y={y + 3.5}
+        y={y + size * 0.37}
         textAnchor="middle"
         fill={accent ? 'var(--accent)' : 'var(--text-muted)'}
         fontFamily={MONO}
-        fontSize={9.5}
+        fontSize={size}
       >
         {text}
       </text>
@@ -156,7 +156,7 @@ export function RiscVDiagram() {
         </defs>
 
         <rect x={8} y={8} width={324} height={432} rx={12} fill="none" stroke="var(--card-border-hover)" strokeWidth={1.25} strokeDasharray="6 5" />
-        <text x={170} y={28} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={9.5} letterSpacing="0.06em">
+        <text x={170} y={28} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={10.5} letterSpacing="0.06em">
           SPARTAN-7 FPGA · PLANNED ARCHITECTURE
         </text>
 
@@ -179,15 +179,15 @@ export function RiscVDiagram() {
         <line x1={94} y1={230} x2={94} y2={256} stroke="var(--accent)" strokeWidth={1.5} markerStart="url(#rv-m-arrow)" markerEnd="url(#rv-m-arrow)" />
         <line x1={246} y1={230} x2={246} y2={256} stroke="var(--accent)" strokeWidth={1.5} markerStart="url(#rv-m-arrow)" markerEnd="url(#rv-m-arrow)" />
 
-        <Block x={22} y={258} w={142} h={56} title="Block RAM" sub="Instr / Data" titleSize={12.5} subSize={10} />
-        <Block x={176} y={258} w={142} h={56} title="UART" sub="Serial I/O" titleSize={12.5} subSize={10} />
-        <Block x={22} y={326} w={142} h={56} title="GPIO" sub="Buttons / LEDs" titleSize={12.5} subSize={10} />
-        <Block x={176} y={326} w={142} h={56} title="VGA Engine" sub="640×480 · 80×30" titleSize={12.5} subSize={10} />
+        <Block x={22} y={258} w={142} h={56} title="Block RAM" sub="Instr / Data" titleSize={12.5} subSize={10.5} />
+        <Block x={176} y={258} w={142} h={56} title="UART" sub="Serial I/O" titleSize={12.5} subSize={10.5} />
+        <Block x={22} y={326} w={142} h={56} title="GPIO" sub="Buttons / LEDs" titleSize={12.5} subSize={10.5} />
+        <Block x={176} y={326} w={142} h={56} title="VGA Engine" sub="640×480 · 80×30" titleSize={12.5} subSize={10.5} />
 
-        <text x={170} y={406} textAnchor="middle" fill="var(--text-muted)" fontFamily={MONO} fontSize={9.5}>
+        <text x={170} y={406} textAnchor="middle" fill="var(--text-muted)" fontFamily={MONO} fontSize={10.5}>
           UVM + SVA Verification
         </text>
-        <text x={170} y={423} textAnchor="middle" fill="var(--text-muted)" fontFamily={MONO} fontSize={9.5}>
+        <text x={170} y={423} textAnchor="middle" fill="var(--text-muted)" fontFamily={MONO} fontSize={10.5}>
           Bare-Metal C (RISC-V GCC) · Pmod VGA
         </text>
       </svg>
@@ -291,10 +291,10 @@ export function MagNavDiagram() {
         {/* Operator UI */}
         <Block x={22} y={10} w={296} h={52} title="Web Mission UI & Foxglove" sub="Waypoints · Telemetry · E-Stop" titleSize={13} subSize={9.8} />
         <line x1={170} y1={62} x2={170} y2={92} stroke="var(--accent)" strokeWidth={1.5} markerStart="url(#mn-m-arrow)" markerEnd="url(#mn-m-arrow)" />
-        <WireTag x={232} y={77} text="Wi-Fi / MCAP" />
+        <WireTag x={232} y={77} text="Wi-Fi / MCAP" size={10.5} />
 
         {/* Sensor Stack 2x2 */}
-        <text x={170} y={106} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={9.5} letterSpacing="0.08em">
+        <text x={170} y={106} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={10.5} letterSpacing="0.08em">
           SENSOR STACK
         </text>
         <Block x={18} y={116} w={146} h={52} title="Hesai 3D LiDAR" sub="128-ch · 24 V" titleSize={12.5} subSize={9.5} />
@@ -306,13 +306,13 @@ export function MagNavDiagram() {
         <line x1={249} y1={230} x2={249} y2={260} stroke="var(--accent)" strokeWidth={1.5} markerEnd="url(#mn-m-arrow)" />
 
         {/* Compute */}
-        <Block x={22} y={262} w={296} h={64} title="Jetson Orin NX" sub="ROS 2 · Python Nav · Bring-Up" titleSize={13.5} subSize={10} accent />
+        <Block x={22} y={262} w={296} h={64} title="Jetson Orin NX" sub="ROS 2 · Python Nav · Bring-Up" titleSize={13.5} subSize={10.5} accent />
 
         <line x1={170} y1={326} x2={170} y2={356} stroke="var(--accent)" strokeWidth={1.5} markerEnd="url(#mn-m-arrow)" />
-        <WireTag x={205} y={341} text="cmd" />
+        <WireTag x={205} y={341} text="cmd" size={10.5} />
 
         {/* Drivetrain */}
-        <text x={170} y={370} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={9.5} letterSpacing="0.08em">
+        <text x={170} y={370} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={10.5} letterSpacing="0.08em">
           DRIVETRAIN
         </text>
         <Block x={18} y={380} w={142} h={52} title="ESP32 Wi-Fi RC" sub="Xbox Override" titleSize={12} subSize={9.5} />
@@ -320,11 +320,11 @@ export function MagNavDiagram() {
         <line x1={160} y1={406} x2={178} y2={406} stroke="var(--text-muted)" strokeWidth={1.4} markerEnd="url(#mn-m-arrow-muted)" />
 
         <line x1={251} y1={432} x2={251} y2={458} stroke="var(--accent)" strokeWidth={1.5} markerEnd="url(#mn-m-arrow)" />
-        <WireTag x={286} y={445} text="11.1 V" accent />
+        <WireTag x={286} y={445} text="11.1 V" accent size={10.5} />
         <Block x={22} y={460} w={296} h={48} title="goBILDA Skid-Steer" sub="Chain-Drive Chassis" titleSize={12.5} subSize={9.8} />
 
         {/* Power row */}
-        <text x={170} y={530} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={9.5} letterSpacing="0.08em">
+        <text x={170} y={530} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={10.5} letterSpacing="0.08em">
           DUAL POWER
         </text>
         <Block x={18} y={540} w={148} h={56} title="Custom 24 V" sub="Jetson · LiDAR · INS" titleSize={12} subSize={8.8} dashed />
@@ -406,7 +406,7 @@ export function RetroMp3Diagram() {
         </defs>
 
         <rect x={8} y={8} width={324} height={452} rx={12} fill="none" stroke="var(--card-border-hover)" strokeWidth={1.25} strokeDasharray="6 5" />
-        <text x={170} y={28} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={9.5} letterSpacing="0.06em">
+        <text x={170} y={28} textAnchor="middle" fill="var(--accent)" fontFamily={MONO} fontSize={10.5} letterSpacing="0.06em">
           KICAD BREAKOUT PCB · HARDWARE
         </text>
 
@@ -418,18 +418,18 @@ export function RetroMp3Diagram() {
         <line x1={248} y1={94} x2={248} y2={124} stroke="var(--text-muted)" strokeWidth={1.4} markerEnd="url(#mp3-m-arrow-muted)" />
 
         {/* Center MCU */}
-        <Block x={22} y={126} w={296} h={62} title="ESP32 MCU" sub="Arduino C → ESP-IDF" titleSize={13.5} subSize={10} accent />
+        <Block x={22} y={126} w={296} h={62} title="ESP32 MCU" sub="Arduino C → ESP-IDF" titleSize={13.5} subSize={10.5} accent />
 
         {/* Three clean non-crossing branches down from ESP32 */}
         <line x1={82} y1={188} x2={82} y2={220} stroke="var(--accent)" strokeWidth={1.5} markerEnd="url(#mp3-m-arrow)" />
-        <WireTag x={52} y={204} text="I2C" accent />
+        <WireTag x={52} y={204} text="I2C" accent size={10.5} />
 
         <line x1={258} y1={188} x2={258} y2={220} stroke="var(--accent)" strokeWidth={1.5} markerEnd="url(#mp3-m-arrow)" />
-        <WireTag x={286} y={204} text="BT" accent />
+        <WireTag x={286} y={204} text="BT" accent size={10.5} />
 
         {/* Center SPI line straight down between OLED and BT to VS1053B */}
         <line x1={170} y1={188} x2={170} y2={302} stroke="var(--accent)" strokeWidth={1.5} markerEnd="url(#mp3-m-arrow)" />
-        <WireTag x={170} y={204} text="SPI" accent />
+        <WireTag x={170} y={204} text="SPI" accent size={10.5} />
 
         <Block x={20} y={222} w={132} h={56} title="SSD1306 OLED" sub="Menu · 128×64" titleSize={12} subSize={9.2} />
         <Block x={188} y={222} w={132} h={56} title="Bluetooth TX" sub="Wireless Audio" titleSize={12} subSize={9.2} />
@@ -437,7 +437,7 @@ export function RetroMp3Diagram() {
         <Block x={52} y={304} w={236} h={54} title="VS1053B Decoder" sub="Hardware MP3 Codec" titleSize={12.5} subSize={9.5} />
 
         <line x1={170} y1={358} x2={170} y2={390} stroke="var(--text-muted)" strokeWidth={1.4} markerEnd="url(#mp3-m-arrow-muted)" />
-        <WireTag x={204} y={374} text="I2S" />
+        <WireTag x={204} y={374} text="I2S" size={10.5} />
 
         <Block x={52} y={392} w={236} h={52} title="I2S DAC / Amp" sub="Wired Audio Output" titleSize={12.5} subSize={9.5} />
       </svg>

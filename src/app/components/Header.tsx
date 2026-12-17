@@ -93,8 +93,9 @@ export default function Header() {
     // While the phone menu is open the header turns solid: it's see-through (and fully clear in
     // dark mode), so a bright photo or card behind it washed out the menu links.
     <header className={`fixed top-0 left-0 right-[var(--scroll-lock-gap,0px)] z-50 border-b border-[var(--header-border)] ${menuOpen ? 'bg-[var(--bg)] shadow-[var(--card-shadow)]' : 'backdrop-blur-md bg-[var(--header-bg)]'}`}>
-      <div className="max-w-4xl mx-auto px-8 py-4 flex items-center justify-between">
-        <Link href="/" className="text-2xl font-serif font-normal hover:text-accent transition-colors">SK</Link>
+      {/* Thinner on a phone held sideways, where py-4 made the header 22% of the screen. */}
+      <div className="max-w-4xl mx-auto px-8 py-4 [@media(max-height:500px)]:py-1.5 flex items-center justify-between">
+        <Link href="/" className="tap-area text-2xl font-serif font-normal hover:text-accent transition-colors">SK</Link>
 
         <nav className="hidden md:flex space-x-4 lg:space-x-7" aria-label="Main">
           {navItems.map(item => (

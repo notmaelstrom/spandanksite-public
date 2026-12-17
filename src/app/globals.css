@@ -352,6 +352,28 @@ body {
   }
 }
 
+/* Bigger tap areas without changing the look: an invisible ::before at least 44px each way
+   (Apple's minimum touch target), centered on the element. `tap-area-y` only grows the height,
+   for buttons packed side by side in the slide, video and resume bars (3rem tall), where growing
+   the width would overlap the neighbors. `.hover-underline` uses ::after, so the two combine. */
+.tap-area,
+.tap-area-y {
+  position: relative;
+}
+.tap-area::before,
+.tap-area-y::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.tap-area-y::before {
+  width: 100%;
+}
+
 .hover-underline {
   position: relative;
 }

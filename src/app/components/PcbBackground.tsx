@@ -388,7 +388,10 @@ export default function PcbBackground({ className = '' }: { className?: string }
     const reduceMotion = reducedMotion();
     // Only a mouse gets the light; touch screens skip that work.
     const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    // Low-end devices: 1x pixels and fewer pulses at once, same look.
+    // Low-end devices: fewer pulses at once and 30 fps, same look. They still draw at the screen's
+    // full pixel density: they used to draw at 1x, which looked blurry on a 2x or 3x phone screen.
+    // The traces are drawn once, and the moving layer only clears what it drew, so sharp pixels
+    // cost little. (iPhones and iPads never count as low-end; see isLowEndDevice.)
     const lite = isLowEndDevice();
     const maxPulses = lite ? 24 : 48;
     const maxWave = lite ? 60 : 400;
@@ -483,7 +486,8 @@ export default function PcbBackground({ className = '' }: { className?: string }
       width = r.width;
       height = r.height;
       if (!width || !height) return;
-      dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      // Up to 3x (iPhones), kept under iOS Safari's 16.7-megapixel limit per canvas.
+      dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(16e6 / (width * height)));
       grid = gridFor(width);
       ({ traces, ends, labels } = generate(width, height, keepouts, grid));
       pulses = [];

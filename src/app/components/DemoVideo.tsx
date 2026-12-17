@@ -13,7 +13,7 @@ type DemoVideoProps = {
 };
 
 const BAR_HEIGHT = '3rem';
-const buttonClass = 'p-2 rounded-full text-pill-text hover:bg-pill-hover transition-colors';
+const buttonClass = 'tap-area-y p-2 rounded-full text-pill-text hover:bg-pill-hover transition-colors';
 
 const Icon = ({ d, fill = 'none' }: { d: string; fill?: string }) => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill={fill} stroke={fill === 'none' ? 'currentColor' : 'none'} strokeWidth="1.5" aria-hidden="true">

@@ -23,7 +23,7 @@ export default function NutritionFacts({ facts, servingSize }: { facts: Facts; s
   return (
     <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
       <section aria-label="Nutrition Facts label" className="w-full max-w-xs shrink-0 border border-primary p-2 text-primary">
-        <p className="font-serif text-4xl leading-none font-semibold tracking-tight">Nutrition Facts</p>
+        <p className="font-serif-semibold text-4xl leading-none font-semibold tracking-tight">Nutrition Facts</p>
         <div className="mt-1 border-b border-primary pb-1 text-sm">{servings} servings per recipe</div>
         <div className="flex justify-between gap-3 border-b-[10px] border-primary py-1 font-semibold">
           <span className="whitespace-nowrap">Serving size</span>
