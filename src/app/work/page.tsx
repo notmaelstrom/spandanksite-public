@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 // links here (/work for Experience, /work#projects); filtered links are /work?skill=<id>#skills.
 export default function WorkPage() {
   return (
-    <main className="relative min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
+    <main className="relative min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       {/* The copper board behind the title and Skills, as on the home page: the skill pills send
           pulses along it. The content wrapper is `relative` so it paints above it. */}
       <PcbBackground className="absolute inset-x-0 top-0 w-full h-[32rem] [mask-image:linear-gradient(to_bottom,black_calc(100%-220px),transparent)]" />

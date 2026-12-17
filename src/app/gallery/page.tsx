@@ -31,7 +31,7 @@ export default async function GalleryPage() {
   const photos = await getPhotos();
 
   return (
-    <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
+    <main className="min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-6xl mx-auto">
         {/* mb-4: with the caption's line box that leaves 20px down to the film strip, the same as from
             the meter down to the caption, so the three are evenly spaced. */}

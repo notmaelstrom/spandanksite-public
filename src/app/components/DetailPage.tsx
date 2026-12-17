@@ -101,7 +101,7 @@ export default async function DetailPage({ path, title, summary, links, highligh
   const prevEntry = siblingIndex > 0 ? siblings[siblingIndex - 1] : null;
   const nextEntry = siblingIndex >= 0 && siblingIndex < siblings.length - 1 ? siblings[siblingIndex + 1] : null;
   return (
-    <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
+    <main className="min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6 sm:mb-8">
           <BackLink fallback={back} fromWork={fromWork} fromHome={fromHome} />

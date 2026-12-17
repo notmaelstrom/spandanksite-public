@@ -8,6 +8,11 @@ export default {
   },
   theme: {
     extend: {
+      // Page shells fill the screen minus the footer's height (components/Footer.tsx: a 16px
+      // line plus pb-8), so short pages end with the footer on screen instead of scrolling for it.
+      minHeight: {
+        page: 'calc(100vh - 3rem)',
+      },
       // Theme-aware colors; values live in globals.css.
       colors: {
         primary: "var(--text-primary)",

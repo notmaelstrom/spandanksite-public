@@ -38,7 +38,7 @@ export default async function RecipePage({ slug, recipe, schema, facts, batchNot
     .replace(/</g, '\\u003c');
 
   return (
-    <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
+    <main className="min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
       <div className="max-w-6xl mx-auto">

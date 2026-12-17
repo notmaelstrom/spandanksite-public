@@ -17,7 +17,7 @@ export default async function JukeboxPage() {
   const topLists = await getAllTopLists();
 
   return (
-    <main className="min-h-screen p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
+    <main className="min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-6xl mx-auto">
         <header className="text-center mb-12 md:mb-16">
           <h1 className={`text-5xl md:text-7xl font-serif font-normal ${headingGradient}`}>Jukebox</h1>
