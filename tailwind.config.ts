@@ -29,6 +29,7 @@ export default {
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["var(--font-newsreader)", "Georgia", "ui-serif", "serif"],
+        "serif-semibold": ["var(--font-newsreader-semibold)", "Georgia", "ui-serif", "serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
     },

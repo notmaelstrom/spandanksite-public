@@ -193,7 +193,8 @@ export default async function DetailPage({ path, title, summary, links, highligh
             {diagram && (
               <div>
                 <SectionHeading>{diagram.heading}</SectionHeading>
-                <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-4 sm:p-6">
+                {/* Wider on phones (like the resume), so the portrait schematic's labels render larger. */}
+                <div className="-mx-5 sm:mx-0 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] shadow-[var(--card-shadow)] p-3 sm:p-6">
                   {diagram.content}
                   {diagram.caption && (
                     <p className="mt-4 text-xs sm:text-sm text-muted">{diagram.caption}</p>

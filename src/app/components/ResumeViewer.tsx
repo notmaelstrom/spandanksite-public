@@ -36,7 +36,7 @@ const VERSIONS: ResumeVersion[] = [
 ];
 
 const BAR_HEIGHT = '3rem';
-const barBtn = 'p-1.5 sm:p-2 rounded-full text-pill-text hover:bg-pill-hover disabled:opacity-35 disabled:hover:bg-transparent transition-colors';
+const barBtn = 'tap-area-y p-1.5 sm:p-2 rounded-full text-pill-text hover:bg-pill-hover disabled:opacity-35 disabled:hover:bg-transparent transition-colors';
 
 const isVersion = (value: string | null): value is ResumeVersionId =>
   VERSIONS.some(version => version.id === value);
@@ -199,7 +199,7 @@ export default function ResumeViewer() {
             <button
               type="button"
               onClick={toggleZoom}
-              className="px-2 py-1 rounded-full font-mono text-xs tabular-nums text-pill-text hover:bg-pill-hover transition-colors"
+              className="tap-area-y px-2 py-1 rounded-full font-mono text-xs tabular-nums text-pill-text hover:bg-pill-hover transition-colors"
               aria-label={zoom === 1 ? 'Zoom in to 160%' : 'Reset zoom to 100%'}
               title={zoom === 1 ? 'Zoom in' : 'Reset zoom'}
             >
@@ -225,7 +225,7 @@ export default function ResumeViewer() {
               href={current.pdf}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs sm:text-sm text-pill-text hover:bg-pill-hover transition-colors"
+              className="tap-area-y inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs sm:text-sm text-pill-text hover:bg-pill-hover transition-colors"
               aria-label="Open PDF in new tab"
             >
               PDF <span aria-hidden="true">↗</span>

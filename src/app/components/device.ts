@@ -1,7 +1,11 @@
 // Low-end devices (4 or fewer cores, or 4 GB of memory or less) get lighter versions of the
-// heavier effects: the PCB board draws at 1x with fewer pulses, and the gallery's contact-sheet
+// heavier effects: the PCB board runs fewer pulses at 30 fps (still at full pixel density), and the gallery's contact-sheet
 // hover dims without desaturating. Browser-only; call after mount.
+// iPhones and iPads never count: Safari on iOS always reports 4 cores (and no memory), which put
+// every one of them, new Pros included, in the low-end group. iOS 26 runs only on iPhone 11 and
+// iPad 8th gen or newer, all fast enough for the full effects.
 export function isLowEndDevice() {
+  if (isIOS()) return false;
   const nav = navigator as Navigator & { deviceMemory?: number };
   return (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
 }
