@@ -13,7 +13,9 @@ An About section, a few pinned Experience and Projects cards, and contact links,
 Every card on one page, with a Skills filter (RTL design, FPGAs, embedded systems and so on) that narrows both lists and keeps the choice in the link, so a filtered view can be shared. Each card opens its own page with more detail, the technologies used and, for some, the slides or demo video.
 
 - **Experience:** Engineering Team Lead on a General Atomics–sponsored capstone building an autonomous magnetic-mapping rover (ongoing); undergraduate research on a Lorenz Attractor FPGA/VGA design and a 4-bit stochastic multiplier ASIC; Spartan Racing Formula SAE; a programming internship at CallHealth.
-- **Projects:** RetroMP3 (ESP32 MP3 player), a RISC-V SoC on an FPGA (in progress, UVM verification planned), a Room-Aware Music Controller (TinyML on an ESP32-S3), AirAmp (Bluetooth speaker amplifier), a multi-rail buck power supply for Texas Instruments, To-Go Bot (autonomous delivery robot navigation) and News Network (Android news app).
+- **Projects:** RetroMP3 (ESP32 MP3 player), a RISC-V SoC on an FPGA (in progress, UVM verification planned), Webcam Studio (computational photo and video for laptop webcams), Platen (a typewriter-style writing app), a Room-Aware Music Controller (TinyML on an ESP32-S3), a TinyML AirPods case detector, AirAmp (Bluetooth speaker amplifier), a multi-rail buck power supply for Texas Instruments, To-Go Bot (autonomous delivery robot navigation) and News Network (Android news app).
+
+A few projects have write-ups, longer pieces on one problem: why the Tiny Tapeout multiplier failed, making the rover's first magnetic map, and why typing set off the room-aware controller's knock detector.
 
 ### Resume
 Both versions of my resume (digital design & RTL, embedded & hardware) in a viewer with zoom and fullscreen, plus the PDFs to download.
@@ -36,6 +38,9 @@ What I'm listening to, live from Spotify:
 ### Recipes
 Recipes I've made, with a batch-size switch that rescales every amount and a full-screen cooking mode that walks through the steps with built-in timers and keeps the screen awake. Each one has an estimated Nutrition Facts label per serving.
 
+### Platen
+**[spandan.kottakota.com/platen](https://spandan.kottakota.com/platen)** is a typewriter-style writing app I built for drafting with an outline open beside the page: serif type, typewriter scrolling, synthesized key sounds, word budgets per section, Word and Markdown import and export, and optional sync to a folder in your own Google Drive. It runs entirely in the browser with no server, and has its own [About page](https://spandan.kottakota.com/platen/about) and [privacy policy](https://spandan.kottakota.com/platen/privacy). Its source is in [`platen-app/`](platen-app/README.md).
+
 ### Design
 - Light and dark themes. The light theme borrows its cream-and-terracotta palette from the Bearded Theme Coffee Cream VS Code theme. On a first visit the site follows your device's light or dark setting; once you flip the switch yourself (a little schematic switch and LED, with a click), your choice is remembered.
 - Quick search from any page with `Ctrl+K`, `⌘K` or `/`.
@@ -50,7 +55,7 @@ Recipes I've made, with a batch-size switch that rescales every amount and a ful
 
 ## Built with
 
-Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS, deployed on Vercel. Photos are processed with `sharp`, and the Jukebox uses the Spotify Web API.
+Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS, deployed on Vercel. Photos are processed with `sharp`, and the Jukebox uses the Spotify Web API. Platen is a separate Vite + React app, built into `public/platen/` with `npm run platen`.
 
 ## Running locally
 
