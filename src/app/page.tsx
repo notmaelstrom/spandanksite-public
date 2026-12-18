@@ -140,6 +140,8 @@ const notoTelugu = localFont({
   weight: '400',
   display: 'swap',
 });
+// Devanagari is pinned to weight 360 (instanced from the variable font with fontTools before
+// subsetting): its headline bar made the regular weight look bolder than the Telugu and Odia.
 const notoDevanagari = localFont({
   src: './fonts/NotoSansDevanagari-name.woff2',
   weight: '400',
@@ -150,6 +152,9 @@ const notoOriya = localFont({
   weight: '400',
   display: 'swap',
 });
+// Separators between the three. On phones under 430px (beside the photo) the line drops to 16px
+// with tighter separators and no letter spacing, so all three fit in the name's width.
+const sep = 'mx-[0.35em] min-[430px]:mx-2.5 md:mx-3 opacity-50';
 
 export default function Home() {
   return (
@@ -181,15 +186,12 @@ export default function Home() {
               {/* "Spandan" in Telugu, Hindi and Odia, as a subtitle of the name. From 380 to 669px (photo
                   beside the name) it hangs below the name out of the flow, so the name stays centered
                   against the photo exactly as before: the owner wants that phone layout unchanged. */}
-              <p data-pcb-keepout className="mt-1.5 md:mt-2.5 min-[380px]:absolute min-[380px]:left-0.5 min-[380px]:top-full min-[380px]:whitespace-nowrap min-[670px]:static text-lg min-[380px]:text-[length:clamp(1.125rem,calc((100vw_-_239px)/11.5),1.375rem)] min-[670px]:text-xl md:text-2xl leading-snug tracking-wide text-accent">
+              <p data-pcb-keepout className="mt-1.5 md:mt-2.5 min-[380px]:absolute min-[380px]:left-0.5 min-[380px]:top-full min-[380px]:whitespace-nowrap min-[670px]:static text-lg min-[380px]:text-[length:clamp(1rem,calc((100vw_-_239px)/11.5),1.375rem)] min-[670px]:text-xl md:text-2xl leading-snug tracking-normal min-[430px]:tracking-wide text-accent">
                 <span lang="te" className={notoTelugu.className}>స్పందన్</span>
-                <span aria-hidden="true" className="mx-2.5 md:mx-3 opacity-50">/</span>
-                <span lang="hi" className={`${notoDevanagari.className} text-[1.06em]`}>स्पंदन</span>
-                {/* Odia doesn't fit beside the photo on phones narrower than 430px, so it starts there. */}
-                <span className="min-[380px]:max-[429px]:hidden">
-                  <span aria-hidden="true" className="mx-2.5 md:mx-3 opacity-50">/</span>
-                  <span lang="or" className={notoOriya.className}>ସ୍ପନ୍ଦନ</span>
-                </span>
+                <span aria-hidden="true" className={sep}>/</span>
+                <span lang="hi" className={notoDevanagari.className}>स्पंदन</span>
+                <span aria-hidden="true" className={sep}>/</span>
+                <span lang="or" className={notoOriya.className}>ସ୍ପନ୍ଦନ</span>
               </p>
             </div>
           </div>
@@ -203,30 +205,38 @@ export default function Home() {
         {/* About Section */}
         <section id="about" data-pcb-keepout className={sectionClass}>
           <h2 className={`text-3xl font-serif font-normal mb-6 ${headingGradient}`}>About</h2>
-          <p className="text-body hover:text-body-hover leading-relaxed transition-colors">
-            I&apos;m an Electrical Engineering student at UC San Diego (Class of 2027), working where digital design
-            meets embedded systems. I&apos;m most drawn to hardware built for a specific job, like AI accelerators and
-            low-latency compute. I&apos;ve taped out a chip through TinyTapeout, designed an ESP32 MP3 player with a
-            custom KiCad PCB, and built an autonomous rover end to end for a General Atomics–sponsored capstone, from
-            the mechanical platform to the ROS 2 stack. Right now I&apos;m building a RISC-V SoC on an FPGA,
-            with UVM verification planned. I&apos;m looking for Summer 2027 internships and new grad roles in digital design, embedded systems and robotics. Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
-            Lately, that&apos;s included being a{' '}
-            <a
-              href="https://community.hollisterco.com/s/spandan"
-              target="_blank"
-              rel="noopener sponsored"
-              className="group/hco whitespace-nowrap text-accent underline decoration-dotted decoration-1 underline-offset-4 hover:decoration-solid"
-            >
-              Hollister
-              <span
-                aria-hidden="true"
-                className="ml-0.5 inline-block transition-transform group-hover/hco:-translate-y-0.5 group-hover/hco:translate-x-0.5"
+          <div className="space-y-4 text-body hover:text-body-hover leading-relaxed transition-colors">
+            <p>
+              I&apos;m an Electrical Engineering student at UC San Diego (Class of 2027), working where digital design
+              meets embedded systems. I&apos;m most drawn to hardware built for a specific job, like AI accelerators and
+              low-latency compute. I&apos;ve taped out a chip through TinyTapeout, designed an ESP32 MP3 player with a
+              custom KiCad PCB, and built an autonomous rover end to end for a General Atomics–sponsored capstone, from
+              the mechanical platform to the ROS 2 stack. Right now I&apos;m building a RISC-V SoC on an FPGA,
+              with UVM verification planned.
+            </p>
+            <p>
+              Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
+              On the side, I&apos;m a{' '}
+              <a
+                href="https://community.hollisterco.com/s/spandan"
+                target="_blank"
+                rel="noopener sponsored"
+                className="group/hco whitespace-nowrap text-accent underline decoration-dotted decoration-1 underline-offset-4 hover:decoration-solid"
               >
-                ↗
-              </span>
-            </a>{' '}
-            ambassador (affiliate&nbsp;link).
-          </p>
+                Hollister
+                <span
+                  aria-hidden="true"
+                  className="ml-0.5 inline-block transition-transform group-hover/hco:-translate-y-0.5 group-hover/hco:translate-x-0.5"
+                >
+                  ↗
+                </span>
+              </a>{' '}
+              ambassador (affiliate&nbsp;link).
+            </p>
+            <p>
+              I&apos;m looking for Summer 2027 internships and new grad roles in digital design, embedded systems and robotics.
+            </p>
+          </div>
         </section>
 
         {/* Education & Coursework */}
