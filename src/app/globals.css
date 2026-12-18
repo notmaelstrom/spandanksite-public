@@ -789,3 +789,83 @@ section:nth-child(6) { animation-delay: 1.1s; }
   background-repeat: no-repeat;
   animation: af-snap-a 460ms cubic-bezier(0.215, 0.61, 0.355, 1);
 }
+
+/* Long-form write-ups (components/WriteUpPage.tsx). */
+.deep-dive {
+  color: var(--text-body);
+  line-height: 1.75;
+}
+.deep-dive > * + * {
+  margin-top: 1.1rem;
+}
+.deep-dive h2,
+.deep-dive h3 {
+  margin-top: 2.25rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.deep-dive strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.deep-dive code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  white-space: nowrap;
+}
+.deep-dive ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.deep-dive li + li {
+  margin-top: 0.5rem;
+}
+.deep-dive li::marker {
+  color: var(--accent);
+}
+.deep-dive table {
+  /* Full width on phones, but no wider than its numbers need on bigger screens. */
+  width: 100%;
+  max-width: 30rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95em;
+}
+.deep-dive th,
+.deep-dive td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--card-border);
+  text-align: right;
+}
+.deep-dive th:first-child,
+.deep-dive td:first-child {
+  text-align: left;
+}
+.deep-dive td {
+  white-space: nowrap;
+}
+.deep-dive th {
+  vertical-align: bottom;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.deep-dive td.is-off {
+  color: var(--accent);
+}
+@media (max-width: 379px) {
+  .deep-dive th,
+  .deep-dive td {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+@media (min-width: 640px) {
+  .deep-dive {
+    font-size: 1.0625rem;
+  }
+}

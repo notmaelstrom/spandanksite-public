@@ -187,12 +187,28 @@ export const PROJECTS: WorkEntry[] = [
     phoneTags: ['SystemVerilog', 'RTL Design', 'UVM', 'RISC-V'],
   },
   {
+    path: '/projects/webcam-studio',
+    title: 'Webcam Studio',
+    date: 'Ongoing',
+    body: 'Built a computational photography app for my laptop webcam with motion-adaptive denoising, face-priority exposure and HDR+\u2011style burst photos, plus GFPGAN and Real-ESRGAN running on the Intel NPU through OpenVINO.',
+    tags: ['Python', 'OpenCV', 'Computational Photography', 'OpenVINO', 'Intel NPU', 'PySide6'],
+    phoneTags: ['Python', 'OpenCV', 'Computational Photography', 'OpenVINO'],
+  },
+  {
     path: '/projects/room-aware-music-controller',
     title: 'Room-Aware Music Controller',
     date: 'Dec 2026',
     body: 'Built an always-listening TinyML music controller on a XIAO ESP32-S3 Sense that classifies 1-second audio windows on-device to pause Spotify on a knock or duck Windows volume on a spoken name.',
     tags: ['Embedded Systems', 'Firmware Development', 'TinyML', 'ESP32', 'Digital Signal Processing', 'Python'],
     phoneTags: ['Embedded Systems', 'TinyML', 'ESP32', 'Digital Signal Processing'],
+  },
+  {
+    path: '/projects/airpods-case-detector',
+    title: 'TinyML AirPods Case Detector',
+    date: 'Nov 2026',
+    body: 'Collected a 282-image dataset and deployed a full-int8 MobileNetV2 on a XIAO ESP32-S3 Sense that tells whether my AirPods case is still on my desk, catching all 35 held-out cases on an unseen surface at 775 ms per inference.',
+    tags: ['Embedded Systems', 'TinyML', 'Computer Vision', 'ESP32', 'TensorFlow Lite Micro', 'Quantization'],
+    phoneTags: ['Embedded Systems', 'TinyML', 'Computer Vision', 'ESP32'],
   },
   {
     path: '/projects/airamp',

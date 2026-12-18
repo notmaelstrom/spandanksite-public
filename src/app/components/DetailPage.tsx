@@ -11,6 +11,7 @@ import DetailGallery, { type DetailPhoto } from './DetailGallery';
 import SlideDeck, { type SlideDeckData } from './SlideDeck';
 import { gradientText, headingGradient } from './styles';
 import { EXPERIENCE, PROJECTS } from './WorkCards';
+import { writeUpFor } from '@/content/writeups';
 
 type Item = string | { title: string; text: string };
 
@@ -100,6 +101,7 @@ export default async function DetailPage({ path, title, summary, links, highligh
   const siblingIndex = siblings.findIndex(entry => entry.path === path);
   const prevEntry = siblingIndex > 0 ? siblings[siblingIndex - 1] : null;
   const nextEntry = siblingIndex >= 0 && siblingIndex < siblings.length - 1 ? siblings[siblingIndex + 1] : null;
+  const writeUp = writeUpFor(path);
   return (
     <main className="min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
       <div className="max-w-4xl mx-auto">
@@ -137,6 +139,12 @@ export default async function DetailPage({ path, title, summary, links, highligh
                   </a>
                 ))}
               </div>
+            )}
+
+            {writeUp && (
+              <Link href={writeUp.path} className="tap-area mt-5 inline-block text-accent hover-underline">
+                Read the write-up <span aria-hidden="true">→</span>
+              </Link>
             )}
 
             {highlights && highlights.length > 0 && (
@@ -209,6 +217,21 @@ export default async function DetailPage({ path, title, summary, links, highligh
                 <DetailGallery photos={photos} />
               </div>
             ))}
+
+            {writeUp && (
+              <div>
+                <SectionHeading>Write-Up</SectionHeading>
+                <Link href={writeUp.path} className="group block rounded-lg p-5 sm:p-6">
+                  <span className="text-xs font-mono uppercase tracking-wider text-muted group-hover:text-accent transition-colors">
+                    {writeUp.minutes} min read
+                  </span>
+                  <span className="mt-1 block text-lg sm:text-xl text-primary group-hover:text-accent transition-colors">
+                    {writeUp.title}{'\u00a0'}<span aria-hidden="true">→</span>
+                  </span>
+                  <span className="mt-2 block text-body leading-relaxed">{writeUp.teaser}</span>
+                </Link>
+              </div>
+            )}
 
             {video && (
               <div>
