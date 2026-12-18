@@ -140,6 +140,8 @@ const notoTelugu = localFont({
   weight: '400',
   display: 'swap',
 });
+// Devanagari is pinned to weight 360 (instanced from the variable font with fontTools before
+// subsetting): its headline bar made the regular weight look bolder than the Telugu and Odia.
 const notoDevanagari = localFont({
   src: './fonts/NotoSansDevanagari-name.woff2',
   weight: '400',
@@ -187,7 +189,7 @@ export default function Home() {
               <p data-pcb-keepout className="mt-1.5 md:mt-2.5 min-[380px]:absolute min-[380px]:left-0.5 min-[380px]:top-full min-[380px]:whitespace-nowrap min-[670px]:static text-lg min-[380px]:text-[length:clamp(1rem,calc((100vw_-_239px)/11.5),1.375rem)] min-[670px]:text-xl md:text-2xl leading-snug tracking-normal min-[430px]:tracking-wide text-accent">
                 <span lang="te" className={notoTelugu.className}>స్పందన్</span>
                 <span aria-hidden="true" className={sep}>/</span>
-                <span lang="hi" className={`${notoDevanagari.className} text-[1.06em]`}>स्पंदन</span>
+                <span lang="hi" className={notoDevanagari.className}>स्पंदन</span>
                 <span aria-hidden="true" className={sep}>/</span>
                 <span lang="or" className={notoOriya.className}>ସ୍ପନ୍ଦନ</span>
               </p>
@@ -214,7 +216,7 @@ export default function Home() {
             </p>
             <p>
               Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
-              Lately, that&apos;s included being a{' '}
+              On the side, I&apos;m a{' '}
               <a
                 href="https://community.hollisterco.com/s/spandan"
                 target="_blank"
