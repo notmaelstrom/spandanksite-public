@@ -12,7 +12,7 @@ export default function AirPodsReminder() {
     <DetailPage
       path="/projects/airpods-case-detector"
       title="TinyML AirPods Case Detector"
-      summary="A tiny vision model on a Seeed XIAO ESP32-S3 Sense for UC San Diego's ECE 116 that watches the spot on my desk where I set down my AirPods case and reports whether it's still there, so I'm reminded to take it. I defined the task, collected the dataset, ran the model experiments and measured everything on the device; the course supplied the training notebooks, conversion code and camera firmware."
+      summary="A tiny vision model on a Seeed XIAO ESP32-S3 Sense for UC San Diego's ECE 116 that watches the spot on my desk where I set down my AirPods case and reports whether it's still there, so I'm reminded to take it. I defined the task, collected the dataset, ran the model experiments and measured everything on the device."
       highlights={[
         { value: '35 / 35', label: 'cases caught on a new surface' },
         { value: '0.870', label: 'held-out balanced accuracy' },
