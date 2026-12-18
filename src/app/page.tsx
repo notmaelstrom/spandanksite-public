@@ -174,7 +174,7 @@ export default function Home() {
             custom KiCad PCB, and built an autonomous rover end to end for a General Atomics–sponsored capstone, from
             the mechanical platform to the ROS 2 stack. Right now I&apos;m building a RISC-V SoC on an FPGA,
             with UVM verification planned. I&apos;m looking for Summer 2027 internships and new grad roles in digital design, embedded systems and robotics. Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
-            Lately that&apos;s included being a{' '}
+            Lately, that&apos;s included being a{' '}
             <a
               href="https://community.hollisterco.com/s/spandan"
               target="_blank"
