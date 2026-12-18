@@ -58,7 +58,8 @@ export default function PlatenAboutPage() {
             If you turn it on in Settings, Platen signs in with your Google account and saves each document as a
             Markdown file in a &ldquo;Platen&rdquo; folder in your own Google Drive, along with your Platen settings, so
             your writing follows you between devices. You can also open a document from your Drive with Google&apos;s
-            file picker.
+            file picker. Each device&apos;s documents sync with one Google account, so if you sign in as someone else,
+            Platen asks first, and switching accounts keeps each account&apos;s documents in its own Drive.
           </p>
           <p>
             Platen asks only for Google&apos;s narrowest Drive permission, which lets it see the files it creates and
