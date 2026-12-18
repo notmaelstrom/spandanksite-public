@@ -13,7 +13,7 @@ export default function WriteUpPage({ path, children }: { path: string; children
   const projectTitle = project?.title ?? 'project';
   return (
     <main className="min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
-      <article className="max-w-2xl mx-auto">
+      <article className="max-w-4xl mx-auto">
         <div className="mb-6 sm:mb-8">
           <Link href={writeUp.project} className="tap-area text-muted hover:text-accent transition-colors hover-underline">
             ← Back to {projectTitle}
