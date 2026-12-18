@@ -13,7 +13,8 @@
     "sizes": "node scripts/sized-images.mjs",
     "spotify-auth": "node scripts/spotify-auth.mjs",
     "prebuild": "node scripts/process-photos.mjs --check && eslint . && node scripts/sized-images.mjs",
-    "slides": "node scripts/fetch-slides.mjs"
+    "slides": "node scripts/fetch-slides.mjs",
+    "platen": "npm --prefix platen-app install && npm --prefix platen-app run build"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

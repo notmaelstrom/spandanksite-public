@@ -31,6 +31,18 @@ const nextConfig: NextConfig = {
       // Photo sizes made at build time. Files in public/ are otherwise served with max-age=0, which
       // makes browsers recheck every photo on each visit. A day, since a replaced photo keeps its name.
       { source: "/_sized/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      // Platen's build output. File names carry a content hash, so they never change.
+      { source: "/platen/assets/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Unlisted personal tool: keep it out of search results.
+      { source: "/platen/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/platen", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    ];
+  },
+  async rewrites() {
+    return [
+      // Platen (platen-app/) is a separate Vite app built into public/platen. Serving its
+      // index.html at /platen keeps it outside the site's layout (header, cursor, palette).
+      { source: "/platen", destination: "/platen/index.html" },
     ];
   },
   async redirects() {
