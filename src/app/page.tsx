@@ -174,6 +174,22 @@ export default function Home() {
             custom KiCad PCB, and built an autonomous rover end to end for a General Atomics–sponsored capstone, from
             the mechanical platform to the ROS 2 stack. Right now I&apos;m building a RISC-V SoC on an FPGA,
             with UVM verification planned. I&apos;m looking for Summer 2027 internships and new grad roles in digital design, embedded systems and robotics. Outside the lab, I&apos;m usually behind a camera, cooking, or picking up a new hobby.
+            Lately that&apos;s included being a{' '}
+            <a
+              href="https://community.hollisterco.com/s/spandan"
+              target="_blank"
+              rel="noopener sponsored"
+              className="group/hco whitespace-nowrap text-accent underline decoration-dotted decoration-1 underline-offset-4 hover:decoration-solid"
+            >
+              Hollister
+              <span
+                aria-hidden="true"
+                className="ml-0.5 inline-block transition-transform group-hover/hco:-translate-y-0.5 group-hover/hco:translate-x-0.5"
+              >
+                ↗
+              </span>
+            </a>{' '}
+            ambassador (affiliate&nbsp;link).
           </p>
         </section>
 
