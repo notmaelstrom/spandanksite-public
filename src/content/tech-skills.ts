@@ -35,6 +35,7 @@ const TECHNOLOGIES: Record<SkillId, string[]> = {
     'Robotics', 'ROS 2', 'LiDAR', 'Depth Cameras', 'GNSS/INS', 'IMU', 'GPS/IMU', 'Magnetometry (OPM)', 'Autonomous Navigation', 'Motor Control', 'Foxglove', 'Systems Architecture',
   ],
   software: [
+    'React', 'TypeScript', 'Vite', 'Web Audio API', 'Google Drive API', 'OAuth 2.0', 'Google Picker API', 'Progressive Web App', 'Puppeteer',
     'Python', 'JavaScript', 'Bash', 'Keras', 'TensorFlow', 'Machine Learning', 'Windows Core Audio', 'Java', 'Android Development', 'Android SDK', 'Android Studio', 'Retrofit 2', 'Gson', 'Picasso', 'RecyclerView', 'Material Components', 'REST APIs',
     'News API', 'UI/UX Design', 'Figma', 'OCR', 'Tesseract', 'Google Cloud Vision', 'Process Automation',
     'Computer Vision', 'MobileNetV2', 'Transfer Learning',

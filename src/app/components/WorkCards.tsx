@@ -195,6 +195,14 @@ export const PROJECTS: WorkEntry[] = [
     phoneTags: ['Python', 'OpenCV', 'Computational Photography', 'OpenVINO'],
   },
   {
+    path: '/projects/platen',
+    title: 'Platen',
+    date: 'Dec 2026',
+    body: 'Built a typewriter-style writing app in React and TypeScript with synthesized key sounds, word-budget outlines, in-browser Word import and two-way Google Drive sync over OAuth, with no backend.',
+    tags: ['React', 'TypeScript', 'Web Audio API', 'Google Drive API', 'OAuth 2.0', 'Progressive Web App'],
+    phoneTags: ['React', 'TypeScript', 'Google Drive API', 'OAuth 2.0'],
+  },
+  {
     path: '/projects/room-aware-music-controller',
     title: 'Room-Aware Music Controller',
     date: 'Dec 2026',

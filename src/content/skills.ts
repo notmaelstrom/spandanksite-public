@@ -25,6 +25,7 @@ export const ENTRY_SKILLS: Record<string, SkillId[]> = {
   '/experience/spartan-racing': ['hardware'],
   '/projects/risc-v-soc': ['digital-design', 'verification', 'fpga'],
   '/projects/webcam-studio': ['software'],
+  '/projects/platen': ['software'],
   '/projects/room-aware-music-controller': ['embedded', 'software'],
   '/projects/airpods-case-detector': ['embedded', 'software'],
   '/projects/retromp3': ['embedded', 'hardware'],
