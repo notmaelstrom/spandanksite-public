@@ -54,10 +54,18 @@ export default function PlatenPrivacyPage() {
               Drive and keeps it in step with your documents: each document is saved there as a Markdown file, along
               with a <code>Platen settings.json</code> file holding your Platen settings. It reads those files back to
               pick up changes you made on your other devices, moves a document&apos;s file to your Drive&apos;s trash
-              when you delete that document in Platen, and reads the email address of your Google account to show you
-              which account is connected. A file you open with &ldquo;Open from Drive&rdquo; is read once and copied
+              when you delete that document in Platen, and reads your Google account&apos;s email address and account ID
+              to show you which account is connected and to make sure documents only ever sync with the account they
+              belong to. A file you open with &ldquo;Open from Drive&rdquo; is read once and copied
               into Platen as a new document (so its copy is saved in the Platen folder too); the original isn&apos;t
               changed.
+            </li>
+            <li>
+              <strong>More than one Google account.</strong> The documents on a device sync with one Google account.
+              If you sign in as a different account, Platen pauses and asks before anything is saved. If you switch,
+              the first account&apos;s documents are set aside in this browser&apos;s local storage, where they come
+              back when you switch again, and are never copied into the other account&apos;s Drive. You can remove
+              documents set aside on a device from Platen&apos;s Settings.
             </li>
             <li>
               <strong>Where the data goes.</strong> Your browser talks to Google directly. Your Drive files and the
@@ -81,7 +89,8 @@ export default function PlatenPrivacyPage() {
           <h2>Disconnecting and deleting your data</h2>
           <ul>
             <li>
-              To stop syncing, open Settings in Platen and choose Disconnect. This also revokes Platen&apos;s access with
+              To stop syncing, open Settings in Platen and choose Disconnect, then whether to keep the documents on that
+              device or remove them from it. This also revokes Platen&apos;s access with
               Google. You can remove access from your Google account at any time too, at{' '}
               <a href="https://myaccount.google.com/connections" className={link}>
                 myaccount.google.com/connections
