@@ -12,7 +12,7 @@ export default function WebcamStudio() {
     <DetailPage
       path="/projects/webcam-studio"
       title="Webcam Studio"
-      summary="A computational photography app that brings phone-style processing to my laptop's built-in webcam: motion-adaptive denoising, face-priority exposure and HDR+‑style burst photos, plus GFPGAN face restoration, Real-ESRGAN upscaling and Zero-DCE++ low-light enhancement running on the Intel Core Ultra's NPU through OpenVINO."
+      summary="A computational photography app that brings phone-style processing to my laptop's built-in webcam: motion-adaptive denoising, face-priority exposure and HDR+‑style burst photos, plus GFPGAN face restoration, Real-ESRGAN upscaling and Zero-DCE++ low-light enhancement running on the Intel Core Ultra's NPU through OpenVINO. It also works as a virtual webcam, so Zoom, Teams and Discord get the processed feed."
       highlights={[
         { value: '12', label: 'frames merged per burst photo' },
         { value: '+8.8 dB', label: 'video PSNR on synthetic noise' },
@@ -44,8 +44,12 @@ export default function WebcamStudio() {
               text: 'Saved two versions of every photo: a natural one that uses the AI only where it agrees with what the camera saw and puts the real skin texture back, and a full-strength AI version, alongside the unprocessed reference frame for comparison.',
             },
             {
+              title: 'Virtual Webcam',
+              text: 'Sends the processed feed to a virtual camera through pyvirtualcam and the OBS Virtual Camera driver, so it shows up as a camera in Zoom, Teams and Discord. It turns on with one key or button, runs off the UI thread so the window stays smooth, and shows a live indicator while it\u2019s on.',
+            },
+            {
               title: 'Desktop App',
-              text: 'Wrapped it in a PySide6 app with live sliders, a raw-vs-processed compare view, MP4 recording, presets and saved settings, plus a virtual camera output for Zoom and Teams.',
+              text: 'Wrapped it in a PySide6 app with live sliders, a raw-vs-processed compare view, MP4 recording, presets and saved settings.',
             },
           ],
         },
@@ -102,6 +106,8 @@ export default function WebcamStudio() {
         'Real-ESRGAN',
         'YuNet',
         'PySide6',
+        'Virtual Camera',
+        'pyvirtualcam',
         'Multithreading',
       ]}
       back={{ href: '/work#projects', label: 'Back to projects' }}

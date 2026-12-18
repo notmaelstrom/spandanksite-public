@@ -38,7 +38,7 @@ const TECHNOLOGIES: Record<SkillId, string[]> = {
     'Python', 'JavaScript', 'Bash', 'Keras', 'TensorFlow', 'Machine Learning', 'Windows Core Audio', 'Java', 'Android Development', 'Android SDK', 'Android Studio', 'Retrofit 2', 'Gson', 'Picasso', 'RecyclerView', 'Material Components', 'REST APIs',
     'News API', 'UI/UX Design', 'Figma', 'OCR', 'Tesseract', 'Google Cloud Vision', 'Process Automation',
     'Computer Vision', 'MobileNetV2', 'Transfer Learning',
-    'OpenCV', 'NumPy', 'Computational Photography', 'Image Processing', 'OpenVINO', 'Intel NPU', 'PySide6', 'Multithreading',
+    'OpenCV', 'NumPy', 'Computational Photography', 'Image Processing', 'OpenVINO', 'Intel NPU', 'PySide6', 'Multithreading', 'Virtual Camera', 'pyvirtualcam',
   ],
 };
 

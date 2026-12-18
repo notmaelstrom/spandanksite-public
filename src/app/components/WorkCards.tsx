@@ -190,7 +190,7 @@ export const PROJECTS: WorkEntry[] = [
     path: '/projects/webcam-studio',
     title: 'Webcam Studio',
     date: 'Ongoing',
-    body: 'Built a computational photography app for my laptop webcam with motion-adaptive denoising, face-priority exposure and HDR+\u2011style burst photos, plus GFPGAN and Real-ESRGAN running on the Intel NPU through OpenVINO.',
+    body: 'Built a computational photography app for my laptop webcam with motion-adaptive denoising, face-priority exposure and HDR+\u2011style burst photos, plus GFPGAN and Real-ESRGAN running on the Intel NPU through OpenVINO, with a virtual webcam output for Zoom and Teams.',
     tags: ['Python', 'OpenCV', 'Computational Photography', 'OpenVINO', 'Intel NPU', 'PySide6'],
     phoneTags: ['Python', 'OpenCV', 'Computational Photography', 'OpenVINO'],
   },
