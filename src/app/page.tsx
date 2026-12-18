@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import localFont from 'next/font/local';
 import CopyEmailCard from './components/CopyEmailCard';
 import Headshot from './components/Headshot';
 import PcbBackground from './components/PcbBackground';
@@ -130,6 +131,26 @@ const personJsonLd = JSON.stringify({
   sameAs: contactLinks.flatMap(link => (link.href ? [link.href] : [])),
 }).replace(/</g, '\\u003c');
 
+// "Spandan" in Telugu, Hindi and Odia under the name in the hero. The site's fonts have none of
+// these scripts, so each is Noto Sans cut down with fontTools to just these letters (~2 KB
+// each, `pyftsubset … --text=… --layout-features='*'`, so the conjuncts still join); declared
+// here rather than in the layout so only the home page loads them. Re-subset if the text changes.
+const notoTelugu = localFont({
+  src: './fonts/NotoSansTelugu-name.woff2',
+  weight: '400',
+  display: 'swap',
+});
+const notoDevanagari = localFont({
+  src: './fonts/NotoSansDevanagari-name.woff2',
+  weight: '400',
+  display: 'swap',
+});
+const notoOriya = localFont({
+  src: './fonts/NotoSansOriya-name.woff2',
+  weight: '400',
+  display: 'swap',
+});
+
 export default function Home() {
   return (
     <main className="relative min-h-page p-8 pt-24 md:p-16 md:pt-32 lg:p-24 lg:pt-40">
@@ -155,9 +176,24 @@ export default function Home() {
         <section className="text-center min-[380px]:text-left min-[380px]:grid grid-cols-[minmax(0,155px)_auto] justify-start items-center gap-x-5 min-[500px]:gap-x-7 gap-y-6 min-[670px]:block mb-12 hover:translate-y-[-5px] transition-transform text-primary">
           <div className={`contents min-[670px]:block min-[670px]:relative min-[670px]:mb-6 ${heroTextPad}`}>
             <Headshot className="block mx-auto mb-6 w-28 h-28 min-[380px]:mx-0 min-[380px]:mb-0 min-[380px]:w-full min-[380px]:h-auto min-[670px]:absolute min-[670px]:right-0 lg:right-16 min-[670px]:-top-[7px] md:-top-[9px] min-[670px]:h-[max(155px,calc(100%_+_59px))] md:h-[max(11rem,calc(100%_+_61px))] min-[670px]:w-auto aspect-square rounded-full object-cover border border-[var(--card-border)] shadow-[var(--card-shadow)]" />
-            <h1 data-pcb-keepout className={`${heroNameSize} font-serif font-normal justify-self-start ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[670px]:hidden" />Kottakota</h1>
+            <div className="relative justify-self-start">
+              <h1 data-pcb-keepout className={`${heroNameSize} font-serif font-normal ${headingGradient}`}>Spandan <br className="hidden min-[380px]:inline min-[670px]:hidden" />Kottakota</h1>
+              {/* "Spandan" in Telugu, Hindi and Odia, as a subtitle of the name. From 380 to 669px (photo
+                  beside the name) it hangs below the name out of the flow, so the name stays centered
+                  against the photo exactly as before: the owner wants that phone layout unchanged. */}
+              <p data-pcb-keepout className="mt-1.5 md:mt-2.5 min-[380px]:absolute min-[380px]:left-0.5 min-[380px]:top-full min-[380px]:whitespace-nowrap min-[670px]:static text-lg min-[380px]:text-[length:clamp(1.125rem,calc((100vw_-_239px)/11.5),1.375rem)] min-[670px]:text-xl md:text-2xl leading-snug tracking-wide text-accent">
+                <span lang="te" className={notoTelugu.className}>స్పందన్</span>
+                <span aria-hidden="true" className="mx-2.5 md:mx-3 opacity-50">/</span>
+                <span lang="hi" className={`${notoDevanagari.className} text-[1.06em]`}>स्पंदन</span>
+                {/* Odia doesn't fit beside the photo on phones narrower than 430px, so it starts there. */}
+                <span className="min-[380px]:max-[429px]:hidden">
+                  <span aria-hidden="true" className="mx-2.5 md:mx-3 opacity-50">/</span>
+                  <span lang="or" className={notoOriya.className}>ସ୍ପନ୍ଦନ</span>
+                </span>
+              </p>
+            </div>
           </div>
-          <div data-pcb-keepout="box" className={`col-span-2 mt-6 min-[380px]:mt-0 text-lg md:text-xl text-secondary hover:text-accent transition-colors ${heroTextPad}`}>
+          <div data-pcb-keepout="box" className={`col-span-2 mt-6 min-[380px]:mt-0 min-[540px]:mt-4 min-[670px]:mt-0 text-lg md:text-xl text-secondary hover:text-accent transition-colors ${heroTextPad}`}>
             <p className="text-balance">
               I&apos;m <TypingText phrases={professions} />
             </p>
