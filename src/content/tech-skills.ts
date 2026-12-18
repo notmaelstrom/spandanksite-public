@@ -22,6 +22,7 @@ const TECHNOLOGIES: Record<SkillId, string[]> = {
     'Embedded Systems', 'Firmware Development', 'ESP32', 'XIAO ESP32-S3', 'ESP-IDF', 'Arduino C', 'C', 'C++', 'FreeRTOS', 'TinyML', 'Edge AI',
     'Digital Signal Processing', 'PDM Microphone', 'USB Serial', 'Bluetooth', 'I2S', 'I2C', 'SPI', 'GPIO',
     'Raspberry Pi', 'Jetson Orin NX', 'PoE', 'Sensor Integration',
+    'TensorFlow Lite Micro', 'Quantization',
   ],
   hardware: [
     'PCB Design', 'KiCad', 'Soldering', 'Breadboarding', 'Component Selection', 'Hardware Testing', 'Analog Circuit Design',
@@ -36,6 +37,8 @@ const TECHNOLOGIES: Record<SkillId, string[]> = {
   software: [
     'Python', 'JavaScript', 'Bash', 'Keras', 'TensorFlow', 'Machine Learning', 'Windows Core Audio', 'Java', 'Android Development', 'Android SDK', 'Android Studio', 'Retrofit 2', 'Gson', 'Picasso', 'RecyclerView', 'Material Components', 'REST APIs',
     'News API', 'UI/UX Design', 'Figma', 'OCR', 'Tesseract', 'Google Cloud Vision', 'Process Automation',
+    'Computer Vision', 'MobileNetV2', 'Transfer Learning',
+    'OpenCV', 'NumPy', 'Computational Photography', 'Image Processing', 'OpenVINO', 'Intel NPU', 'PySide6', 'Multithreading', 'Virtual Camera', 'pyvirtualcam',
   ],
 };
 
