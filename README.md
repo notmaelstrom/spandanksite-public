@@ -39,7 +39,7 @@ What I'm listening to, live from Spotify:
 Recipes I've made, with a batch-size switch that rescales every amount and a full-screen cooking mode that walks through the steps with built-in timers and keeps the screen awake. Each one has an estimated Nutrition Facts label per serving.
 
 ### Platen
-**[spandan.kottakota.com/platen](https://spandan.kottakota.com/platen)** is a typewriter-style writing app I built for drafting with an outline open beside the page: serif type, typewriter scrolling, synthesized key sounds, word budgets per section, Word and Markdown import and export, and optional sync to a folder in your own Google Drive. It runs entirely in the browser with no server, and has its own [About page](https://spandan.kottakota.com/platen/about) and [privacy policy](https://spandan.kottakota.com/platen/privacy). Its source is in [`platen-app/`](platen-app/README.md).
+**[spandan.kottakota.com/platen](https://spandan.kottakota.com/platen)** is a typewriter-style writing app I built for drafting with an outline open beside the page: serif type, typewriter scrolling, synthesized key sounds, word budgets per section, Word and Markdown import and export, and optional sync to a folder in your own Google Drive. It runs entirely in the browser with no server, and has its own [About page](https://spandan.kottakota.com/platen/about) and [privacy policy](https://spandan.kottakota.com/platen/privacy). Its source isn't part of this public copy.
 
 ### Design
 - Light and dark themes. The light theme borrows its cream-and-terracotta palette from the Bearded Theme Coffee Cream VS Code theme. On a first visit the site follows your device's light or dark setting; once you flip the switch yourself (a little schematic switch and LED, with a click), your choice is remembered.
@@ -53,9 +53,15 @@ Recipes I've made, with a batch-size switch that rescales every amount and a ful
 
 - Showing each photo's camera settings (shutter speed, aperture, ISO, lens) in the gallery viewer
 
+## How I built this
+
+I hand-coded the first version of this site and first deployed it in October 2025, after a few earlier drafts that never went live. It had the layout, the frosted-glass cards, the custom cursor, the typing hero and the light and dark themes. [HANDCODED.md](HANDCODED.md) covers what that version had, and its last commit is tagged `og-handwritten`.
+
+Since October 2026 I've built on it with AI coding tools, Claude Code and later Google's Antigravity with Gemini. I decide what gets built and how it should look and feel, and I review and test every change, on my own phone too, before it goes live. The tools write most of the code for those changes.
+
 ## Built with
 
-Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS, deployed on Vercel. Photos are processed with `sharp`, and the Jukebox uses the Spotify Web API. Platen is a separate Vite + React app, built into `public/platen/` with `npm run platen`.
+Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS, deployed on Vercel. Photos are processed with `sharp`, and the Jukebox uses the Spotify Web API. Platen is a separate Vite + React app, kept out of this public copy.
 
 ## Running locally
 
@@ -64,4 +70,6 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-The Jukebox needs Spotify credentials in `.env.local` (run `npm run spotify-auth -- <client id> <client secret>` once). Without them it shows a fallback message and the rest of the site works normally. See [AGENTS.md](AGENTS.md) (or [CLAUDE.md](CLAUDE.md)) for the full development notes.
+The Jukebox needs Spotify credentials in `.env.local` (run `npm run spotify-auth -- <client id> <client secret>` once). Without them it shows a fallback message and the rest of the site works normally.
+
+This public copy leaves out my photos, slide decks, resume PDFs, project media and Platen's source, so it's here to read rather than to build and run. The live site has everything.

@@ -1,6 +1,6 @@
 # spandanksite — Before AI (Hand-Coded Baseline)
 
-This document captures what `spandanksite` looked like before I started using Claude Code (Oct 24, 2026) and Antigravity (Dec 5, 2026) — specifically everything I built on my own across the first **31 commits** (`bdba459` on Oct 5, 2025 through `2651cbe` on Oct 10, 2025).
+This document captures what `spandanksite` looked like before I started using Claude Code (Oct 24, 2026) and Antigravity (Dec 5, 2026) — specifically everything I built on my own across the first **31 commits** (`2c63492` on Oct 5, 2025 through `f70f885` on Oct 10, 2025).
 
 The core look, layout, typography, frosted-glass cards, custom cursor, typing hero, and portfolio structure that the site still uses today all came from this original hand-coded version.
 
@@ -51,7 +51,7 @@ All of these lived in `src/app/globals.css`, `src/app/page.tsx`, and `src/app/co
 A single-page portfolio with five sections:
 
 1. **Hero:** Gradient `"Spandan Kottakota"` title + animated `"I'm ..."` typing tagline.
-2. **About:** Short bio covering UC San Diego Electrical Engineering (Class of 2027, 4.0 GPA) and C, C++, Python, JavaScript, and hardware design.
+2. **About:** Short bio covering UC San Diego Electrical Engineering (Class of 2027) and C, C++, Python, JavaScript, and hardware design.
 3. **Experience** (4 clickable frosted-glass cards with bullet points and inline skill tags):
    - **Undergraduate Researcher — Electrical Engineering Department** (`Jan 2025 – June 2025`): Verilog RTL Lorenz Attractor with VGA output on an Arty-S7 FPGA, plus QIF neuron integration with Dr. David Parent.
    - **Undergraduate Researcher — Project Engineering Success** (`Sep 2023 – Dec 2024`): Chip design outreach program and a 4-bit Stochastic Multiplier ASIC in Wokwi/Verilog fabricated via TinyTapeout (`3.25×` more gate-efficient).
@@ -77,7 +77,7 @@ Each entry had its own standalone Next.js App Router page:
 
 ## What Was Added Later with Claude Code & Antigravity
 
-For contrast, everything added after commit `2651cbe` (starting with PR #2 on Oct 24, 2026) built on top of this foundation:
+For contrast, everything added after commit `f70f885` (starting with PR #2 on Oct 24, 2026) built on top of this foundation:
 - Refactoring into shared components (`DetailPage`, `CustomCursor`, `TypingText`) and server-rendered pages
 - Coffee Cream light-default palette, terracotta dark accent, WCAG AA contrast tokens, mobile menu, and custom 404 page
 - Interactive Skills filter with URL sync and ATS-oriented tags
