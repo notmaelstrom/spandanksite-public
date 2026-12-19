@@ -191,7 +191,7 @@ export default function Home() {
                 <span aria-hidden="true" className={sep}>/</span>
                 <span lang="hi" className={notoDevanagari.className}>स्पंदन</span>
                 <span aria-hidden="true" className={sep}>/</span>
-                <span lang="or" className={notoOriya.className}>ସ୍ପନ୍ଦନ</span>
+                <span lang="or" className={notoOriya.className}>ସ୍ପନ୍ଦନ୍</span>
               </p>
             </div>
           </div>
