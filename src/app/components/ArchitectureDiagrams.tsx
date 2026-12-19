@@ -75,6 +75,8 @@ function WireTag({ x, y, text, accent = false, size = 9.5 }: { x: number; y: num
   const w = Math.max(26, text.length * size * 0.674 + 10);
   return (
     <g>
+      {/* Solid backing first: dark mode's --card-bg is translucent, so on its own the wire under the tag showed through. */}
+      <rect x={x - w / 2} y={y - size * 0.9} width={w} height={size * 1.8} rx={4} fill="var(--bg)" />
       <rect
         x={x - w / 2}
         y={y - size * 0.9}
@@ -266,10 +268,10 @@ export function MagNavDiagram() {
         <Block x={460} y={330} w={244} h={58} title="11.1 V Motor Battery" sub="Dedicated Drive Pack" dashed />
 
         {/* 24 V power rail: feeds Jetson (straight up) + outer left rail to LiDAR and GNSS/INS */}
-        <path d="M320 330 V294 H392 V226" fill="none" stroke="var(--accent)" strokeWidth={1.4} strokeDasharray="4 3" markerEnd="url(#mn-d-arrow)" />
+        <path d="M280 330 V294 H392 V226" fill="none" stroke="var(--accent)" strokeWidth={1.4} strokeDasharray="4 3" markerEnd="url(#mn-d-arrow)" />
         <path d="M110 359 H18 V62 H40" fill="none" stroke="var(--accent)" strokeWidth={1.4} strokeDasharray="4 3" markerEnd="url(#mn-d-arrow)" />
         <path d="M18 190 H40" fill="none" stroke="var(--accent)" strokeWidth={1.4} strokeDasharray="4 3" markerEnd="url(#mn-d-arrow)" />
-        <WireTag x={356} y={294} text="24 V" accent />
+        <WireTag x={336} y={294} text="24 V" accent />
         <WireTag x={58} y={359} text="24 V" accent />
 
         {/* 11.1 V power rail: outer right gutter straight into RoboClaw */}
